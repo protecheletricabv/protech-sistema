@@ -464,22 +464,17 @@
 (function(){
   "use strict";
 
-  /* ===== Parâmetros da URL ===== */
-  var params = new URLSearchParams(window.location.search);
+  /* ===== Ponte da ProTech (fixada) ===== */
   /* Segurança: os dados do cliente (nome, telefone, endereço) NUNCA vão
      para um destino vindo da URL. Um link adulterado com ?api=/?whats= de
      outra pessoa desviaria os agendamentos de quem acha que está falando
      com a ProTech. Por isso:
-     - o WhatsApp é sempre o número cadastrado da empresa (abaixo);
-     - o agendamento só é gravado na planilha se a URL da ponte da ProTech
-       estiver fixada em API_PINADA (preencher com a URL /exec da
-       implantação da empresa quando ela existir);
-     - sem ponte fixada, o ?api= serve só para LER o catálogo (nenhum dado
-       pessoal é enviado) e o agendamento vai pelo WhatsApp da empresa. */
-  var API_PINADA = "";
-  var apiBruta = (params.get("api") || "").trim();
-  var apiMatch = apiBruta.match(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\b/);
-  var API = API_PINADA || (apiMatch ? apiMatch[0] : "");
+     - a leitura do catálogo e a gravação do agendamento usam SOMENTE a
+       URL /exec da ponte da ProTech fixada abaixo (nenhuma outra API é
+       aceita pela URL);
+     - o WhatsApp é sempre o número cadastrado da empresa (abaixo). */
+  var API_PINADA = "https://script.google.com/macros/s/AKfycbyApeTi1uAaeukZOOz7sEJThUF3opsuixGz5n0BswXmUbLMEvdDxy0nQ5yt6afRFKG7/exec";
+  var API = API_PINADA;
   var WHATS_EMPRESA = "5598988292633";
 
   var state = {
