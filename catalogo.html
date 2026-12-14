@@ -887,7 +887,7 @@
   function atualizarBotaoEnvio(){
     if (firestoreConfigurado()){
       submitBtn.textContent = "Solicitar agendamento";
-      $("formNote").textContent = "Sem cadastro e sem senha. Ao enviar, registramos seu pedido e abrimos o WhatsApp da ProTech com a mensagem pronta.";
+      $("formNote").textContent = "Sem cadastro e sem senha. Ao enviar, registramos seu pedido no sistema da ProTech e mostramos a confirmação na tela.";
     } else if (whatsEmpresa()){
       submitBtn.textContent = "Enviar pelo WhatsApp";
       $("formNote").textContent = "Ao enviar, abrimos o WhatsApp com seu pedido já preenchido.";
@@ -992,9 +992,9 @@
     var temWhats = !!whatsEmpresa();
     $("confirmTitle").textContent = viaWhats ? "Quase lá!" : "Pedido enviado!";
     $("confirmText").textContent = viaWhats
-      ? "Seu pedido está pronto no WhatsApp — é só apertar enviar por lá pra concluir o agendamento. Se o WhatsApp não abriu, use o botão abaixo."
-      : "Recebemos seu pedido de visita. A " + nomeEmpresaCurto() + " vai confirmar o horário pelo seu WhatsApp." +
-        (temWhats ? " Também abrimos o WhatsApp da empresa com a mensagem pronta — se não abrir, use o botão abaixo." : "");
+      ? "Não conseguimos registrar o pedido automaticamente agora. Toque no botão abaixo pra enviar pelo WhatsApp — a mensagem já vai pronta, é só apertar enviar por lá."
+      : "Seu pedido de visita foi registrado no sistema da " + nomeEmpresaCurto() + ", que vai confirmar o horário pelo seu WhatsApp." +
+        (temWhats ? " Se quiser, toque abaixo pra avisar também pelo WhatsApp." : "");
     var linhas = [
       ["Nome", d.nome],
       ["WhatsApp", d.telefone]
@@ -1009,14 +1009,69 @@
     }).join("");
     var wa = linkWhats(textoWhats(d));
     var btn = $("confirmWa");
-    if (wa){ btn.href = wa; btn.className = "btn btn-wa"; }
+    if (wa){
+      btn.href = wa; btn.className = "btn btn-wa";
+      btn.textContent = viaWhats ? "Enviar pelo WhatsApp" : "Avisar pelo WhatsApp";
+    }
     else btn.className = "btn btn-wa hidden";
     form.reset();
     outroWrap.className = "field hidden";
   }
 
+  /* Grava o agendamento direto na API REST do Firestore: uma única
+     requisição HTTPS, rápida e com resposta clara de sucesso/erro.
+     (Pelo SDK a gravação depende de um canal contínuo que o celular
+     congela quando a página sai de foco — era isso que fazia o
+     agendamento não ser gerado.) O formato é o exato que as regras de
+     segurança aceitam de um visitante sem login: só estes campos,
+     tamanhos limitados e as datas como texto ISO (serverTimestamp
+     seria recusado). */
+  function gravarAgendamento(d){
+    var agora = new Date().toISOString();
+    var campos = {
+      nome: d.nome.slice(0, 120),
+      telefone: d.telefone.slice(0, 20),
+      endereco: d.endereco.slice(0, 300),
+      interesse: d.interesse.slice(0, 160),
+      data: d.data,
+      horario: d.horario.slice(0, 40),
+      descricao: d.descricao.slice(0, 1000),
+      status: "pendente",
+      origem: "catalogo",
+      criadoEm: agora,
+      atualizadoEm: agora
+    };
+    var fields = {};
+    Object.keys(campos).forEach(function(k){ fields[k] = { stringValue: campos[k] }; });
+    var url = "https://firestore.googleapis.com/v1/projects/" +
+      encodeURIComponent(FIREBASE_CONFIG.projectId) +
+      "/databases/(default)/documents/agendamentos";
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: fields }),
+      keepalive: true,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(resp){
+      if (timer) clearTimeout(timer);
+      if (resp.ok) return resp.json().catch(function(){ return {}; });
+      var e = new Error("firestore http " + resp.status);
+      e.code = resp.status === 403 ? "permission-denied"
+        : (resp.status === 404 ? "not-found" : "unavailable");
+      throw e;
+    }, function(err){
+      if (timer) clearTimeout(timer);
+      var e = new Error("falha de rede ao gravar");
+      e.code = (err && err.name === "AbortError") ? "deadline-exceeded" : "unavailable";
+      throw e;
+    });
+  }
+
   form.addEventListener("submit", function(e){
     e.preventDefault();
+    if (enviando) return;
     var d = coletar();
     var okNome = marcarErro(fNome, "eNome", d.nome.length < 2);
     var digitos = d.telefone.replace(/\D/g,"");
@@ -1045,39 +1100,22 @@
       return;
     }
 
-    /* Com Firestore: grava o agendamento na coleção "agendamentos" E abre
-       o WhatsApp da empresa com a mensagem pronta (abertura síncrona pra
-       não ser bloqueada pelo navegador). */
-    var waEmpresa = linkWhats(textoWhats(d));
-    if (waEmpresa) window.open(waEmpresa, "_blank", "noopener");
+    /* Com Firestore: PRIMEIRO grava o agendamento e aguarda a confirmação
+       do banco; só depois mostra a tela de confirmação, onde o cliente
+       pode avisar também pelo WhatsApp com um toque. Abrir o WhatsApp
+       antes da gravação (como era) tirava a página de foco no celular —
+       ou trocava a tela no app — e a gravação era interrompida, então o
+       agendamento nunca era gerado no sistema. */
     enviando = true;
     submitBtn.disabled = true;
     submitBtn.textContent = "Enviando…";
-    obterFirestore().then(function(db){
-      /* Formato exato que as regras de segurança aceitam de um visitante
-         sem login: só estes campos, tamanhos limitados e as datas como
-         texto ISO (serverTimestamp seria recusado). */
-      var agora = new Date().toISOString();
-      return comTimeout(db.collection("agendamentos").add({
-        nome: d.nome.slice(0, 120),
-        telefone: d.telefone.slice(0, 20),
-        endereco: d.endereco.slice(0, 300),
-        interesse: d.interesse.slice(0, 160),
-        data: d.data,
-        horario: d.horario.slice(0, 40),
-        descricao: d.descricao.slice(0, 1000),
-        status: "pendente",
-        origem: "catalogo",
-        criadoEm: agora,
-        atualizadoEm: agora
-      }), 20000);
-    }).then(function(){
+    gravarAgendamento(d).then(function(){
       mostrarConfirmacao(d, false);
       toast("✓ Visita solicitada! Confirmaremos pelo WhatsApp.");
     }).catch(function(e){
       var wa = linkWhats(textoWhats(d));
       if (wa){
-        toast(erroFirestoreTexto(e) + " Seu pedido vai pelo WhatsApp.", true);
+        toast(erroFirestoreTexto(e) + " Envie pelo WhatsApp no botão abaixo.", true);
         mostrarConfirmacao(d, true);
       } else {
         toast(erroFirestoreTexto(e) + " Confira sua internet e tente de novo.", true);
