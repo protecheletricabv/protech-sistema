@@ -703,6 +703,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
         <h2><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Banco de dados Firestore (Firebase)</h2>
         <p class="hint" style="margin-top:0">Use o <b>Firestore</b>, o banco gratuito do Google (plano Spark do Firebase), como base de dados: clientes, produtos (com fotos), serviços, categorias, orçamentos, listas de materiais, ordens de serviço, visitas agendadas pelo catálogo, perfis de usuários e configurações sincronizam <b>em tempo real</b> entre celular e computador. O login passa a ser o <b>Firebase Authentication</b> (e-mail e senha). Sem internet, o sistema continua funcionando com os dados deste aparelho e envia as alterações quando a conexão voltar. A configuração do projeto <b>protech-sistema</b> já vem <b>embutida no sistema</b> — não precisa colar nada. Troque o campo abaixo só se um dia mudar de projeto Firebase; o funcionamento local continua disponível na tela de entrada.</p>
         <div class="sync-status" id="syncStatusBox" role="status"></div>
+        <div class="sync-status err" id="firestoreRegrasAviso" style="display:none;margin-top:12px"></div>
         <p class="hint" id="syncSemPermissao" style="display:none">Seu cargo pode ver esta área, mas só quem tem permissão de editar Configurações pode alterar a conexão com o Firestore.</p>
         <div class="field full" style="margin-top:16px">
           <label for="firebaseConfigInput">Configuração do Firebase (já vem preenchida com o projeto protech-sistema)</label>
@@ -849,8 +850,9 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
         <textarea id="loginFirebaseConfig" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = { apiKey: &quot;AIza…&quot;, authDomain: &quot;seu-projeto.firebaseapp.com&quot;, projectId: &quot;seu-projeto&quot;, appId: &quot;1:…:web:…&quot; };"></textarea>
         <button type="button" class="btn primary" data-action="login-salvar-firestore">Salvar configuração e continuar</button>
       </div>
-      <button type="button" class="btn ghost" id="loginModoLocalBtn" data-action="login-modo-local" style="display:none">Problemas para entrar? Usar o login local deste aparelho</button>
-      <button type="button" class="btn ghost" id="loginModoFirebaseBtn" data-action="login-modo-firebase" style="display:none">Voltar para o login do Firestore</button>
+      <button type="button" class="btn ghost" id="loginModoLocalBtn" data-action="login-modo-local" style="display:none">Entrar neste aparelho (local) — sem Firestore</button>
+      <button type="button" class="btn ghost" id="loginModoFirebaseBtn" data-action="login-modo-firebase" style="display:none">Conectar ao Firestore / criar administrador</button>
+      <p class="hint" id="loginModoHint" style="margin:10px 0 0;text-align:left"></p>
     </div>
   </div>
 </div>
@@ -2808,7 +2810,8 @@ function applyPermissions(){
   });
   renderUserChip();
   var active=document.querySelector(".view.active");
-  if(active && S.usuarios.length && currentUser()){
+  if(!active){ showView(firstAllowedView()); return; }
+  if(S.usuarios.length && currentUser()){
     var view=active.id.replace("view-","");
     if(!can(VIEW_MODULE[view],"ver")) showView(firstAllowedView());
   }
@@ -2830,9 +2833,14 @@ function checkLogin(){
   $("loginOverlay").classList.toggle("open", need);
   $("setupForm").style.display = setup ? "" : "none";
   $("loginForm").style.display = setup ? "none" : "";
+  var modoLocal = typeof forcarLoginLocal!=="undefined" && forcarLoginLocal;
   $("loginSub").innerHTML = setup
-    ? "Soluções Elétricas e Segurança Eletrônica<br/>Vamos criar o administrador do sistema."
-    : "Soluções Elétricas e Segurança Eletrônica<br/>Entre com seu usuário para continuar.";
+    ? "Soluções Elétricas e Segurança Eletrônica<br/>Vamos criar o administrador " +
+      (modoLocal ? "neste aparelho (local)." : "do sistema.")
+    : "Soluções Elétricas e Segurança Eletrônica<br/>" +
+      (modoLocal
+        ? "Entrar neste aparelho (local) — acesso total aqui, sem Firestore."
+        : "Entre com seu usuário para continuar.");
   if(need && !jaAberto){
     var err=$("loginError"); err.style.display="none";
     var f=setup ? $("setupForm") : $("loginForm"); f.reset();
@@ -3333,7 +3341,7 @@ document.addEventListener("click", function(ev){
       var parsedLogin=parseFirebaseConfig(textoCfg);
       if(!parsedLogin.config){
         mostrarErroLogin(parsedLogin.erros.join(" ")); break; }
-      forcarLoginLocal=false;
+      definirLoginLocal(false);
       toast("Salvando a configuração do Firebase…");
       salvarConfigFirestore(parsedLogin.config).then(function(){
         toast("Firestore conectado neste aparelho. Entre com seu e-mail e senha.", false, true);
@@ -3343,11 +3351,28 @@ document.addEventListener("click", function(ev){
       });
       break; }
     case "login-modo-local":
-      forcarLoginLocal=true; checkLogin();
-      toast("Login local deste aparelho. Para voltar ao Firestore, use o botão na tela de entrada ou entre e migre em Configurações.");
+      /* Sem redesenhar, o menu continuava escondido pelas permissoes do
+         modo Firestore (sem perfil = nada visivel) e a tela ficava vazia. */
+      definirLoginLocal(true);
+      document.body.classList.remove("menu-open");
+      checkLogin(); renderAll();
+      if(currentUser() || !S.usuarios.length) showView(firstAllowedView());
+      if(typeof updateSyncUI==="function") updateSyncUI();
+      toast("Você está neste aparelho (local), com acesso total ao menu, incluindo Configurações. Para ligar o Firestore: Configurações → Banco de dados Firestore → Copiar regras de segurança, cole em Firestore Database → Regras no console do Firebase e toque em Publicar.");
       break;
     case "login-modo-firebase":
-      forcarLoginLocal=false; checkLogin();
+      definirLoginLocal(false);
+      document.body.classList.remove("menu-open");
+      checkLogin(); renderAll();
+      if(typeof fbUser!=="undefined" && fbUser && !perfilAtual &&
+         typeof aoAutenticar==="function"){
+        aoAutenticar(fbUser).catch(function(err){
+          mostrarErroLogin(traduzErroFirebase(err,"auth"));
+          setSyncStatus("erro", traduzErroFirebase(err,"auth"));
+        });
+      }else if(typeof verificarBootstrap==="function"){
+        verificarBootstrap();
+      }
       break;
     case "fb-salvar-config": {
       var textoSalvar=($("firebaseConfigInput")||{}).value||"";
@@ -3850,7 +3875,20 @@ var fbSdk = null, fbSdkPromise = null, fbApp = null, fbAuth = null, fbDb = null;
 var fbUser = null, perfilAtual = null, fbAuthPronto = false, fbBootstrapExiste = null;
 var fbListeners = [], fbListenersProntos = {}, fbInicializadoPara = "";
 var fbOpsPendentes = [], fbOpsFalhas = [], fbFlushAtivo = false, fbUltimoErro = "";
-var forcarLoginLocal = false, fbCriandoAdmin = false;
+/* A escolha "entrar neste aparelho (local)" fica salva: recarregar a
+   pagina nao joga o usuario de volta para a tela do Firestore. So sai
+   do modo local ao tocar em "Conectar ao Firestore" ou ao logar nele. */
+var LOGIN_LOCAL_KEY = "protech-login-local-v1";
+var forcarLoginLocal = (function(){
+  try{ return localStorage.getItem(LOGIN_LOCAL_KEY)==="1"; }catch(e){ return false; }
+})(), fbCriandoAdmin = false;
+function definirLoginLocal(local){
+  forcarLoginLocal = !!local;
+  try{
+    if(local) localStorage.setItem(LOGIN_LOCAL_KEY,"1");
+    else localStorage.removeItem(LOGIN_LOCAL_KEY);
+  }catch(e){}
+}
 var fbAoAutenticarPromise = null, fbAoAutenticarUid = "";
 var fbUsuarioLocalAnteriorId = "";
 var mapaImagens = { produtos:{}, logo:"" };
@@ -4169,7 +4207,7 @@ function traduzErroFirebase(err, contexto){
   var code = (err && (err.code || err.message)) ? String(err.code || err.message) : "";
   var msg = String((err && err.message) || err || "");
   if(/permission-denied|PERMISSION_DENIED/.test(code + msg))
-    return "O Firestore negou o acesso (regras de segurança). Confira se você colou as regras mostradas em Configurações em Firestore Database → Regras e tocou em Publicar — e se o seu usuário tem perfil ativo e permissão para este módulo.";
+    return "As regras de segurança do Firestore ainda não foram publicadas, por isso o banco negou o acesso. Faça assim: 1) entre neste aparelho (local) e abra Configurações → Banco de dados Firestore; 2) toque em Copiar regras de segurança (no fim dessa área); 3) no console do Firebase, abra Firestore Database → Regras, apague o texto que estiver lá, cole as regras copiadas e toque em Publicar; 4) volte ao sistema e toque em Testar conexão. Se as regras já foram publicadas, confira se o seu usuário tem perfil ativo e permissão para este módulo.";
   if(/operation-not-allowed/.test(code))
     return "O login por e-mail/senha ainda não está ativado no Firebase. No console: Authentication → Método de login (Sign-in method) → E-mail/senha → Ativar → Salvar. Depois tente de novo.";
   if(/invalid-api-key|api-key-not-valid|API key not valid/.test(code + msg))
@@ -4212,9 +4250,16 @@ function syncStatusTexto(){
   if(syncStatus.estado === "sincronizando")
     return "Sincronizando com o Firestore…" +
       (pend ? " (" + pend + " alteração(ões) na fila)" : "");
-  if(syncStatus.estado === "erro")
+  if(syncStatus.estado === "erro"){
+    if(forcarLoginLocal)
+      return "Login local neste aparelho — acesso total aqui, incluindo Configurações. " +
+        "Firestore aguardando as regras de segurança: Configurações → Banco de dados Firestore → " +
+        "Copiar regras de segurança → cole em Firestore Database → Regras no console do Firebase → Publicar.";
     return "Problema na sincronização com o Firestore — usando os dados deste aparelho" +
-      (pend ? " (" + pend + " alteração(ões) aguardando)" : "") + ".";
+      (pend ? " (" + pend + " alteração(ões) aguardando)" : "") +
+      ". O passo para resolver está em Configurações → Banco de dados Firestore, " +
+      "e você pode entrar neste aparelho (local) na tela de entrada.";
+  }
   if(syncStatus.estado === "offline")
     return "Sem internet — trabalhando com os dados deste aparelho" +
       (pend ? " (" + pend + " alteração(ões) aguardando envio)" : "") +
@@ -4241,7 +4286,7 @@ function updateSyncUI(){
   var texto = syncStatusTexto();
   var chip = $("syncChip");
   if(chip){
-    var cor = syncStatus.estado === "erro" ? "#e05252"
+    var cor = syncStatus.estado === "erro" ? (forcarLoginLocal ? "#f5b301" : "#e05252")
       : (syncStatus.estado === "sincronizando" || syncStatus.estado === "offline") ? "#f5b301"
       : (syncConfigurado() && fbUser && perfilAtual && !fbOpsPendentes.length) ? "#2fbf71"
       : "#9a9aa3";
@@ -4255,6 +4300,20 @@ function updateSyncUI(){
     box.className = "sync-status " + (syncStatus.estado === "erro" ? "err"
       : (syncConfigurado() && fbUser && perfilAtual && fbCfg.lastSync &&
          !fbOpsPendentes.length && !fbOpsFalhas.length) ? "ok" : "");
+  }
+  var regrasAviso = $("firestoreRegrasAviso");
+  if(regrasAviso){
+    var faltaRegras = syncStatus.estado === "erro" &&
+      /regras de segurança|negou o acesso/i.test(syncStatus.msg || "");
+    regrasAviso.style.display = faltaRegras ? "" : "none";
+    if(faltaRegras)
+      regrasAviso.innerHTML = "<b>Falta publicar as regras de segurança do Firestore</b> — " +
+        "é por isso que a sincronização negou o acesso. Passo exato: " +
+        "1) toque em <b>Copiar regras de segurança</b> no fim desta área; " +
+        "2) abra o console do Firebase → <b>Firestore Database → Regras</b>; " +
+        "3) apague o texto que estiver lá, cole as regras copiadas e toque em <b>Publicar</b>; " +
+        "4) volte aqui e toque em <b>Testar conexão</b>. " +
+        "Enquanto isso, você usa o sistema neste aparelho (login local) com acesso total.";
   }
   var panel = $("firestorePanel");
   if(panel){
@@ -4420,6 +4479,11 @@ function registrarListenerAuth(){
     fbAuthPronto = true;
     if(user){
       if(fbCriandoAdmin) return; /* criarAdminFirebase conclui o perfil antes */
+      if(forcarLoginLocal){ /* escolheu este aparelho: nao puxa de volta */
+        updateSyncUI();
+        if(typeof checkLogin === "function") checkLogin();
+        return;
+      }
       aoAutenticar(user).catch(function(err){
         mostrarErroLogin(traduzErroFirebase(err, "auth"));
         setSyncStatus("erro", traduzErroFirebase(err, "auth"));
@@ -4449,10 +4513,26 @@ function verificarBootstrap(){
   }).catch(function(err){
     fbBootstrapExiste = null;
     setSyncStatus("erro", traduzErroFirebase(err, "firestore"));
-    if(!fbUser && typeof checkLogin === "function"){
+    var negado = /permission-denied|PERMISSION_DENIED/.test(
+      String((err && (err.code || err.message)) || err || ""));
+    var sessaoLocal = null;
+    try{ sessaoLocal = byId(S.usuarios || [], localStorage.getItem(SESSION_KEY)); }catch(e){}
+    if(negado && !fbUser && !forcarLoginLocal && sessaoLocal && sessaoLocal.ativo !== false){
+      /* Regras ainda nao publicadas e ja existe login neste aparelho:
+         entra local com o menu completo em vez de prender na tela de entrada. */
+      definirLoginLocal(true);
+      if(typeof checkLogin === "function") checkLogin();
+      renderAll();
+      showView(firstAllowedView());
+      toast("O Firestore ainda está com as regras padrão e negou o acesso, então você entrou neste aparelho (local), com acesso total. Para ligar a sincronização: Configurações → Banco de dados Firestore → Copiar regras de segurança → cole em Firestore Database → Regras no console do Firebase → Publicar.");
+      return null;
+    }
+    if(!fbUser && firebaseAtivo() && typeof checkLogin === "function"){
       checkLogin();
       mostrarErroLogin(traduzErroFirebase(err, "firestore") +
-        " Enquanto isso, você pode usar o login local deste aparelho no botão abaixo.");
+        " Enquanto isso, toque em \u201CEntrar neste aparelho (local)\u201D abaixo para usar o sistema aqui, com acesso total.");
+    }else if(typeof checkLogin === "function"){
+      checkLogin();
     }
     return null;
   });
@@ -4486,7 +4566,7 @@ function salvarConfigFirestore(config){
   saveFbCfg();
   var ta = $("firebaseConfigInput");
   if(ta){ ta.value = configParaTexto(config); delete ta.dataset.dirty; }
-  if(estavaLogadoLocal) forcarLoginLocal = true; /* fica na tela para migrar */
+  if(estavaLogadoLocal) definirLoginLocal(true); /* fica na tela para migrar */
   var trocar = Promise.resolve();
   if(mudou && fbApp){
     pararListenersFirestore();
@@ -4573,7 +4653,7 @@ function aoAutenticar(user){
       });
     }
     perfilAtual = perfil;
-    forcarLoginLocal = false;
+    definirLoginLocal(false);
     try{ fbUsuarioLocalAnteriorId =
       localStorage.getItem("protech-sessao-v1") || ""; }catch(e){}
     setSession(perfil.id);
@@ -5743,6 +5823,15 @@ function atualizarTelaLogin(){
   if(modoFirebaseBtn)
     modoFirebaseBtn.style.display =
       (syncConfigurado() && forcarLoginLocal) ? "" : "none";
+  var modoHint = $("loginModoHint");
+  if(modoHint){
+    if(syncConfigurado() && !forcarLoginLocal)
+      modoHint.innerHTML = "Dois caminhos: <b>entrar no Firestore</b> com e-mail e senha (sincroniza entre aparelhos) ou <b>entrar neste aparelho (local)</b>, com acesso total aqui — é o caminho para chegar em <b>Configurações</b> e copiar as regras de segurança se o Firestore ainda negar o acesso.";
+    else if(syncConfigurado() && forcarLoginLocal)
+      modoHint.innerHTML = "Você está no <b>login local deste aparelho</b>, com acesso total, incluindo <b>Configurações</b>. Para sincronizar, publique as regras (Configurações → Banco de dados Firestore → Copiar regras de segurança → Firestore Database → Regras → Publicar) e depois toque em <b>Conectar ao Firestore / criar administrador</b>.";
+    else
+      modoHint.innerHTML = "";
+  }
   var setupLoginLabel = $("setupLoginLabel"), setupSenhaLabel = $("setupSenhaLabel");
   var loginLabel = $("loginLabel"), setupHint = $("setupHint");
   var setupLogin = document.querySelector('#setupForm input[name="login"]');
@@ -5765,7 +5854,7 @@ function atualizarTelaLogin(){
     if(setupSenha) setupSenha.placeholder = "Mínimo 4 caracteres";
     if(loginLogin){ loginLogin.type = "text"; loginLogin.placeholder = "Seu login"; loginLogin.autocomplete = "username"; }
     if(setupHint) setupHint.innerHTML =
-      "Administrador <b>local</b> deste aparelho. O Firestore do projeto <b>protech-sistema</b> já vem configurado no sistema: volte para o login do Firestore para criar o administrador lá e sincronizar entre aparelhos e com o catálogo público.";
+      "Administrador <b>local</b> deste aparelho, com acesso total ao menu. O Firestore do projeto <b>protech-sistema</b> já vem configurado: depois de entrar, abra <b>Configurações → Banco de dados Firestore → Copiar regras de segurança</b>, cole em <b>Firestore Database → Regras</b> no console do Firebase e toque em <b>Publicar</b>; aí crie o administrador do Firestore na caixa de migração da mesma tela.";
   }
 }
 function checkLoginFirestore(){
@@ -5780,8 +5869,8 @@ function checkLoginFirestore(){
   $("loginSub").innerHTML = !fbAuthPronto && syncConfigurado()
     ? "Soluções Elétricas e Segurança Eletrônica<br/>Conectando ao Firestore…"
     : setup
-      ? "Soluções Elétricas e Segurança Eletrônica<br/>Vamos criar o administrador no Firebase."
-      : "Soluções Elétricas e Segurança Eletrônica<br/>Entre com seu e-mail e senha do Firebase.";
+      ? "Soluções Elétricas e Segurança Eletrônica<br/>Vamos criar o administrador no Firebase — ou entre neste aparelho (local) no botão abaixo."
+      : "Soluções Elétricas e Segurança Eletrônica<br/>Entre com seu e-mail e senha do Firebase — ou neste aparelho (local) no botão abaixo.";
   if(need && !jaAberto){
     var err = $("loginError"); err.style.display = "none";
     var f = setup ? $("setupForm") : $("loginForm");
@@ -5818,7 +5907,7 @@ function iniciarSync(){
         fbCfg.config = configLink;
         fbCfg.configOrigem = mesmoObj(configLink, FIREBASE_CONFIG_PADRAO) ? "padrao" : "salva";
         saveFbCfg();
-        forcarLoginLocal = false;
+        definirLoginLocal(false);
       }
       if(window.history && window.history.replaceState){
         var limpo = window.location.pathname + window.location.hash;
@@ -5939,7 +6028,16 @@ function initMenu(){
   });
   window.addEventListener("resize", function(){ if(!menuMobile()) fecharMenuMobile(); });
   var chip = $("syncChip");
-  if(chip) chip.title = "Banco de dados Firestore (Firebase)";
+  if(chip){
+    chip.title = "Abrir Configurações → Banco de dados Firestore";
+    chip.style.cursor = "pointer";
+    chip.addEventListener("click", function(){
+      if(can("configuracoes","ver")){
+        fecharMenuMobile();
+        showView("configuracoes");
+      }
+    });
+  }
 }
 
 /* ---------- tema claro / escuro ---------- */
