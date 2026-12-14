@@ -367,11 +367,39 @@ table.doc-table .r{text-align:right;white-space:nowrap}
 .perm-grid .pc{text-align:center;border-top:1px solid var(--border);padding:5px 0}
 .perm-grid input[type=checkbox]{width:21px;height:21px;accent-color:var(--orange);cursor:pointer}
 .prod-photo{width:100%;height:165px;object-fit:cover;border-radius:10px;margin-bottom:13px;background:var(--bg);display:block}
-.foto-picker{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.foto-preview{width:104px;height:104px;border-radius:12px;object-fit:cover;background:var(--bg);
-  border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;
-  color:var(--muted);font-size:13px;font-weight:600;text-align:center;overflow:hidden;flex:none}
-.foto-preview img{width:100%;height:100%;object-fit:cover}
+.foto-picker{display:flex;flex-direction:column;gap:10px}
+.foto-upload-btn{position:relative;display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+  padding:16px;border:2px dashed var(--orange);border-radius:16px;background:var(--orange-soft);
+  color:var(--text);min-height:118px;transition:background-color .15s ease,border-color .15s ease,transform .1s ease}
+.foto-upload-btn:hover{border-style:solid}
+.foto-upload-btn:active{transform:scale(.99)}
+.foto-upload-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.foto-upload-btn.drag{border-style:solid;background:var(--card);box-shadow:0 0 0 4px var(--orange-soft)}
+.foto-preview{width:86px;height:86px;border-radius:13px;background:var(--card);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  color:var(--orange);overflow:hidden;flex:none}
+.foto-preview svg{width:38px;height:38px}
+.foto-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-upload-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.foto-upload-txt strong{font-family:"Barlow Condensed","Barlow",sans-serif;font-size:25px;font-weight:700;
+  line-height:1.05;text-transform:uppercase;letter-spacing:.02em;color:var(--orange-text)}
+.foto-upload-txt>span{font-size:15px;font-weight:600;line-height:1.35}
+.foto-upload-txt .foto-upload-hint{font-size:13px;font-weight:500;color:var(--muted);line-height:1.4}
+.foto-upload-badge{flex:none;width:48px;height:48px;border-radius:50%;background:var(--orange);color:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(242,106,10,.35)}
+.foto-upload-badge svg{width:24px;height:24px}
+.foto-remove-btn{align-self:flex-end}
+.foto-logo-btn{flex-direction:column;align-items:flex-start;gap:1px;padding:13px 20px;border-radius:14px;
+  box-shadow:0 6px 14px rgba(242,106,10,.3)}
+.foto-logo-btn .fl-main{display:inline-flex;align-items:center;gap:9px;font-size:16.5px}
+.foto-logo-btn .fl-sub{font-size:12.5px;font-weight:600;opacity:.88;padding-left:28px}
+@media (max-width:520px){
+  .foto-upload-btn{gap:13px;padding:14px;min-height:104px}
+  .foto-preview{width:70px;height:70px}
+  .foto-upload-txt strong{font-size:22px}
+  .foto-upload-badge{width:42px;height:42px}
+}
+@media (prefers-reduced-motion:reduce){.foto-upload-btn{transition:none}.foto-upload-btn:active{transform:none}}
 .logo-preview{width:150px;height:150px;border-radius:50%;object-fit:cover;background:#e8e8e8;
   box-shadow:var(--shadow);display:block}
 @media (max-width:920px){
@@ -680,7 +708,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
             <img class="logo-preview" id="logoPreview" alt="Logo atual da empresa" />
             <div style="display:flex;flex-direction:column;gap:10px">
-              <button class="btn primary" data-action="logo-upload">Enviar nova logo</button>
+              <button class="btn primary foto-logo-btn" data-action="logo-upload"><span class="fl-main"><svg class="ic" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Enviar nova logo</span><span class="fl-sub">Toque para escolher da galeria</span></button>
               <button class="btn" data-action="logo-remove">Restaurar logo padrão</button>
               <input type="file" id="logoInput" accept="image/*" hidden />
             </div>
@@ -1050,7 +1078,9 @@ var ICON = {
   wa:'<svg class="ic sm" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
   cal:'<svg class="ic sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>',
   clock:'<svg class="ic sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
-  user:'<svg class="ic sm" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+  user:'<svg class="ic sm" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  camera:'<svg class="ic" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+  image:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>'
 };
 var STATUS_ORC = { rascunho:["Rascunho","gray"], enviado:["Enviado","blue"], aprovado:["Aprovado","green"], recusado:["Recusado","red"] };
 var STATUS_OS  = { aberta:["Aberta","amber"], andamento:["Em andamento","blue"], concluida:["Concluída","green"], cancelada:["Cancelada","red"] };
@@ -2038,13 +2068,7 @@ function openProdutoForm(id){
     field("Estoque mínimo (alerta)", inp("estoqueMinimo",p.estoqueMinimo==null?1:p.estoqueMinimo,'type="number" min="0" step="any"'))+
 '<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(p.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome, foto e preço de venda — nunca o custo nem o estoque exato)</span></label>'+
     field("Foto do produto",
-      '<div class="foto-picker"><div class="foto-preview" id="fotoPreview">'+fotoPreviewHTML()+'</div>'+
-      '<div style="display:flex;flex-direction:column;gap:8px">'+
-      '<button type="button" class="btn small" data-action="foto-upload">Enviar foto</button>'+
-      '<button type="button" class="btn small danger" id="fotoRemoveBtn" data-action="foto-remove"'+
-        (tempFoto?'':' style="display:none"')+'>Remover foto</button>'+
-      '<span class="hint">A foto é reduzida automaticamente antes de salvar.</span></div>'+
-      '<input type="file" id="fotoInput" accept="image/*" hidden /></div>', true)+
+      fotoPickerHTML("A foto é reduzida automaticamente antes de salvar e aparece no catálogo público."), true)+
   '</div>'+formActions(id?"Salvar alterações":"Cadastrar produto")+'</form>');
 }
 function openServicoForm(id){
@@ -2061,13 +2085,7 @@ function openServicoForm(id){
     field("Duração estimada", inp("duracao",s.duracao,'placeholder="Ex.: 2 horas"'))+
 '<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(s.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome, foto e preço base — ou “sob consulta”)</span></label>'+
     field("Foto do serviço",
-      '<div class="foto-picker"><div class="foto-preview" id="fotoPreview">'+fotoPreviewHTML()+'</div>'+
-      '<div style="display:flex;flex-direction:column;gap:8px">'+
-      '<button type="button" class="btn small" data-action="foto-upload">Enviar foto</button>'+
-      '<button type="button" class="btn small danger" id="fotoRemoveBtn" data-action="foto-remove"'+
-        (tempFoto?'':' style="display:none"')+'>Remover foto</button>'+
-      '<span class="hint">A foto é reduzida automaticamente antes de salvar e aparece na lista de serviços e no catálogo público.</span></div>'+
-      '<input type="file" id="fotoInput" accept="image/*" hidden /></div>', true)+
+      fotoPickerHTML("A foto é reduzida automaticamente antes de salvar e aparece na lista de serviços e no catálogo público."), true)+
     field("Descrição", '<textarea name="descricao" placeholder="O que está incluído no serviço…">'+esc(s.descricao||"")+'</textarea>', true)+
   '</div>'+formActions(id?"Salvar alterações":"Cadastrar serviço")+'</form>');
 }
@@ -2941,11 +2959,33 @@ var tempFoto="";
 function fotoPreviewHTML(){
   return tempFoto
     ? '<img src="'+esc(tempFoto)+'" alt="Foto selecionada" />'
-    : 'Sem foto';
+    : ICON.image;
+}
+function fotoPickerHTML(hint){
+  return '<div class="foto-picker">'+
+    '<button type="button" class="foto-upload-btn" id="fotoUploadBtn" data-action="foto-upload" '+
+      'aria-label="'+(tempFoto?"Trocar foto":"Adicionar foto")+' — toque para tirar uma foto ou escolher da galeria">'+
+      '<span class="foto-preview" id="fotoPreview">'+fotoPreviewHTML()+'</span>'+
+      '<span class="foto-upload-txt">'+
+        '<strong id="fotoUploadTitle">'+(tempFoto?"Trocar foto":"Adicionar foto")+'</strong>'+
+        '<span id="fotoUploadSub">'+(tempFoto
+          ? "Toque para escolher outra foto"
+          : "Toque para tirar uma foto ou escolher da galeria")+'</span>'+
+        '<span class="foto-upload-hint">'+hint+'</span>'+
+      '</span>'+
+      '<span class="foto-upload-badge" aria-hidden="true">'+ICON.camera+'</span>'+
+    '</button>'+
+    '<button type="button" class="btn small danger foto-remove-btn" id="fotoRemoveBtn" data-action="foto-remove"'+
+      (tempFoto?'':' style="display:none"')+'>'+ICON.trash+'Remover foto</button>'+
+    '<input type="file" id="fotoInput" accept="image/*" hidden /></div>';
 }
 function refreshFotoPreview(){
   var box=$("fotoPreview"); if(box) box.innerHTML=fotoPreviewHTML();
   var rm=$("fotoRemoveBtn"); if(rm) rm.style.display=tempFoto?"":"none";
+  var title=$("fotoUploadTitle"), sub=$("fotoUploadSub"), btn=$("fotoUploadBtn");
+  if(title) title.textContent=tempFoto?"Trocar foto":"Adicionar foto";
+  if(sub) sub.textContent=tempFoto?"Toque para escolher outra foto":"Toque para tirar uma foto ou escolher da galeria";
+  if(btn) btn.setAttribute("aria-label",(tempFoto?"Trocar foto":"Adicionar foto")+" — toque para tirar uma foto ou escolher da galeria");
 }
 
 /* ---------- usuários: lista e formulário ---------- */
@@ -3561,6 +3601,25 @@ document.addEventListener("change", function(ev){
     else if(cargo!=="Personalizado") setPermMatrix(CARGOS[cargo], false);
     else setPermMatrix(readPermMatrix(new FormData(ev.target.closest("form"))), false);
   }
+});
+/* Arrastar e soltar a foto direto na área de upload (computador) */
+document.addEventListener("dragover", function(ev){
+  var btn=ev.target.closest && ev.target.closest(".foto-upload-btn");
+  if(btn){ ev.preventDefault(); btn.classList.add("drag"); }
+});
+document.addEventListener("dragleave", function(ev){
+  var btn=ev.target.closest && ev.target.closest(".foto-upload-btn");
+  if(btn && !btn.contains(ev.relatedTarget)) btn.classList.remove("drag");
+});
+document.addEventListener("drop", function(ev){
+  var btn=ev.target.closest && ev.target.closest(".foto-upload-btn");
+  if(!btn) return;
+  ev.preventDefault(); btn.classList.remove("drag");
+  var file=ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  if(file) processImage(file, 640, false, function(dataUrl){
+    tempFoto=dataUrl; refreshFotoPreview();
+    toast("Foto pronta. Salve o cadastro para confirmar.");
+  });
 });
 var filtrarCatalogoDebounced = debounce(function(prefix, valor){
   filterCatalogCards(prefix, valor);
