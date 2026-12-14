@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Catálogo ProTech — Soluções Elétricas e Segurança Eletrônica</title>
-<meta name="description" content="Veja os produtos e serviços da ProTech e agende uma visita técnica." />
+<meta name="description" content="Compre produtos da ProTech pelo carrinho, pague no Pix, cartão ou dinheiro, e agende visita técnica para serviços." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -66,6 +66,17 @@
     background:var(--charcoal-2);border:1px solid #363c46;color:#fff;font-size:1.15rem;
   }
   .icon-btn:hover{border-color:var(--orange)}
+  .cart-btn{position:relative}
+  .cart-count{
+    position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;
+    border-radius:999px;background:var(--orange);color:#fff;border:2px solid var(--charcoal);
+    font-size:.78rem;font-weight:700;display:none;place-items:center;line-height:1;
+  }
+  .cart-count.show{display:grid}
+  @media(prefers-reduced-motion:no-preference){
+    .cart-count.bump{animation:bump .35s ease}
+    @keyframes bump{40%{transform:scale(1.35)}}
+  }
 
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -162,6 +173,25 @@
   .badge.warn{background:var(--warn-soft);color:var(--warn)}
   .badge.dur{background:var(--surface-2);color:var(--ink-2)}
   .card .btn{width:100%}
+  .card-actions{display:flex;gap:8px;align-items:stretch}
+  .card-actions .btn{flex:1;width:auto;padding-left:10px;padding-right:10px}
+  .card-actions .icon-action{
+    flex:none;width:46px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--ink-2);display:grid;place-items:center;
+  }
+  .card-actions .icon-action:hover{border-color:var(--orange);color:var(--orange-strong)}
+  .stepper{
+    flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px;
+    background:var(--orange-soft);border-radius:12px;padding:3px;
+  }
+  .stepper button{
+    width:40px;height:40px;flex:none;border:0;border-radius:9px;background:var(--surface);
+    color:var(--orange-strong);font-size:1.25rem;font-weight:700;line-height:1;display:grid;place-items:center;
+    box-shadow:0 1px 4px rgba(20,22,26,.12);
+  }
+  html[data-theme="dark"] .stepper button{color:#ffa25e}
+  .stepper .qty{font-weight:700;font-size:1.02rem;text-align:center;min-width:2ch}
+  .stepper .qty small{display:block;font-size:.66rem;font-weight:600;color:var(--ink-2);line-height:1}
 
   .state{
     text-align:center;padding:52px 22px;margin:16px 0 40px;background:var(--surface);
@@ -260,6 +290,91 @@
   .summary dd{margin:0;font-weight:600;word-break:break-word}
   .hidden{display:none!important}
 
+  /* ---------- Carrinho ---------- */
+  body.tem-carrinho{padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .cart-bar{
+    position:fixed;left:16px;right:86px;z-index:45;display:none;align-items:center;gap:10px;
+    background:var(--orange);color:#fff;border:0;border-radius:16px;padding:12px 16px;
+    box-shadow:0 12px 28px rgba(20,22,26,.35);text-align:left;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .cart-bar.show{display:flex}
+  .cart-bar:hover{background:var(--orange-strong)}
+  .cart-bar .cb-label{flex:1;min-width:0;line-height:1.15}
+  .cart-bar .cb-label b{display:block;font-size:1.02rem}
+  .cart-bar .cb-label span{font-size:.82rem;opacity:.92}
+  .cart-bar .cb-total{font-family:"Barlow Condensed",sans-serif;font-size:1.45rem;font-weight:700;white-space:nowrap}
+  @media(min-width:760px){.cart-bar{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100vw - 140px))}}
+
+  .cart-items{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .cart-item{
+    display:flex;gap:12px;align-items:center;background:var(--bg);
+    border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+  }
+  .cart-item .thumb{
+    flex:none;width:56px;height:56px;border-radius:10px;background:var(--surface-2);
+    display:grid;place-items:center;overflow:hidden;position:relative;color:var(--ink-2);
+  }
+  .cart-item .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cart-item .ci-info{flex:1;min-width:0}
+  .cart-item .ci-name{font-weight:600;line-height:1.2}
+  .cart-item .ci-unit{font-size:.86rem;color:var(--ink-2)}
+  .cart-item .ci-sub{font-weight:700;white-space:nowrap}
+  .cart-item .ci-controls{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .mini-stepper{display:flex;align-items:center;gap:2px;background:var(--surface-2);border-radius:10px;padding:2px}
+  .mini-stepper button{
+    width:34px;height:34px;min-height:34px;border:0;border-radius:8px;background:var(--surface);
+    color:var(--orange-strong);font-size:1.15rem;font-weight:700;line-height:1;display:grid;place-items:center;
+  }
+  html[data-theme="dark"] .mini-stepper button{color:#ffa25e}
+  .mini-stepper .qty{min-width:2ch;text-align:center;font-weight:700}
+  .ci-remove{
+    border:0;background:transparent;color:var(--ink-2);font-size:.82rem;font-weight:600;
+    padding:2px 4px;min-height:0;text-decoration:underline;
+  }
+  .ci-remove:hover{color:var(--err)}
+  .cart-empty{text-align:center;padding:30px 16px 10px;color:var(--ink-2)}
+  .cart-empty .s-ico{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--orange-soft);display:grid;place-items:center;color:var(--orange)}
+  .cart-empty h3{font-size:1.5rem;color:var(--ink);margin-bottom:4px}
+  .cart-empty p{margin:0 auto 18px;max-width:38ch}
+  .totals{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  .totals .t-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:.96rem;color:var(--ink-2)}
+  .totals .t-row.grand{color:var(--ink);font-weight:700;font-size:1.08rem;padding-top:8px}
+  .totals .t-row.grand .t-val{font-family:"Barlow Condensed",sans-serif;font-size:1.7rem;line-height:1;color:var(--orange-strong)}
+  html[data-theme="dark"] .totals .t-row.grand .t-val{color:#ffa25e}
+  .checkout-title{font-family:"Barlow Condensed",sans-serif;font-size:1.45rem;font-weight:700;text-transform:uppercase;margin:24px 0 2px}
+  .checkout-sub{color:var(--ink-2);font-size:.92rem;margin:0}
+  .opt-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .opt{
+    display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;
+    padding:12px 14px;cursor:pointer;background:var(--bg);margin:0!important;font-weight:400!important;
+  }
+  .opt input{width:20px;height:20px;flex:none;accent-color:var(--orange);margin:0}
+  .opt .opt-info{flex:1;min-width:0}
+  .opt .opt-name{font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt .opt-desc{font-size:.87rem;color:var(--ink-2)}
+  .opt.sel{border-color:var(--orange);background:var(--orange-soft)}
+  .opt .opt-tag{font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--ok-soft);color:var(--ok);padding:2px 8px;border-radius:999px}
+  .pix-box{text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:16px}
+  .pix-total{font-family:"Barlow Condensed",sans-serif;font-size:2.3rem;font-weight:700;line-height:1;color:var(--orange-strong)}
+  html[data-theme="dark"] .pix-total{color:#ffa25e}
+  .pix-total-label{font-size:.88rem;color:var(--ink-2);margin-bottom:14px}
+  #pixQr{
+    width:248px;max-width:100%;min-height:248px;margin:0 auto 14px;background:#fff;border-radius:14px;
+    display:grid;place-items:center;padding:14px;color:#5b6068;font-size:.9rem;
+  }
+  #pixQr img,#pixQr canvas,#pixQr table{margin:0 auto}
+  .pix-code{
+    width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.45;
+    word-break:break-all;resize:none;text-align:left;
+  }
+  .pix-chave{font-size:.9rem;color:var(--ink-2);margin:12px 0 0;word-break:break-all}
+  .pix-chave b{color:var(--ink)}
+  .pix-steps{text-align:left;margin:0 0 16px;padding-left:22px;color:var(--ink-2);font-size:.95rem}
+  .pix-steps li{margin:5px 0}
+  .pix-steps b{color:var(--ink)}
+
   /* ---------- Toast ---------- */
   .toast{
     position:fixed;left:50%;z-index:80;transform:translate(-50%,16px);opacity:0;pointer-events:none;
@@ -290,6 +405,10 @@
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema claro e escuro" title="Tema claro / escuro">
       <span id="themeIco" aria-hidden="true"></span>
     </button>
+    <button class="icon-btn cart-btn" id="cartBtn" type="button" aria-label="Abrir o carrinho de compras" title="Carrinho de compras">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>
+      <span class="cart-count" id="cartCount" aria-hidden="true">0</span>
+    </button>
     <button class="btn btn-primary top-cta" type="button" data-agendar>Agendar visita</button>
   </div>
 </header>
@@ -297,12 +416,13 @@
 <section class="hero">
   <div class="wrap hero-in">
     <h1>Produtos e serviços <span class="o">elétricos</span> pra sua casa ou empresa</h1>
-    <p>Veja o catálogo da ProTech, escolha o que você precisa e agende uma visita técnica. A gente confirma o horário com você pelo WhatsApp.</p>
+    <p>Compre produtos pelo carrinho e pague no Pix, cartão ou dinheiro — ou agende uma visita técnica para serviços e instalações. A gente confirma tudo com você pelo WhatsApp.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#catalogo">Ver o catálogo</a>
       <button class="btn btn-ghost" type="button" data-agendar>Agendar visita técnica</button>
     </div>
     <div class="hero-chips">
+      <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ee6a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>Compra pelo carrinho</span>
       <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ee6a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>Instalação elétrica</span>
       <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ee6a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>Segurança eletrônica</span>
       <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ee6a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Visita com agendamento</span>
@@ -340,19 +460,19 @@
 
 <section class="steps">
   <div class="wrap">
-    <h2>Como funciona a visita</h2>
+    <h2>Como funciona</h2>
     <div class="steps-grid">
       <div class="step">
         <div class="num">1</div>
-        <div><h3>Você agenda</h3><p>Escolha o produto ou serviço, preencha seus dados e o melhor dia e período pra você.</p></div>
+        <div><h3>Você escolhe</h3><p>Produtos vão pro carrinho de compras. Serviços e instalações você agenda como visita técnica.</p></div>
       </div>
       <div class="step">
         <div class="num">2</div>
-        <div><h3>A gente confirma</h3><p>Recebemos seu pedido e confirmamos o horário pelo seu WhatsApp.</p></div>
+        <div><h3>Finaliza ou agenda</h3><p>No carrinho, um cadastro rapidinho e o pagamento: Pix na hora, cartão ou dinheiro. Na visita, o melhor dia e período pra você.</p></div>
       </div>
       <div class="step">
         <div class="num">3</div>
-        <div><h3>Visita técnica</h3><p>Vamos até você, avaliamos o serviço e passamos o orçamento sem compromisso.</p></div>
+        <div><h3>A gente confirma</h3><p>Confirmamos o pedido e o pagamento pelo seu WhatsApp — e na visita passamos o orçamento sem compromisso.</p></div>
       </div>
     </div>
   </div>
@@ -458,6 +578,167 @@
   </div>
 </div>
 
+<!-- ---------- Barra do carrinho ---------- -->
+<button class="cart-bar" id="cartBar" type="button" aria-label="Ver o carrinho de compras">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>
+  <span class="cb-label"><b>Ver carrinho</b><span id="cartBarCount"></span></span>
+  <span class="cb-total" id="cartBarTotal"></span>
+</button>
+
+<!-- ---------- Carrinho / fechamento do pedido ---------- -->
+<div class="overlay" id="cartOverlay" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+  <div class="sheet">
+    <div id="cartView">
+      <div class="sheet-head">
+        <div style="flex:1">
+          <h2 id="cartTitle">Seu carrinho</h2>
+          <div class="sub">Confira os produtos, faça um cadastro rapidinho e escolha como pagar.</div>
+        </div>
+        <button class="close-btn" type="button" data-cart-close aria-label="Fechar o carrinho">✕</button>
+      </div>
+
+      <div id="cartEmpty" class="cart-empty hidden">
+        <div class="s-ico">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>
+        </div>
+        <h3>Carrinho vazio</h3>
+        <p>Adicione produtos do catálogo pra montar seu pedido. Serviços continuam pelo agendamento de visita.</p>
+        <button class="btn btn-primary" type="button" data-cart-close>Ver produtos</button>
+      </div>
+
+      <div id="cartMain">
+        <div class="cart-items" id="cartItems"></div>
+
+        <div class="totals">
+          <div class="t-row"><span>Subtotal</span><span id="cartSubtotal"></span></div>
+          <div class="t-row"><span>Entrega</span><span id="cartFrete">A combinar pelo WhatsApp</span></div>
+          <div class="t-row grand"><span>Total dos produtos</span><span class="t-val" id="cartTotal"></span></div>
+        </div>
+
+        <form id="cartForm" novalidate>
+          <h3 class="checkout-title">Seus dados</h3>
+          <p class="checkout-sub">Cadastro rapidinho, sem senha — é só pra gente confirmar seu pedido e o pagamento pelo WhatsApp.</p>
+
+          <div class="field">
+            <label for="cNome">Seu nome <span class="req">*</span></label>
+            <input id="cNome" type="text" autocomplete="name" placeholder="Ex.: Maria Silva" />
+            <div class="ferr" id="eCNome">Informe seu nome.</div>
+          </div>
+
+          <div class="field">
+            <label for="cTel">Seu WhatsApp <span class="req">*</span></label>
+            <input id="cTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="15" />
+            <div class="ferr" id="eCTel">Informe um WhatsApp válido com DDD.</div>
+          </div>
+
+          <div class="field">
+            <label>Como você quer receber?</label>
+            <div class="opt-list" id="entregaOpts">
+              <label class="opt sel">
+                <input type="radio" name="entrega" value="retirada" checked />
+                <span class="opt-info">
+                  <span class="opt-name">Retirada</span>
+                  <span class="opt-desc">Você retira com a ProTech — combinamos o horário pelo WhatsApp.</span>
+                </span>
+              </label>
+              <label class="opt">
+                <input type="radio" name="entrega" value="entrega" />
+                <span class="opt-info">
+                  <span class="opt-name">Entrega</span>
+                  <span class="opt-desc">Levamos até você — o valor da entrega é combinado pelo WhatsApp.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field hidden" id="cEndWrap">
+            <label for="cEnd">Endereço de entrega <span class="req">*</span></label>
+            <input id="cEnd" type="text" autocomplete="street-address" placeholder="Rua, número, bairro e ponto de referência" />
+            <div class="ferr" id="eCEnd">Informe o endereço pra entrega.</div>
+          </div>
+
+          <h3 class="checkout-title">Forma de pagamento</h3>
+          <div class="opt-list" id="pgtoOpts">
+            <label class="opt sel">
+              <input type="radio" name="pgto" value="pix" checked />
+              <span class="opt-info">
+                <span class="opt-name">Pix <span class="opt-tag">Confirmação rápida</span></span>
+                <span class="opt-desc">Geramos o QR Code e o código copia e cola na hora, já com o valor do pedido.</span>
+              </span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="pgto" value="cartao" />
+              <span class="opt-info">
+                <span class="opt-name">Cartão</span>
+                <span class="opt-desc">Pague na maquininha, na entrega ou na retirada.</span>
+              </span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="pgto" value="dinheiro" />
+              <span class="opt-info">
+                <span class="opt-name">Dinheiro</span>
+                <span class="opt-desc">Pague na entrega ou na retirada.</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="field hidden" id="trocoWrap">
+            <label for="cTroco">Precisa de troco pra quanto?</label>
+            <input id="cTroco" type="text" inputmode="decimal" placeholder="Ex.: 200,00 (deixe vazio se não precisar)" />
+            <div class="ferr" id="eCTroco">O valor do troco precisa ser maior que o total do pedido.</div>
+          </div>
+
+          <div class="field">
+            <label for="cObs">Observações do pedido</label>
+            <textarea id="cObs" placeholder="Alguma observação? Ex.: entregar depois das 18h…"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" id="cFinalizar">Gerar código Pix</button>
+            <p class="form-note" id="cNote">No Pix, você paga pelo app do seu banco e confirma o pagamento no nosso WhatsApp enviando o comprovante.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="orderView" class="hidden">
+      <div class="sheet-head">
+        <div style="flex:1">
+          <h2 id="orderTitle">Pague com Pix</h2>
+          <div class="sub" id="orderSub"></div>
+        </div>
+        <button class="close-btn" type="button" data-cart-close aria-label="Fechar">✕</button>
+      </div>
+
+      <div id="pixBox" class="pix-box hidden">
+        <div class="pix-total" id="pixTotal"></div>
+        <div class="pix-total-label">Total do pedido <span id="pixPedido"></span></div>
+        <div id="pixQr" aria-label="QR Code do Pix"></div>
+        <textarea class="pix-code" id="pixCode" rows="3" readonly aria-label="Código Pix copia e cola"></textarea>
+        <div class="form-actions" style="margin-top:12px">
+          <button class="btn btn-soft" type="button" id="pixCopy">Copiar código Pix</button>
+        </div>
+        <p class="pix-chave">Chave Pix: <b id="pixChave"></b></p>
+      </div>
+
+      <ol class="pix-steps hidden" id="pixSteps">
+        <li><b>Pague</b> pelo app do seu banco, escaneando o QR Code ou colando o código.</li>
+        <li><b>Confirme no WhatsApp</b> tocando no botão abaixo — a mensagem já vai com seu pedido.</li>
+        <li><b>Envie o comprovante</b> na conversa pra gente liberar seu pedido.</li>
+      </ol>
+
+      <dl class="summary" id="orderSummary"></dl>
+
+      <div class="form-actions">
+        <a class="btn btn-wa" id="orderWa" href="#" target="_blank" rel="noopener">Confirmar pagamento no WhatsApp</a>
+        <button class="btn btn-soft" type="button" id="orderBack">Voltar e revisar o pedido</button>
+        <button class="btn btn-primary" type="button" data-cart-close>Continuar comprando</button>
+        <p class="form-note" id="orderNote"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -507,6 +788,8 @@
     appId: "1:20100468848:web:80ac023f774b8cbb0e64b5"
   };
   var WHATS_EMPRESA = "5598988292633";
+  /* Chave Pix da ProTech para o pagamento dos pedidos do carrinho. */
+  var PIX_CHAVE = "protech.eletricabv@gmail.com";
 
   function firestoreConfigurado(){
     return !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId);
@@ -604,8 +887,9 @@
   });
 
   /* ===== Normalização dos itens ===== */
-  function normProduto(p){
+  function normProduto(p, id){
     return {
+      id: String(id || pick(p,["id"]) || pick(p,["nome","name","produto","titulo"]) || "produto"),
       tipo: "produto",
       nome: String(pick(p,["nome","name","produto","titulo"]) || "Produto"),
       categoria: String(pick(p,["categoria","category","grupo"]) || ""),
@@ -704,14 +988,18 @@
       ? badgeProduto(i)
       : (i.duracao ? '<span class="badge dur"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + esc(i.duracao) + "</span>" : "");
     var interesse = (i.tipo === "produto" ? "Produto: " : "Serviço: ") + i.nome;
+    /* Produto vai pro carrinho de compras; serviço continua como
+       agendamento de visita técnica. */
+    var acao = i.tipo === "produto"
+      ? '<div class="card-actions" data-cart-action="' + esc(i.id) + '">' + acaoProdutoHTML(i) + "</div>"
+      : '<button class="btn btn-soft" type="button" data-agendar-interesse="' + esc(interesse) + '">Agendar visita</button>';
     return '<article class="card">' +
       '<div class="photo">' + foto + "</div>" +
       '<div class="body">' +
         (i.categoria ? '<div class="cat">' + esc(i.categoria) + "</div>" : "") +
         "<h3>" + esc(i.nome) + "</h3>" + meta +
         (i.descricao ? '<div class="desc">' + esc(i.descricao) + "</div>" : "") +
-        '<div class="foot"><div class="price-row">' + preco + badge + "</div>" +
-        '<button class="btn btn-soft" type="button" data-agendar-interesse="' + esc(interesse) + '">Agendar visita</button>' +
+        '<div class="foot"><div class="price-row">' + preco + badge + "</div>" + acao +
         "</div></div></article>";
   }
   function noImgSVG(){
@@ -1216,7 +1504,7 @@
       state.empresa.logo = fotoCache[state.empresa.logoId];
       aplicarEmpresa();
     }
-    if (mudou) renderGrid();
+    if (mudou){ sincronizarFotosCarrinho(); renderGrid(); }
   }
   function carregarFotos(db){
     var ids = {};
@@ -1241,7 +1529,7 @@
       var tipo = String(dados.tipo || "");
       if (tipo === "empresa" || doc.id === "empresa") emp = dados;
       else if (tipo === "produto" || doc.id.indexOf("produto-") === 0)
-        produtos.push(normProduto(dados));
+        produtos.push(normProduto(dados, doc.id));
       else if (tipo === "servico" || doc.id.indexOf("servico-") === 0)
         servicos.push(normServico(dados));
     });
@@ -1262,6 +1550,7 @@
     aplicarEmpresa();
     montarInteresses();
     aplicarFotos();
+    reconciliarCarrinho();
     renderCats(); renderGrid();
     carregarFotos(db);
   }
@@ -1302,6 +1591,494 @@
       renderCats(); renderGrid();
     });
   }
+
+  /* ===== Carrinho de compras (só produtos) =====
+     Serviços continuam como agendamento de visita. O carrinho fica só na
+     memória da página: no fechamento o cliente faz um cadastro rapidinho
+     (nome e WhatsApp), escolhe retirada/entrega e a forma de pagamento.
+     No Pix geramos o código de pagamento (BR Code copia e cola + QR Code)
+     com a chave da ProTech e o valor do pedido; a confirmação do
+     pagamento e do pedido é pelo WhatsApp da empresa, com o comprovante
+     enviado pelo cliente na conversa. */
+  var carrinho = {};        // id do produto -> {id,nome,preco,unidade,foto,qty}
+  var pedidoAtual = null;   // último pedido gerado nesta tela
+  var pedidoAssinatura = "";
+  var cartOverlay = $("cartOverlay"), ultimoFocoCarrinho = null;
+
+  function produtoPorId(id){
+    for (var i = 0; i < state.produtos.length; i++)
+      if (state.produtos[i].id === id) return state.produtos[i];
+    return null;
+  }
+  function produtoCompravel(p){
+    if (!p || p.preco === null || p.preco <= 0) return false;
+    if (p.disponivelConhecido && !p.disponivel) return false;
+    if (p.disponibilidade &&
+        /(indispon|esgotad|sem estoque|falta|acabou)/.test(semAcento(p.disponibilidade)))
+      return false;
+    return true;
+  }
+  function itensCarrinho(){
+    return Object.keys(carrinho).map(function(id){ return carrinho[id]; })
+      .filter(function(i){ return i.qty > 0; });
+  }
+  function qtdCarrinho(){
+    return itensCarrinho().reduce(function(s, i){ return s + i.qty; }, 0);
+  }
+  function totalCarrinho(){
+    return itensCarrinho().reduce(function(s, i){ return s + i.preco * i.qty; }, 0);
+  }
+
+  var ICO_CARRINHO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>';
+  var ICO_CALENDARIO = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
+
+  function acaoProdutoHTML(p){
+    var interesse = "Produto: " + p.nome;
+    var agenda = '<button class="icon-action" type="button" data-agendar-interesse="' + esc(interesse) +
+      '" aria-label="Agendar visita para instalação de ' + esc(p.nome) +
+      '" title="Agendar visita para instalação">' + ICO_CALENDARIO + "</button>";
+    if (!produtoCompravel(p)){
+      var rotulo = (p.preco === null || p.preco <= 0)
+        ? "Consultar preço" : "Consultar disponibilidade";
+      return '<button class="btn btn-soft" type="button" data-agendar-interesse="' +
+        esc(interesse) + '">' + rotulo + "</button>" + agenda;
+    }
+    var item = carrinho[p.id];
+    if (!item || item.qty <= 0){
+      return '<button class="btn btn-primary" type="button" data-add="' + esc(p.id) +
+        '" aria-label="Adicionar ' + esc(p.nome) + ' ao carrinho">' + ICO_CARRINHO +
+        "Adicionar</button>" + agenda;
+    }
+    return '<div class="stepper" role="group" aria-label="Quantidade de ' + esc(p.nome) + ' no carrinho">' +
+      '<button type="button" data-dec="' + esc(p.id) + '" aria-label="Diminuir quantidade">−</button>' +
+      '<span class="qty">' + item.qty + "<small>no carrinho</small></span>" +
+      '<button type="button" data-inc="' + esc(p.id) + '" aria-label="Aumentar quantidade">+</button>' +
+      "</div>" + agenda;
+  }
+  function atualizarAcoesCards(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cart-action]"), function(el){
+      var p = produtoPorId(el.getAttribute("data-cart-action"));
+      if (!p) return;
+      el.innerHTML = acaoProdutoHTML(p);
+      ligarBotoesAgendar(el);
+    });
+  }
+  function sincronizarFotosCarrinho(){
+    itensCarrinho().forEach(function(item){
+      var p = produtoPorId(item.id);
+      if (p && p.foto) item.foto = p.foto;
+    });
+  }
+  /* Quando o catálogo atualiza em tempo real, o carrinho acompanha preço,
+     nome e foto — e tira o que saiu do catálogo ou ficou indisponível. */
+  function reconciliarCarrinho(){
+    var removeu = false;
+    Object.keys(carrinho).forEach(function(id){
+      var p = produtoPorId(id);
+      if (!produtoCompravel(p)){ delete carrinho[id]; removeu = true; return; }
+      carrinho[id].nome = p.nome;
+      carrinho[id].preco = p.preco;
+      carrinho[id].unidade = p.unidade;
+      if (p.foto) carrinho[id].foto = p.foto;
+    });
+    if (removeu && qtdCarrinho() >= 0)
+      toast("Um item do carrinho saiu do catálogo e foi removido.", true);
+    atualizarCarrinhoUI(false);
+  }
+
+  function atualizarCarrinhoUI(animar){
+    var qtd = qtdCarrinho(), total = totalCarrinho();
+    var badge = $("cartCount");
+    badge.textContent = qtd > 99 ? "99+" : String(qtd);
+    badge.className = "cart-count" + (qtd > 0 ? " show" : "") + (animar ? " bump" : "");
+    if (animar) setTimeout(function(){ badge.classList.remove("bump"); }, 400);
+    $("cartBtn").setAttribute("aria-label",
+      qtd > 0 ? "Abrir o carrinho de compras, " + qtd + (qtd === 1 ? " item" : " itens")
+              : "Abrir o carrinho de compras");
+    var bar = $("cartBar");
+    var mostrar = qtd > 0 && cartOverlay.className.indexOf("open") === -1 &&
+                  overlay.className.indexOf("open") === -1;
+    bar.className = "cart-bar" + (mostrar ? " show" : "");
+    document.body.classList.toggle("tem-carrinho", mostrar);
+    $("cartBarCount").textContent = qtd + (qtd === 1 ? " item" : " itens");
+    $("cartBarTotal").textContent = moeda(total);
+    atualizarAcoesCards();
+    if (cartOverlay.className.indexOf("open") > -1 &&
+        $("cartView").className.indexOf("hidden") === -1)
+      renderCarrinho();
+  }
+
+  function adicionarAoCarrinho(id, delta){
+    var p = produtoPorId(id);
+    if (!produtoCompravel(p)) return;
+    var item = carrinho[id];
+    if (!item){
+      if (delta <= 0) return;
+      item = carrinho[id] = {
+        id: p.id, nome: p.nome, preco: p.preco,
+        unidade: p.unidade, foto: p.foto, qty: 0
+      };
+    }
+    item.qty = Math.max(0, Math.min(99, item.qty + delta));
+    if (item.qty === 0) delete carrinho[id];
+    atualizarCarrinhoUI(delta > 0);
+    if (delta > 0 && item.qty === 1) toast("✓ " + p.nome + " no carrinho!");
+  }
+
+  /* Cliques nos cards (delegação: sobrevive à troca da grade) */
+  area.addEventListener("click", function(e){
+    var alvo = e.target.closest ? e.target.closest("[data-add],[data-inc],[data-dec]") : null;
+    if (!alvo) return;
+    if (alvo.hasAttribute("data-add")) adicionarAoCarrinho(alvo.getAttribute("data-add"), 1);
+    else if (alvo.hasAttribute("data-inc")) adicionarAoCarrinho(alvo.getAttribute("data-inc"), 1);
+    else adicionarAoCarrinho(alvo.getAttribute("data-dec"), -1);
+  });
+
+  /* ----- Tela do carrinho ----- */
+  var cNome = $("cNome"), cTel = $("cTel"), cEnd = $("cEnd"), cObs = $("cObs"),
+      cTroco = $("cTroco");
+
+  function radioValor(nome){
+    var el = document.querySelector('input[name="' + nome + '"]:checked');
+    return el ? el.value : "";
+  }
+  function pintarOpcoes(containerId){
+    Array.prototype.forEach.call($(containerId).querySelectorAll(".opt"), function(op){
+      var input = op.querySelector("input");
+      op.classList.toggle("sel", !!(input && input.checked));
+    });
+  }
+  function atualizarFechamento(){
+    pintarOpcoes("entregaOpts");
+    pintarOpcoes("pgtoOpts");
+    var entrega = radioValor("entrega") === "entrega";
+    $("cEndWrap").className = "field" + (entrega ? "" : " hidden");
+    $("cartFrete").textContent = entrega
+      ? "A combinar pelo WhatsApp" : "Retirada — sem frete";
+    var pgto = radioValor("pgto");
+    $("trocoWrap").className = "field" + (pgto === "dinheiro" ? "" : " hidden");
+    var total = moeda(totalCarrinho());
+    $("cFinalizar").textContent = pgto === "pix"
+      ? "Gerar código Pix • " + total
+      : "Finalizar pedido • " + total;
+    $("cNote").textContent = pgto === "pix"
+      ? "No Pix, você paga pelo app do seu banco e confirma o pagamento no nosso WhatsApp enviando o comprovante."
+      : "Ao finalizar, você confirma o pedido no nosso WhatsApp e paga " +
+        (pgto === "cartao" ? "na maquininha" : "em dinheiro") +
+        (entrega ? " na entrega." : " na retirada.");
+  }
+  Array.prototype.forEach.call(
+    document.querySelectorAll('input[name="entrega"],input[name="pgto"]'),
+    function(r){ r.addEventListener("change", atualizarFechamento); });
+  cTel.addEventListener("input", function(){ cTel.value = formatarTel(cTel.value); });
+  [cNome, cTel, cEnd, cTroco].forEach(function(el){
+    el.addEventListener("input", function(){ el.className = ""; });
+  });
+
+  function renderCarrinho(){
+    var itens = itensCarrinho();
+    $("cartEmpty").className = "cart-empty" + (itens.length ? " hidden" : "");
+    $("cartMain").className = itens.length ? "" : "hidden";
+    if (!itens.length) return;
+    $("cartItems").innerHTML = itens.map(function(i){
+      var foto = noImgSVG() + (i.foto
+        ? '<img src="' + esc(i.foto) + '" alt="" loading="lazy" onerror="this.remove()" />' : "");
+      return '<div class="cart-item">' +
+        '<div class="thumb">' + foto + "</div>" +
+        '<div class="ci-info"><div class="ci-name">' + esc(i.nome) + "</div>" +
+        '<div class="ci-unit">' + moeda(i.preco) +
+          (i.unidade ? " / " + esc(i.unidade) : "") + "</div>" +
+        '<button class="ci-remove" type="button" data-cart-remove="' + esc(i.id) +
+          '" aria-label="Remover ' + esc(i.nome) + ' do carrinho">Remover</button></div>' +
+        '<div class="ci-controls">' +
+          '<div class="mini-stepper" role="group" aria-label="Quantidade de ' + esc(i.nome) + '">' +
+            '<button type="button" data-cart-dec="' + esc(i.id) + '" aria-label="Diminuir quantidade">−</button>' +
+            '<span class="qty">' + i.qty + "</span>" +
+            '<button type="button" data-cart-inc="' + esc(i.id) + '" aria-label="Aumentar quantidade">+</button>' +
+          "</div>" +
+          '<div class="ci-sub">' + moeda(i.preco * i.qty) + "</div>" +
+        "</div></div>";
+    }).join("");
+    var total = moeda(totalCarrinho());
+    $("cartSubtotal").textContent = total;
+    $("cartTotal").textContent = total;
+    atualizarFechamento();
+  }
+  $("cartItems").addEventListener("click", function(e){
+    var alvo = e.target.closest
+      ? e.target.closest("[data-cart-inc],[data-cart-dec],[data-cart-remove]") : null;
+    if (!alvo) return;
+    if (alvo.hasAttribute("data-cart-inc"))
+      adicionarAoCarrinho(alvo.getAttribute("data-cart-inc"), 1);
+    else if (alvo.hasAttribute("data-cart-dec"))
+      adicionarAoCarrinho(alvo.getAttribute("data-cart-dec"), -1);
+    else {
+      delete carrinho[alvo.getAttribute("data-cart-remove")];
+      atualizarCarrinhoUI(false);
+    }
+  });
+
+  function abrirCarrinho(){
+    if (!cNome.value && fNome.value) cNome.value = fNome.value;
+    if (!cTel.value && fTel.value) cTel.value = fTel.value;
+    $("cartView").className = "";
+    $("orderView").className = "hidden";
+    renderCarrinho();
+    ultimoFocoCarrinho = document.activeElement;
+    cartOverlay.className = "overlay open";
+    document.body.style.overflow = "hidden";
+    atualizarCarrinhoUI(false);
+    var fechar = cartOverlay.querySelector("[data-cart-close]");
+    setTimeout(function(){ if (fechar) fechar.focus(); }, 60);
+  }
+  function fecharCarrinho(){
+    cartOverlay.className = "overlay";
+    document.body.style.overflow = "";
+    atualizarCarrinhoUI(false);
+    if (ultimoFocoCarrinho && ultimoFocoCarrinho.focus) ultimoFocoCarrinho.focus();
+  }
+  $("cartBtn").addEventListener("click", abrirCarrinho);
+  $("cartBar").addEventListener("click", abrirCarrinho);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cart-close]"), function(b){
+    b.addEventListener("click", fecharCarrinho);
+  });
+  cartOverlay.addEventListener("click", function(e){
+    if (e.target === cartOverlay) fecharCarrinho();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && cartOverlay.className.indexOf("open") > -1)
+      fecharCarrinho();
+  });
+
+  /* ----- Pix: BR Code (copia e cola) ----- */
+  function campoEMV(id, valor){
+    var tam = String(valor.length);
+    return id + (tam.length < 2 ? "0" + tam : tam) + valor;
+  }
+  function crc16Pix(texto){
+    var crc = 0xFFFF;
+    for (var i = 0; i < texto.length; i++){
+      crc ^= texto.charCodeAt(i) << 8;
+      for (var j = 0; j < 8; j++)
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xFFFF;
+    }
+    var hex = crc.toString(16).toUpperCase();
+    return ("0000" + hex).slice(-4);
+  }
+  function textoPixSeguro(s, max){
+    return semAcento(s).toUpperCase().replace(/[^A-Z0-9 ]/g, "")
+      .replace(/\s+/g, " ").trim().slice(0, max) || "PROTECH";
+  }
+  function gerarCodigoPix(valor, txid){
+    var conta = campoEMV("00", "br.gov.bcb.pix") + campoEMV("01", PIX_CHAVE);
+    var payload =
+      campoEMV("00", "01") +
+      campoEMV("26", conta) +
+      campoEMV("52", "0000") +
+      campoEMV("53", "986") +
+      campoEMV("54", valor.toFixed(2)) +
+      campoEMV("58", "BR") +
+      campoEMV("59", textoPixSeguro(nomeEmpresaCurto(), 25)) +
+      campoEMV("60", "BRASIL") +
+      campoEMV("62", campoEMV("05", txid)) +
+      "6304";
+    return payload + crc16Pix(payload);
+  }
+
+  /* QR Code desenhado no aparelho do cliente (biblioteca pública via CDN);
+     se ela não carregar, o código copia e cola continua valendo. */
+  var qrPromise = null;
+  function desenharQrPix(texto){
+    var caixa = $("pixQr");
+    caixa.textContent = "Gerando QR Code…";
+    if (!qrPromise)
+      qrPromise = carregarScript(
+        "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js")
+        .catch(function(e){ qrPromise = null; throw e; });
+    qrPromise.then(function(){
+      caixa.innerHTML = "";
+      new window.QRCode(caixa, {
+        text: texto, width: 220, height: 220,
+        correctLevel: window.QRCode.CorrectLevel.M
+      });
+    }).catch(function(){
+      caixa.textContent = "Use o código copia e cola abaixo pra pagar.";
+    });
+  }
+  $("pixCopy").addEventListener("click", function(){
+    var codigo = $("pixCode").value;
+    function ok(){ toast("✓ Código Pix copiado! Cole no app do seu banco."); }
+    function manual(){
+      $("pixCode").focus();
+      $("pixCode").select();
+      try {
+        if (document.execCommand("copy")){ ok(); return; }
+      } catch (e) { /* segue pra seleção manual */ }
+      toast("Código selecionado: toque e segure pra copiar.", true);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(codigo).then(ok, manual);
+    else manual();
+  });
+
+  /* ----- Fechamento do pedido ----- */
+  function rotuloPagamento(pgto){
+    return pgto === "pix" ? "Pix" : (pgto === "cartao" ? "Cartão" : "Dinheiro");
+  }
+  function textoPedidoWhats(p){
+    var linhas = [
+      p.pagamento === "pix"
+        ? "Olá, " + nomeEmpresaCurto() + "! Fiz um pedido pelo catálogo e já paguei no Pix."
+        : "Olá, " + nomeEmpresaCurto() + "! Fiz um pedido pelo catálogo.",
+      "",
+      "Pedido: " + p.numero,
+      "Nome: " + p.nome,
+      "Telefone: " + p.telefone,
+      p.entrega === "entrega" ? "Entrega: " + p.endereco : "Retirada com a ProTech",
+      "",
+      "Itens:"
+    ];
+    p.itens.forEach(function(i){
+      linhas.push("• " + i.qty + "x " + i.nome + " — " + moeda(i.preco * i.qty));
+    });
+    linhas.push("", "Total dos produtos: " + moeda(p.total));
+    if (p.entrega === "entrega")
+      linhas.push("(valor da entrega a combinar)");
+    if (p.pagamento === "pix"){
+      linhas.push("Pagamento: Pix para a chave " + PIX_CHAVE);
+      linhas.push("", "Já realizei o pagamento. Vou enviar o comprovante aqui na conversa para confirmação.");
+    } else if (p.pagamento === "cartao"){
+      linhas.push("Pagamento: cartão na " + (p.entrega === "entrega" ? "entrega" : "retirada"));
+    } else {
+      linhas.push("Pagamento: dinheiro na " + (p.entrega === "entrega" ? "entrega" : "retirada") +
+        (p.troco ? " (troco para " + moeda(p.troco) + ")" : ""));
+    }
+    if (p.obs) linhas.push("Observações: " + p.obs);
+    return linhas.join("\n");
+  }
+
+  function mostrarPedido(p){
+    $("cartView").className = "hidden";
+    $("orderView").className = "";
+    var ehPix = p.pagamento === "pix";
+    $("orderTitle").textContent = ehPix ? "Pague com Pix" : "Pedido pronto!";
+    $("orderSub").textContent = "Pedido " + p.numero + " • " + p.nome;
+    $("pixBox").className = "pix-box" + (ehPix ? "" : " hidden");
+    $("pixSteps").className = "pix-steps" + (ehPix ? "" : " hidden");
+    if (ehPix){
+      $("pixTotal").textContent = moeda(p.total);
+      $("pixPedido").textContent = "(" + p.numero + ")";
+      $("pixCode").value = p.codigoPix;
+      $("pixChave").textContent = PIX_CHAVE;
+      desenharQrPix(p.codigoPix);
+    }
+    var linhas = p.itens.map(function(i){
+      return [i.qty + "x " + i.nome, moeda(i.preco * i.qty)];
+    });
+    linhas.push(["Total", moeda(p.total)]);
+    linhas.push(["Recebimento", p.entrega === "entrega"
+      ? "Entrega — " + p.endereco : "Retirada com a ProTech"]);
+    linhas.push(["Pagamento", rotuloPagamento(p.pagamento) +
+      (p.pagamento === "dinheiro" && p.troco ? " (troco para " + moeda(p.troco) + ")" : "")]);
+    if (p.obs) linhas.push(["Observações", p.obs]);
+    $("orderSummary").innerHTML = linhas.map(function(l){
+      return "<div><dt>" + esc(l[0]) + "</dt><dd>" + esc(l[1]) + "</dd></div>";
+    }).join("");
+    var wa = linkWhats(textoPedidoWhats(p));
+    var btn = $("orderWa");
+    if (wa){
+      btn.href = wa;
+      btn.className = "btn btn-wa";
+      btn.textContent = ehPix
+        ? "Confirmar pagamento no WhatsApp"
+        : "Confirmar pedido no WhatsApp";
+    } else btn.className = "btn btn-wa hidden";
+    $("orderNote").textContent = ehPix
+      ? "Seu pedido é liberado depois que confirmarmos o pagamento pelo comprovante no WhatsApp."
+      : "Confirmamos seu pedido pelo WhatsApp" +
+        (p.entrega === "entrega" ? " e combinamos a entrega." : " e combinamos o horário da retirada.");
+    $("orderBack").className = "btn btn-soft";
+    cartOverlay.querySelector(".sheet").scrollTop = 0;
+  }
+
+  $("orderBack").addEventListener("click", function(){
+    $("orderView").className = "hidden";
+    $("cartView").className = "";
+    renderCarrinho();
+  });
+  /* Depois de confirmar no WhatsApp o carrinho esvazia (o pedido já foi
+     gerado e a mensagem está pronta na conversa). */
+  $("orderWa").addEventListener("click", function(){
+    carrinho = {};
+    pedidoAssinatura = "";
+    $("orderBack").className = "btn btn-soft hidden";
+    atualizarCarrinhoUI(false);
+  });
+
+  $("cartForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var itens = itensCarrinho();
+    if (!itens.length){ renderCarrinho(); return; }
+    var nome = cNome.value.trim();
+    var telefone = cTel.value.trim();
+    var entrega = radioValor("entrega") || "retirada";
+    var endereco = cEnd.value.trim();
+    var pagamento = radioValor("pgto") || "pix";
+    var total = totalCarrinho();
+    var troco = pagamento === "dinheiro" && cTroco.value.trim()
+      ? numero(cTroco.value) : null;
+
+    var okNome = marcarErro(cNome, "eCNome", nome.length < 2);
+    var digitos = telefone.replace(/\D/g, "");
+    var telValido = (digitos.length === 10 || digitos.length === 11) &&
+      parseInt(digitos.slice(0, 2), 10) >= 11 &&
+      (digitos.length === 10 || digitos.charAt(2) === "9");
+    var okTel = marcarErro(cTel, "eCTel", !telValido);
+    var okEnd = marcarErro(cEnd, "eCEnd",
+      entrega === "entrega" && endereco.length < 8);
+    var okTroco = marcarErro(cTroco, "eCTroco",
+      pagamento === "dinheiro" && !!cTroco.value.trim() &&
+      (troco === null || troco <= total));
+    if (!okNome || !okTel || !okEnd || !okTroco){
+      toast("Confira os campos destacados e tente de novo.", true);
+      (!okNome ? cNome : (!okTel ? cTel : (!okEnd ? cEnd : cTroco))).focus();
+      return;
+    }
+
+    /* Mesmo pedido revisado sem mudanças reaproveita o número (e o código
+       Pix), pra não gerar dois pagamentos pro mesmo pedido. */
+    var assinatura = JSON.stringify([itens, nome, telefone, entrega,
+      endereco, pagamento, troco, cObs.value.trim()]);
+    if (!pedidoAtual || assinatura !== pedidoAssinatura){
+      var agora = new Date();
+      var numeroPedido = "PT-" + agora.getFullYear() +
+        String(agora.getMonth() + 1).padStart(2, "0") +
+        String(agora.getDate()).padStart(2, "0") + "-" +
+        Math.random().toString(36).slice(2, 6).toUpperCase();
+      pedidoAtual = {
+        numero: numeroPedido,
+        itens: itens.map(function(i){
+          return { nome: i.nome, preco: i.preco, qty: i.qty };
+        }),
+        total: total,
+        nome: nome, telefone: telefone,
+        entrega: entrega, endereco: endereco,
+        pagamento: pagamento, troco: troco,
+        obs: cObs.value.trim(),
+        codigoPix: pagamento === "pix"
+          ? gerarCodigoPix(total, numeroPedido.replace(/[^A-Za-z0-9]/g, ""))
+          : ""
+      };
+      pedidoAssinatura = assinatura;
+    }
+    mostrarPedido(pedidoAtual);
+    toast(pagamento === "pix"
+      ? "✓ Código Pix gerado! Pague e confirme no WhatsApp."
+      : "✓ Pedido pronto! Confirme no WhatsApp.");
+  });
+
+  atualizarCarrinhoUI(false);
 
   carregar();
 })();
