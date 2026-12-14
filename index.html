@@ -138,6 +138,13 @@ select.filter{padding:10px 12px;border:1px solid var(--border);border-radius:11p
 .doc-row .actions .spacer{flex:1}
 .doc-row .total{font-family:"Barlow Condensed",sans-serif;font-size:25px;font-weight:700}
 select.status-sel{padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);font-weight:700;font-size:13.5px;min-height:38px}
+.nav .count.alert{background:#d64545;color:#fff}
+.visita-desc{white-space:pre-wrap}
+.panel.wide{grid-column:1/-1}
+.panel h2 .spacer{flex:1}
+.catalog-link-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.catalog-link-row input{flex:1;min-width:min(260px,100%);padding:11px 13px;border:1px solid var(--border);
+  border-radius:11px;background:var(--bg);min-height:44px;font-size:14.5px}
 
 /* ---------- dashboard ---------- */
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px;margin-bottom:22px}
@@ -150,7 +157,7 @@ select.status-sel{padding:7px 10px;border:1px solid var(--border);border-radius:
 .quick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
 .dash-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
-.panel h2{margin:0 0 14px;font-size:24px;font-weight:600;display:flex;align-items:center;gap:9px}
+.panel h2{margin:0 0 14px;font-size:24px;font-weight:600;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .panel h2 svg{color:var(--orange)}
 .mini-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:15px}
 .mini-row:first-of-type{border-top:0;padding-top:2px}
@@ -181,8 +188,37 @@ select.status-sel{padding:7px 10px;border:1px solid var(--border);border-radius:
 .hint{color:var(--muted);font-size:13.5px;line-height:1.5}
 .items-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 10px}
 .items-head h3{margin:0;font-size:22px;flex:1}
-.catalog-pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.catalog-pick select{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);min-height:44px}
+.catalog-box{margin-bottom:6px}
+.catalog-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+.catalog-tools .search{max-width:340px}
+.catalog-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;
+  max-height:392px;overflow-y:auto;padding:2px 2px 6px;margin-bottom:8px}
+.cat-card{background:var(--bg);border:1px solid var(--border);border-radius:13px;padding:12px;
+  display:flex;flex-direction:column;gap:5px}
+.cat-card .cat-photo{width:100%;height:96px;object-fit:cover;border-radius:9px;background:var(--card);display:block}
+.cat-card .cat-top{display:flex;gap:8px;align-items:flex-start}
+.cat-card h4{margin:0;font-size:16.5px;line-height:1.2;flex:1}
+.cat-card .cat-meta{color:var(--muted);font-size:13px;line-height:1.4}
+.cat-card .cat-price{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;color:var(--orange-text);line-height:1.1}
+.cat-card .cat-price .cat-unit{font-family:"Barlow",sans-serif;font-size:13px;font-weight:600;color:var(--muted)}
+.cat-card .cat-stock{font-size:13px;font-weight:700}
+.cat-card .cat-stock.low{color:var(--red-text)}
+.cat-actions{display:flex;gap:8px;margin-top:auto;padding-top:8px;align-items:stretch}
+.qty-field{display:inline-flex;align-items:stretch;border:1px solid var(--border-strong);border-radius:10px;overflow:hidden;background:var(--card)}
+.qty-field button{width:38px;min-height:44px;border:0;background:var(--bg);color:var(--text);font-size:19px;font-weight:700;line-height:1}
+.qty-field button:hover{background:var(--orange-soft);color:var(--orange-text)}
+.qty-field input{width:52px;border:0;background:var(--card);color:var(--text);text-align:center;font-weight:700;font-size:16px;padding:6px 2px;-moz-appearance:textfield;appearance:textfield}
+.qty-field input::-webkit-outer-spin-button,.qty-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qty-field input:focus{outline:2px solid var(--orange);outline-offset:-2px}
+.cat-add{flex:1;justify-content:center;min-height:44px}
+.cat-add.added,.cat-add.added:hover{background:var(--green);border-color:var(--green);color:#fff}
+.cat-none{color:var(--muted);font-size:14.5px;margin:4px 0 10px}
+.cat-empty{border:1.5px dashed var(--border);border-radius:13px;padding:20px;text-align:center;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.added-head{margin:14px 0 8px;font-size:16px;font-weight:700}
+.item-row{border-radius:10px}
+.item-row.just-added{animation:itemFlash 1.6s ease}
+@keyframes itemFlash{0%,55%{background:var(--orange-soft);box-shadow:0 0 0 2px var(--orange)}100%{background:transparent;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.item-row.just-added{animation:none;box-shadow:0 0 0 2px var(--orange)}}
 .item-row{display:grid;grid-template-columns:1fr 82px 86px 118px 38px;gap:8px;margin-bottom:8px;align-items:center}
 .item-row.no-price{grid-template-columns:1fr 82px 86px 38px}
 .item-row input{padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);min-height:42px;width:100%}
@@ -247,6 +283,7 @@ table.doc-table .r{text-align:right;white-space:nowrap}
   box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:90;transition:transform .25s ease;max-width:min(92vw,480px);text-align:center}
 #toast.show{transform:translate(-50%,0)}
 #toast.err{background:var(--red)}
+#toast.ok{background:var(--green);border-color:var(--green);color:#fff;font-size:16px;padding:15px 22px}
 
 
 /* ---------- usuarios / configuracoes / fotos ---------- */
@@ -374,6 +411,10 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
   .doc-head .co{font-size:27px}
   .overlay{padding:12px 8px}
   .modal-card{padding:18px}
+  .catalog-cards{grid-template-columns:1fr;max-height:52vh}
+  .catalog-tools .search{max-width:none}
+  .qty-field button{width:44px}
+  .qty-field input{width:58px}
 }
 @media print{
   body{background:#fff;padding:0}
@@ -404,6 +445,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
       <button data-action="nav" data-view="orcamentos"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Orçamentos<span class="count" id="cnt-orcamentos">0</span></button>
       <button data-action="nav" data-view="materiais"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Materiais<span class="count" id="cnt-materiais">0</span></button>
       <button data-action="nav" data-view="ordens"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Ordens de serviço<span class="count" id="cnt-ordens">0</span></button>
+      <button data-action="nav" data-view="visitas"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>Visitas agendadas<span class="count" id="cnt-visitas" title="Visitas pendentes">0</span></button>
       <button data-action="nav" data-view="configuracoes"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="m4.9 4.9 2.1 2.1"/><path d="m17 17 2.1 2.1"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="m4.9 19.1 2.1-2.1"/><path d="m17 7 2.1-2.1"/></svg>Configurações</button>
       <button data-action="nav" data-view="usuarios"><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Usuários<span class="count" id="cnt-usuarios">0</span></button>
       <button data-action="nav" data-view="backup"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Backup e GitHub</button>
@@ -432,9 +474,11 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
         <button class="btn" data-action="new-ordem"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Nova ordem de serviço</button>
         <button class="btn" data-action="new-material"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Lista de materiais</button>
         <button class="btn" data-action="new-cliente"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Novo cliente</button>
+        <button class="btn" data-action="new-visita"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Nova visita</button>
       </div>
       <div class="stats" id="dashStats"></div>
       <div class="dash-cols">
+        <div class="panel wide" data-panel="visitas"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>Visitas agendadas <span class="badge amber" id="dashVisitasBadge">0 pendente(s)</span><span class="spacer"></span><button class="btn small" data-action="nav" data-view="visitas">Ver todas</button></h2><div id="dashVisitas"></div></div>
         <div class="panel" data-panel="produtos"><h2><svg class="ic" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Estoque baixo</h2><div id="dashStock"></div></div>
         <div class="panel" data-panel="ordens"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Ordens de serviço abertas</h2><div id="dashOrdens"></div></div>
         <div class="panel" data-panel="orcamentos"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Últimos orçamentos</h2><div id="dashOrc"></div></div>
@@ -514,6 +558,20 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
     </section>
 
 
+    <!-- VISITAS AGENDADAS -->
+    <section class="view" id="view-visitas">
+      <div class="vhead"><div><h1>Visitas <span>agendadas</span></h1><p>Pedidos de visita técnica vindos do catálogo público — confirme, chame no WhatsApp e converta em cliente ou ordem de serviço.</p></div>
+        <div class="spacer"></div>
+        <button class="btn ghost" data-action="csv" data-kind="agendamentos">Exportar CSV</button>
+        <button class="btn primary" data-action="new-visita"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Nova visita</button></div>
+      <div class="toolbar"><div class="search"><svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q-visitas" type="search" placeholder="Buscar por nome, WhatsApp, endereço ou interesse…" /></div>
+        <select class="filter" id="f-visitas"><option value="">Todos os status</option>
+          <option value="pendente">Pendente</option><option value="confirmada">Confirmada</option>
+          <option value="concluida">Concluída</option><option value="cancelada">Cancelada</option></select></div>
+      <div id="list-visitas"></div>
+    </section>
+
     <!-- CONFIGURAÇÕES -->
     <section class="view" id="view-configuracoes">
       <div class="vhead"><div><h1>Configurações</h1><p>Dados da empresa, logo e banco de dados no Google Sheets.</p></div></div>
@@ -524,7 +582,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
             <div class="fgrid">
               <div class="field full"><label>Nome da empresa</label><input name="empresa" /></div>
               <div class="field"><label>CNPJ / CPF</label><input name="cnpj" placeholder="00.000.000/0001-00" /></div>
-              <div class="field"><label>Telefone / WhatsApp</label><input name="telefone" inputmode="tel" placeholder="(00) 00000-0000" /></div>
+              <div class="field"><label>Telefone / WhatsApp da empresa</label><input name="telefone" inputmode="tel" placeholder="(00) 00000-0000" /></div>
               <div class="field"><label>E-mail</label><input name="email" type="email" placeholder="contato@empresa.com.br" /></div>
               <div class="field"><label>Responsável técnico</label><input name="responsavel" placeholder="Seu nome" /></div>
               <div class="field"><label>Site</label><input name="site" placeholder="www.suaempresa.com.br" /></div>
@@ -549,9 +607,20 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           <p class="hint">A imagem é reduzida automaticamente e salva junto com os dados — inclusive na planilha, quando a sincronização está ligada.</p>
         </div>
       </div>
+      <div class="panel" id="catalogoPanel" data-panel="configuracoes" style="margin-top:16px">
+        <h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 6h8"/><path d="M8 10h5"/></svg>Catálogo público</h2>
+        <p class="hint" style="margin-top:0">Compartilhe este link com os clientes: eles veem os produtos e serviços marcados como <b>“Exibir no catálogo público”</b> (sem custo e sem estoque exato) e agendam uma <b>visita técnica</b> sem precisar de login. Ao enviar, a visita cai na aba <b>Visitas agendadas</b> e no <b>Painel</b> — e o catálogo também abre o <b>WhatsApp da empresa</b> (<span id="catalogoWhats">número cadastrado acima</span>) com a mensagem pronta: nome, telefone, endereço, interesse, data, horário e descrição.</p>
+        <div class="catalog-link-row">
+          <input id="catalogoLink" readonly aria-label="Link do catálogo público" />
+          <button type="button" class="btn primary" data-action="catalogo-copiar">Copiar link</button>
+          <a class="btn" id="catalogoAbrir" href="#" target="_blank" rel="noopener">Abrir catálogo</a>
+        </div>
+        <p class="hint" id="catalogoAviso"></p>
+        <p class="hint">O catálogo é o arquivo <b>catalogo.html</b>, publicado na mesma pasta do sistema. Se um dia hospedar em outro endereço, o link passa a ser o novo endereço + <code>/catalogo.html</code> (mantendo o <code>?api=…</code> do final).</p>
+      </div>
       <div class="panel" id="sheetsPanel" style="margin-top:16px">
         <h2><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Banco de dados no Google Sheets</h2>
-        <p class="hint" style="margin-top:0">Use a planilha <b>“ProTech - Banco de Dados”</b> como base de dados: clientes, produtos (com fotos), serviços, orçamentos, listas de materiais, ordens de serviço, usuários (só com senha em hash) e configurações sincronizam entre celular e computador. A ligação é feita por uma ponte do <b>Google Apps Script</b> protegida por token — a planilha <b>não</b> fica pública e não precisa ser compartilhada. Sem internet, o sistema continua funcionando com os dados locais e envia as alterações quando a conexão voltar.</p>
+        <p class="hint" style="margin-top:0">Use a planilha <b>“ProTech - Banco de Dados”</b> como base de dados: clientes, produtos (com fotos), serviços, orçamentos, listas de materiais, ordens de serviço, visitas agendadas pelo catálogo (aba Agendamentos), usuários (só com senha em hash) e configurações sincronizam entre celular e computador. A ligação é feita por uma ponte do <b>Google Apps Script</b> protegida por token — a planilha <b>não</b> fica pública e não precisa ser compartilhada. Sem internet, o sistema continua funcionando com os dados locais e envia as alterações quando a conexão voltar.</p>
         <div class="sync-status" id="syncStatusBox" role="status"></div>
         <p class="hint" id="syncSemPermissao" style="display:none">Seu cargo pode ver esta área, mas só quem tem permissão de editar Configurações pode alterar a conexão com a planilha.</p>
         <div class="fgrid" style="margin-top:16px">
@@ -581,9 +650,10 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           <li>Apague o código que estiver lá, cole o código abaixo e salve (ícone de disquete).</li>
           <li>Toque em <b>Implantar → Nova implantação</b>, escolha o tipo <b>Aplicativo da Web</b>, em “Executar como” deixe <b>Eu</b> e em “Quem pode acessar” escolha <b>Qualquer pessoa</b>. Autorize o acesso quando o Google pedir.</li>
           <li>Copie a <b>URL do aplicativo da Web</b> (termina com <code>/exec</code>), cole no campo acima e toque em <b>Salvar conexão e sincronizar</b>.</li>
-          <li>Se um dia colar um código novo, implante de novo em <b>Implantar → Gerenciar implantações → Editar → Nova versão</b> para a URL continuar a mesma.</li>
+          <li><b>Já tinha implantado a ponte antes?</b> Para o catálogo público e as visitas funcionarem, cole o <b>código novo</b> abaixo por cima do antigo e implante uma <b>nova versão</b> em <b>Implantar → Gerenciar implantações → Editar → Nova versão</b> — assim a URL continua a mesma e você não precisa reconfigurar nada.</li>
+          <li>Se um dia colar um código novo, implante de novo do mesmo jeito (nova versão) para a URL continuar a mesma.</li>
         </ol>
-        <p class="hint">O acesso “Qualquer pessoa” é só da ponte, não da planilha: sem o token, ninguém lê nem grava nada. Não compartilhe o token nem deixe a planilha pública. Fotos de produtos e a logo viajam dentro do registro na planilha, então a primeira sincronização pode demorar um pouco.</p>
+        <p class="hint">O acesso “Qualquer pessoa” é só da ponte, não da planilha: os dados do sistema só são lidos e gravados com o token. As únicas ações sem token são as do catálogo público — mostrar os produtos e serviços marcados para exibição (sem custo, sem estoque exato, sem clientes) e receber o agendamento de visita. Não compartilhe o token nem deixe a planilha pública. Fotos de produtos e a logo viajam dentro do registro na planilha, então a primeira sincronização pode demorar um pouco.</p>
         <div class="field full" style="margin-top:14px">
           <label>Código do Apps Script (pronto para copiar)</label>
           <textarea id="appsScriptCode" class="code-box" readonly spellcheck="false" aria-label="Código do Apps Script"></textarea>
@@ -616,7 +686,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           <ol class="steps">
             <li>Baixe o arquivo acima e renomeie para <code>index.html</code>.</li>
             <li>No GitHub, crie um repositório novo (ex.: <code>protech-sistema</code>).</li>
-            <li>Envie o <code>index.html</code> para o repositório (botão <i>Add file → Upload files</i>).</li>
+            <li>Envie o <code>index.html</code> para o repositório (botão <i>Add file → Upload files</i>). Para o catálogo dos clientes, envie também o <code>catalogo.html</code> na mesma pasta — o link para compartilhar fica em <b>Configurações → Catálogo público</b>.</li>
             <li>Abra <i>Settings → Pages</i>, escolha a branch <code>main</code> e salve.</li>
             <li>Em alguns minutos o sistema estará no ar no endereço do GitHub Pages.</li>
           </ol>
@@ -625,7 +695,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
         <div>
           <div class="panel" style="margin-bottom:16px">
             <h2><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Backup dos dados (JSON)</h2>
-            <p class="hint" style="margin-top:0">Exporte um arquivo com clientes, produtos (com fotos), serviços, orçamentos, listas, ordens, configurações, logo e usuários/permissões. Guarde no celular ou na nuvem e importe ao trocar de aparelho.</p>
+            <p class="hint" style="margin-top:0">Exporte um arquivo com clientes, produtos (com fotos), serviços, orçamentos, listas, ordens, visitas agendadas, configurações, logo e usuários/permissões. Guarde no celular ou na nuvem e importe ao trocar de aparelho.</p>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <button class="btn primary" data-action="export-json">Exportar backup</button>
               <button class="btn" data-action="import-json">Importar backup</button>
@@ -686,10 +756,35 @@ var KEY = "protech-sistema-v1";
 var LOGO = document.querySelector(".brand-logo").src;
 
 function defState(){
-  return { clientes:[], produtos:[], servicos:[], orcamentos:[], materiais:[], ordens:[],
+  return { clientes:[], produtos:[], servicos:[], orcamentos:[], materiais:[], ordens:[], agendamentos:[],
     seq:{orc:1, mat:1, os:1}, usuarios:[], excluidos:[], configAtualizadoEm:"",
     config:{ empresa:"ProTech Soluções Elétricas e Segurança Eletrônica", telefone:"", email:"",
       endereco:"", cnpj:"", responsavel:"", site:"", instagram:"", pix:"", logo:"" } };
+}
+function normalizarStatusVisita(st){
+  var v=String(st||"pendente").toLowerCase()
+    .replace(/[áàâã]/g,"a").replace(/[éê]/g,"e").replace(/[í]/g,"i")
+    .replace(/[óôõ]/g,"o").replace(/[ú]/g,"u").replace(/ç/g,"c").trim();
+  return ["pendente","confirmada","concluida","cancelada"].indexOf(v)>-1 ? v : "pendente";
+}
+function normalizarVisita(r){
+  if(!r || typeof r!=="object") return r;
+  if(!r.telefone && r.telefone_whatsapp) r.telefone=r.telefone_whatsapp;
+  if(!r.criadoEm && r.criado_em) r.criadoEm=String(r.criado_em).slice(0,10);
+  if(r.data && typeof r.data!=="string") r.data=String(r.data).slice(0,10);
+  r.status=normalizarStatusVisita(r.status);
+  return r;
+}
+function permissoesVisitasPadrao(u){
+  /* usuários criados antes do módulo Visitas ganham o acesso do cargo */
+  if(!u || u.cargo==="Administrador") return;
+  if(!u.permissoes || typeof u.permissoes!=="object") u.permissoes={};
+  if(u.permissoes.visitas) return;
+  var spec={ "Vendedor / Atendimento":"vce", "Técnico":"ve",
+    "Estoquista":"v", "Financeiro":"v" }[u.cargo];
+  if(!spec) return;
+  u.permissoes.visitas={ ver:spec.indexOf("v")>-1, criar:spec.indexOf("c")>-1,
+    editar:spec.indexOf("e")>-1, excluir:spec.indexOf("x")>-1 };
 }
 function load(){
   try{ var raw = localStorage.getItem(KEY); if(!raw) return defState();
@@ -698,7 +793,9 @@ function load(){
     for(var c in d.config){ if(s.config[c] === undefined) s.config[c] = d.config[c]; }
     if(!Array.isArray(s.usuarios)) s.usuarios=[];
     if(!Array.isArray(s.excluidos)) s.excluidos=[];
-    (s.usuarios||[]).forEach(function(u){ delete u.senha; });
+    if(!Array.isArray(s.agendamentos)) s.agendamentos=[];
+    s.agendamentos.forEach(normalizarVisita);
+    (s.usuarios||[]).forEach(function(u){ delete u.senha; permissoesVisitasPadrao(u); });
     var imgOk=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
     if(s.config.logo && !imgOk.test(s.config.logo)) s.config.logo="";
     (s.produtos||[]).forEach(function(p){ if(p.foto && !imgOk.test(p.foto)) p.foto=""; });
@@ -733,7 +830,7 @@ function clienteNome(id){ var c=byId(S.clientes,id); return c?c.nome:"Cliente re
 function sorted(list){ return list.slice().sort(function(a,b){ return String(b.criadoEm||"").localeCompare(String(a.criadoEm||"")); }); }
 
 var toastTimer=null;
-function toast(msg, isErr){ var t=$("toast"); t.textContent=msg; t.className="show"+(isErr?" err":"");
+function toast(msg, isErr, isOk){ var t=$("toast"); t.textContent=msg; t.className="show"+(isErr?" err":(isOk?" ok":""));
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.className=""; }, 3400); }
 
 var ICON = {
@@ -751,6 +848,20 @@ var ICON = {
 };
 var STATUS_ORC = { rascunho:["Rascunho","gray"], enviado:["Enviado","blue"], aprovado:["Aprovado","green"], recusado:["Recusado","red"] };
 var STATUS_OS  = { aberta:["Aberta","amber"], andamento:["Em andamento","blue"], concluida:["Concluída","green"], cancelada:["Cancelada","red"] };
+var STATUS_VISITA = { pendente:["Pendente","amber"], confirmada:["Confirmada","blue"], concluida:["Concluída","green"], cancelada:["Cancelada","red"] };
+function visitasPendentes(){ return (S.agendamentos||[]).filter(function(v){ return v.status==="pendente"; }); }
+function visitasOrdenadas(list){
+  var peso={pendente:0,confirmada:1,concluida:2,cancelada:3};
+  return (list||[]).slice().sort(function(a,b){
+    var d=(peso[a.status]==null?0:peso[a.status])-(peso[b.status]==null?0:peso[b.status]);
+    if(d) return d;
+    d=String(a.data||"9999-12-31").localeCompare(String(b.data||"9999-12-31"));
+    if(d) return d;
+    d=String(a.horario||"").localeCompare(String(b.horario||""));
+    if(d) return d;
+    return String(b.criadoEm||"").localeCompare(String(a.criadoEm||""));
+  });
+}
 function badge(map,st){ var b=map[st]||[st,"gray"]; return '<span class="badge '+b[1]+'">'+b[0]+'</span>'; }
 function statusOptions(map,cur){ return Object.keys(map).map(function(k){
   return '<option value="'+k+'"'+(k===cur?" selected":"")+'>'+map[k][0]+'</option>'; }).join(""); }
@@ -779,6 +890,9 @@ function renderCounts(){
   $("cnt-clientes").textContent=S.clientes.length; $("cnt-produtos").textContent=S.produtos.length;
   $("cnt-servicos").textContent=S.servicos.length; $("cnt-orcamentos").textContent=S.orcamentos.length;
   $("cnt-materiais").textContent=S.materiais.length; $("cnt-ordens").textContent=S.ordens.length;
+  var pend=visitasPendentes().length, cntV=$("cnt-visitas");
+  if(cntV){ cntV.textContent=pend; cntV.classList.toggle("alert", pend>0);
+    cntV.title=pend ? pend+" visita(s) pendente(s) aguardando confirmação" : "Nenhuma visita pendente"; }
   $("cnt-usuarios").textContent=S.usuarios.length;
 }
 
@@ -801,14 +915,32 @@ function renderDashboard(){
     wrench:'<svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
     file:'<svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
     clip:'<svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
-    list:'<svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>'};
+    list:'<svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>',
+    cal:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>'};
+  var pendentes=visitasPendentes();
   $("dashStats").innerHTML =
+    stat("visitas",I.cal,pendentes.length,"Visitas pendentes",
+      (S.agendamentos||[]).length+" agendada(s) no total")+
     stat("clientes",I.users,S.clientes.length,"Clientes","")+
     stat("produtos",I.box,S.produtos.length,"Produtos","Estoque: "+money(valorEstoque))+
     stat("servicos",I.wrench,S.servicos.length,"Serviços","")+
     stat("orcamentos",I.file,S.orcamentos.length,"Orçamentos","Aprovados: "+money(valorAprovado))+
     stat("ordens",I.clip,osAbertas.length,"Ordens abertas","de "+S.ordens.length+" no total")+
     stat("materiais",I.list,S.materiais.length,"Listas de materiais","");
+
+  var badgeV=$("dashVisitasBadge");
+  if(badgeV){ badgeV.textContent=pendentes.length+" pendente(s)";
+    badgeV.className="badge "+(pendentes.length?"amber":"green"); }
+  var proximas=visitasOrdenadas((S.agendamentos||[]).filter(function(v){
+    return v.status==="pendente" || v.status==="confirmada"; }));
+  $("dashVisitas").innerHTML = proximas.length ? proximas.slice(0,5).map(function(v){
+      return '<div class="mini-row"><div class="grow"><b>'+esc(v.nome||"Cliente")+'</b><span>'+
+        (v.data?fmtDate(v.data):"Sem data")+(v.horario?" · "+esc(v.horario):"")+
+        (v.interesse?" · "+esc(v.interesse):"")+'</span></div>'+badge(STATUS_VISITA,v.status)+
+        (v.telefone?'<button class="icon-btn wa" title="Chamar no WhatsApp" data-action="wa-visita" data-id="'+esc(v.id)+'">'+ICON.wa+'</button>':'')+
+        '</div>'; }).join("")+
+      (proximas.length>5?'<p class="none" style="margin-top:10px">E mais '+(proximas.length-5)+' visita(s) ativa(s) — toque em “Ver todas”.</p>':'')
+    : '<p class="none">Nenhuma visita aguardando. Quando um cliente agendar pelo catálogo público, a visita aparece aqui e na aba Visitas agendadas.</p>';
 
   $("dashStock").innerHTML = baixo.length ? baixo.slice(0,6).map(function(p){
       return '<div class="mini-row"><div class="grow"><b>'+esc(p.nome)+'</b><span>'+esc(p.categoria||"Sem categoria")+'</span></div>'+
@@ -891,6 +1023,7 @@ function renderProdutos(){
       '<div style="display:flex;align-items:baseline;gap:10px;margin-top:10px"><span class="price">'+money(p.precoVenda)+'</span>'+
       '<span class="meta">/ '+esc(p.unidade||"un")+(Number(p.precoCusto)?' · custo '+money(p.precoCusto):'')+'</span></div>'+
       '<div class="actions"><span class="stock'+(low?" low":"")+'">Estoque: '+est+' '+esc(p.unidade||"un")+(low?" (baixo)":"")+'</span>'+
+      (p.exibirCatalogo===false?'<span class="badge gray">Oculto do catálogo</span>':'')+
       '<span class="spacer"></span><span class="qty-ctl"><button data-action="stock" data-id="'+esc(p.id)+'" data-delta="-1" title="Saída">−</button>'+
       '<span>'+est+'</span><button data-action="stock" data-id="'+esc(p.id)+'" data-delta="1" title="Entrada">+</button></span>'+
       '<button class="icon-btn" title="Editar" data-action="edit-produto" data-id="'+esc(p.id)+'">'+ICON.edit+'</button>'+
@@ -919,7 +1052,7 @@ function renderServicos(){
       (Number(s.preco)?'<span class="price">'+money(s.preco)+'</span><span class="meta">'+esc(s.cobranca||"preço fixo")+'</span>'
                      :'<span class="price">Sob consulta</span>')+'</div>'+
       (s.duracao?'<div class="rowline">'+ICON.clock+'Duração estimada: '+esc(s.duracao)+'</div>':'')+
-      '<div class="actions"><span class="spacer"></span>'+
+      '<div class="actions">'+(s.exibirCatalogo===false?'<span class="badge gray">Oculto do catálogo</span>':'')+'<span class="spacer"></span>'+
       '<button class="icon-btn" title="Editar" data-action="edit-servico" data-id="'+esc(s.id)+'">'+ICON.edit+'</button>'+
       '<button class="icon-btn del" title="Excluir" data-action="del-servico" data-id="'+esc(s.id)+'">'+ICON.trash+'</button>'+
       '</div></article>'; }).join("")+'</div>';
@@ -1023,12 +1156,56 @@ function renderOrdens(){
       '</div></article>'; }).join("")+'</div>';
 }
 
+/* ================= visitas agendadas ================= */
+function renderVisitas(){
+  var qEl=$("q-visitas"), fEl=$("f-visitas"); if(!qEl || !fEl) return;
+  var q=(qEl.value||"").toLowerCase(), st=fEl.value;
+  var todas=S.agendamentos||[];
+  var list=visitasOrdenadas(todas).filter(function(v){
+    return (!st || v.status===st) && (!q ||
+      ((v.nome||"")+" "+(v.telefone||"")+" "+(v.endereco||"")+" "+(v.interesse||"")+" "+(v.descricao||""))
+        .toLowerCase().indexOf(q)>-1); });
+  if(!todas.length){ $("list-visitas").innerHTML=emptyState(
+    '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+    "Nenhuma visita agendada ainda",
+    "Compartilhe o link do catálogo público (em Configurações) para os clientes agendarem — ou cadastre uma visita manualmente aqui.",
+    "new-visita","Cadastrar visita"); return; }
+  if(!list.length){ $("list-visitas").innerHTML=emptyState(
+    '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    "Nada encontrado","Nenhuma visita combina com a busca ou o filtro de status."); return; }
+  $("list-visitas").innerHTML='<div class="doc-list">'+list.map(function(v){
+    var quando=(v.data?fmtDate(v.data):"Sem data")+(v.horario?" · "+esc(v.horario):"");
+    return '<article class="doc-row"><div class="top"><h3>'+esc(v.nome||"Cliente")+'</h3>'+
+      badge(STATUS_VISITA,v.status)+
+      (v.origem==="catalogo"?'<span class="tag">Catálogo</span>':'<span class="tag">Manual</span>')+
+      (v.clienteId?'<span class="badge green">Cliente cadastrado</span>':'')+
+      (v.ordemId?'<span class="badge blue">Ordem gerada</span>':'')+
+      '<span style="flex:1"></span><span class="num">'+quando+'</span></div>'+
+      (v.interesse?'<div class="meta"><b>Interesse:</b> '+esc(v.interesse)+'</div>':'')+
+      (v.telefone?'<div class="rowline">'+ICON.phone+esc(v.telefone)+'</div>':'')+
+      (v.endereco?'<div class="rowline">'+ICON.pin+esc(v.endereco)+'</div>':'')+
+      (v.descricao?'<div class="meta visita-desc" style="margin-top:6px">'+esc(v.descricao)+'</div>':'')+
+      '<div class="meta">Recebida em '+fmtDate(v.criadoEm)+'</div>'+
+      '<div class="actions">'+
+      (v.telefone?'<button class="btn small wa" data-action="wa-visita" data-id="'+esc(v.id)+'">'+ICON.wa+'WhatsApp do cliente</button>':'')+
+      (v.status==="pendente"?'<button class="btn small primary" data-action="visita-status" data-status="confirmada" data-id="'+esc(v.id)+'">Confirmar visita</button>':'')+
+      (v.status==="confirmada"?'<button class="btn small primary" data-action="visita-status" data-status="concluida" data-id="'+esc(v.id)+'">Marcar concluída</button>':'')+
+      (!v.clienteId?'<button class="btn small" data-action="visita-to-cliente" data-id="'+esc(v.id)+'">Converter em cliente</button>':'')+
+      (!v.ordemId?'<button class="btn small" data-action="visita-to-os" data-id="'+esc(v.id)+'">Gerar ordem de serviço</button>':'')+
+      '<span class="spacer"></span>'+
+      '<select class="status-sel" data-status-kind="agendamentos" data-id="'+esc(v.id)+'" title="Status da visita">'+statusOptions(STATUS_VISITA,v.status)+'</select>'+
+      '<button class="icon-btn" title="Editar" data-action="edit-visita" data-id="'+esc(v.id)+'">'+ICON.edit+'</button>'+
+      '<button class="icon-btn del" title="Excluir" data-action="del-visita" data-id="'+esc(v.id)+'">'+ICON.trash+'</button>'+
+      '</div></article>'; }).join("")+'</div>';
+}
+
 function renderAll(){
   applyLogo();
   renderCounts(); renderDashboard(); renderClientes(); renderProdutos();
-  renderServicos(); renderOrcamentos(); renderMateriais(); renderOrdens(); renderUsuarios();
+  renderServicos(); renderOrcamentos(); renderMateriais(); renderOrdens(); renderVisitas(); renderUsuarios();
   fillConfig(); renderBackupInfo(); applyPermissions();
   if(typeof fillSyncSettings === "function") fillSyncSettings();
+  if(typeof fillCatalogo === "function") fillCatalogo();
 }
 function fillConfig(){
   var f=$("configForm"); if(!f) return;
@@ -1037,7 +1214,8 @@ function fillConfig(){
 function renderBackupInfo(){
   $("backupInfo").textContent = "Hoje você tem "+S.clientes.length+" cliente(s), "+S.produtos.length+" produto(s), "+
     S.servicos.length+" serviço(s), "+S.orcamentos.length+" orçamento(s), "+S.materiais.length+
-    " lista(s) de materiais, "+S.ordens.length+" ordem(ns) de serviço e "+S.usuarios.length+
+    " lista(s) de materiais, "+S.ordens.length+" ordem(ns) de serviço, "+
+    (S.agendamentos||[]).length+" visita(s) agendada(s) e "+S.usuarios.length+
     " usuário(s) neste aparelho (configurações, logo e fotos incluídas)" +
     (typeof syncConfigurado === "function" && syncConfigurado()
       ? ", sincronizando com a planilha do Google Sheets."
@@ -1086,26 +1264,130 @@ function requireCliente(kindLabel){
   showView("clientes"); openClienteForm(null); return false;
 }
 
-/* ================= editor de itens ================= */
-function catalogOptions(kind){
-  var opts='<option value="">Adicionar do cadastro…</option>';
-  if(kind==="produtos"||kind==="ambos"){
-    opts+='<optgroup label="Produtos">'+sorted(S.produtos).map(function(p){
-      return '<option value="p:'+p.id+'">'+esc(p.nome)+' — '+money(p.precoVenda)+'/'+esc(p.unidade||"un")+'</option>'; }).join("")+'</optgroup>';
+/* ================= editor de itens (cards do cadastro) ================= */
+function fmtQtd(n){
+  return (Math.round((Number(n)||0)*1000)/1000).toLocaleString("pt-BR",{maximumFractionDigits:3});
+}
+function byNome(list){
+  return list.slice().sort(function(a,b){
+    return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR"); });
+}
+function catalogCardHTML(prefix, tipo, x, withPrice, showKind){
+  var isProd = tipo==="p", nome=x.nome||"", meta="", preco="", extra="", busca="";
+  if(isProd){
+    meta=[x.categoria,x.marca,x.codigo?("Cód. "+x.codigo):""].filter(Boolean).join(" · ");
+    preco=money(x.precoVenda)+' <span class="cat-unit">/ '+esc(x.unidade||"un")+'</span>';
+    var est=Number(x.estoque)||0, low=est<=(Number(x.estoqueMinimo)||0);
+    extra='<div class="cat-stock'+(low?" low":"")+'">Estoque: '+fmtQtd(est)+' '+esc(x.unidade||"un")+(low?" (baixo)":"")+'</div>';
+    busca=(nome+" "+(x.marca||"")+" "+(x.categoria||"")+" "+(x.codigo||"")).toLowerCase();
+  }else{
+    meta=[x.categoria,x.duracao?("Duração: "+x.duracao):""].filter(Boolean).join(" · ");
+    preco=Number(x.preco)
+      ? money(x.preco)+' <span class="cat-unit">'+esc(x.cobranca||"preço fixo")+'</span>'
+      : 'Sob consulta';
+    if(x.descricao) extra='<div class="cat-meta">'+esc(x.descricao)+'</div>';
+    busca=(nome+" "+(x.categoria||"")+" "+(x.descricao||"")).toLowerCase();
   }
-  if(kind==="servicos"||kind==="ambos"){
-    opts+='<optgroup label="Serviços">'+sorted(S.servicos).map(function(s){
-      return '<option value="s:'+s.id+'">'+esc(s.nome)+(Number(s.preco)?' — '+money(s.preco):' — sob consulta')+'</option>'; }).join("")+'</optgroup>';
+  return '<article class="cat-card" data-search="'+esc(busca)+'">'+
+    (isProd && x.foto ? '<img class="cat-photo" src="'+esc(x.foto)+'" alt="Foto de '+esc(nome)+'" />' : '')+
+    '<div class="cat-top"><h4>'+esc(nome)+'</h4>'+
+    (showKind?'<span class="tag">'+(isProd?"Produto":"Serviço")+'</span>':'')+'</div>'+
+    (meta?'<div class="cat-meta">'+esc(meta)+'</div>':'')+
+    '<div class="cat-price">'+preco+'</div>'+extra+
+    '<div class="cat-actions">'+
+      '<span class="qty-field">'+
+        '<button type="button" data-action="cat-qty" data-delta="-1" aria-label="Diminuir quantidade de '+esc(nome)+'">−</button>'+
+        '<input class="cat-qty-input" type="number" min="0" step="any" value="1" inputmode="decimal" aria-label="Quantidade de '+esc(nome)+'" />'+
+        '<button type="button" data-action="cat-qty" data-delta="1" aria-label="Aumentar quantidade de '+esc(nome)+'">+</button>'+
+      '</span>'+
+      '<button type="button" class="btn small primary cat-add" data-action="cat-add" data-prefix="'+prefix+
+        '" data-tipo="'+tipo+'" data-id="'+esc(x.id)+'" data-price="'+(withPrice?1:0)+'">Adicionar</button>'+
+    '</div></article>';
+}
+function catalogCardsHTML(prefix, kind, withPrice){
+  var showKind = kind==="ambos", cards=[];
+  if(kind==="produtos"||kind==="ambos")
+    cards=cards.concat(byNome(S.produtos).map(function(p){ return catalogCardHTML(prefix,"p",p,withPrice,showKind); }));
+  if(kind==="servicos"||kind==="ambos")
+    cards=cards.concat(byNome(S.servicos).map(function(s){ return catalogCardHTML(prefix,"s",s,withPrice,showKind); }));
+  if(!cards.length){
+    var oQue = kind==="produtos" ? "Nenhum produto cadastrado ainda. Cadastre em <b>Produtos</b>"
+             : kind==="servicos" ? "Nenhum serviço cadastrado ainda. Cadastre em <b>Serviços</b>"
+             : "Nenhum produto ou serviço cadastrado ainda. Cadastre em <b>Produtos</b> e <b>Serviços</b>";
+    return '<div class="cat-empty">'+oQue+' para escolher pelos cards — ou use o botão <b>+ Item manual</b>.</div>';
   }
-  return opts;
+  var placeholder = kind==="produtos" ? "Buscar produto…" : kind==="servicos" ? "Buscar serviço…" : "Buscar produto ou serviço…";
+  return '<div class="catalog-box">'+
+    '<div class="catalog-tools"><div class="search">'+
+      '<svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'+
+      '<input class="catalog-search" type="search" placeholder="'+placeholder+'" data-prefix="'+prefix+'" aria-label="'+placeholder+'" /></div>'+
+      '<span class="hint">Escolha a quantidade no card e toque em <b>Adicionar</b>.</span></div>'+
+    '<div class="catalog-cards" id="'+prefix+'-catalog-cards">'+cards.join("")+'</div>'+
+    '<p class="cat-none" id="'+prefix+'-catalog-none" hidden>Nada encontrado para essa busca.</p></div>';
+}
+function filterCatalogCards(prefix, q){
+  var box=$(prefix+"-catalog-cards"); if(!box) return;
+  q=String(q||"").toLowerCase().trim();
+  var visible=0;
+  box.querySelectorAll(".cat-card").forEach(function(card){
+    var show=!q || (card.dataset.search||"").indexOf(q)>-1;
+    card.style.display=show?"":"none"; if(show) visible++;
+  });
+  var none=$(prefix+"-catalog-none"); if(none) none.hidden=visible>0;
+}
+function addCatalogItem(btn){
+  var prefix=btn.dataset.prefix, tipo=btn.dataset.tipo, withPrice=btn.dataset.price==="1";
+  var card=btn.closest(".cat-card"), qtyInput=card?card.querySelector(".cat-qty-input"):null;
+  var qtd=num(qtyInput?qtyInput.value:1);
+  var item=null, nomeCurto="";
+  if(tipo==="p"){ var pr=byId(S.produtos,btn.dataset.id);
+    if(pr){ nomeCurto=pr.nome;
+      item={descricao:pr.nome+(pr.marca?" — "+pr.marca:""),qtd:qtd,unidade:pr.unidade||"un",preco:Number(pr.precoVenda)||0}; } }
+  else { var sv=byId(S.servicos,btn.dataset.id);
+    if(sv){ nomeCurto=sv.nome;
+      item={descricao:sv.nome,qtd:qtd,unidade:sv.cobranca==="por ponto"?"ponto":(sv.cobranca==="por hora"?"h":(sv.cobranca==="por metro"?"m":"un")),preco:Number(sv.preco)||0}; } }
+  if(!item){ toast("Esse item não está mais no cadastro.", true); return; }
+  if(!(qtd>0)){ toast("Informe uma quantidade maior que zero para adicionar.", true);
+    if(qtyInput){ qtyInput.focus(); qtyInput.select(); } return; }
+  var box=$(prefix+"-items"), rows=box.querySelectorAll(".item-row"), target=null, somou=false;
+  for(var i=0;i<rows.length;i++){
+    if(rows[i].querySelector(".it-desc").value.trim().toLowerCase()===item.descricao.toLowerCase()){
+      target=rows[i]; somou=true;
+      var qEl=target.querySelector(".it-qtd");
+      qEl.value=Math.round(((num(qEl.value)||0)+qtd)*1000)/1000;
+      break;
+    }
+  }
+  if(!target){
+    for(var j=0;j<rows.length;j++){
+      if(!rows[j].querySelector(".it-desc").value.trim()){ target=rows[j]; break; }
+    }
+    if(target){
+      target.querySelector(".it-desc").value=item.descricao;
+      target.querySelector(".it-qtd").value=qtd;
+      target.querySelector(".it-un").value=item.unidade;
+      var priceEl=target.querySelector(".it-price"); if(priceEl) priceEl.value=item.preco;
+    }else{
+      box.insertAdjacentHTML("beforeend", itemRowHTML(item, withPrice));
+      var all=box.querySelectorAll(".item-row"); target=all[all.length-1];
+    }
+  }
+  recalcFormTotals();
+  if(qtyInput) qtyInput.value=1;
+  if(target){ target.classList.remove("just-added"); void target.offsetWidth;
+    target.classList.add("just-added");
+    setTimeout(function(){ target.classList.remove("just-added"); },1700); }
+  btn.classList.add("added"); btn.textContent="✓ Adicionado";
+  setTimeout(function(){ btn.classList.remove("added"); btn.textContent="Adicionar"; },1500);
+  toast("✓ "+fmtQtd(qtd)+"× "+nomeCurto+" adicionado"+(somou?" (quantidade somada)":""), false, true);
 }
 function itemsEditorHTML(prefix, kind, itens, withPrice){
   var rows=(itens&&itens.length?itens:[{descricao:"",qtd:1,unidade:"un",preco:0}])
     .map(function(i){ return itemRowHTML(i,withPrice); }).join("");
   return '<div class="items-head"><h3>Itens</h3>'+
     '<button type="button" class="btn small" data-action="add-manual" data-prefix="'+prefix+'" data-price="'+(withPrice?1:0)+'">+ Item manual</button></div>'+
-    '<div class="catalog-pick"><select id="'+prefix+'-catalog">'+catalogOptions(kind)+'</select>'+
-    '<button type="button" class="btn small primary" data-action="add-catalog" data-prefix="'+prefix+'" data-price="'+(withPrice?1:0)+'">Adicionar</button></div>'+
+    catalogCardsHTML(prefix, kind, withPrice)+
+    '<h4 class="added-head">Itens adicionados</h4>'+
     '<div class="item-labels'+(withPrice?"":" no-price")+'"><span>Descrição</span><span>Qtd.</span><span>Unidade</span>'+
     (withPrice?'<span>Valor unit. (R$)</span>':'')+'<span></span></div>'+
     '<div id="'+prefix+'-items" class="items-editor">'+rows+'</div>';
@@ -1188,6 +1470,7 @@ function openProdutoForm(id){
     field("Preço de venda (R$) *", inp("precoVenda",p.precoVenda||"",'type="number" min="0" step="0.01" required placeholder="0,00"'))+
     field("Estoque atual", inp("estoque",p.estoque==null?0:p.estoque,'type="number" min="0" step="any" placeholder="0"'))+
     field("Estoque mínimo (alerta)", inp("estoqueMinimo",p.estoqueMinimo==null?1:p.estoqueMinimo,'type="number" min="0" step="any"'))+
+'<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(p.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome, foto e preço de venda — nunca o custo nem o estoque exato)</span></label>'+
     field("Foto do produto",
       '<div class="foto-picker"><div class="foto-preview" id="fotoPreview">'+fotoPreviewHTML()+'</div>'+
       '<div style="display:flex;flex-direction:column;gap:8px">'+
@@ -1209,8 +1492,47 @@ function openServicoForm(id){
       s.cobranca||"preço fixo"))+
     field("Preço base (R$) — vazio = sob consulta", inp("preco",s.preco||"",'type="number" min="0" step="0.01" placeholder="0,00"'))+
     field("Duração estimada", inp("duracao",s.duracao,'placeholder="Ex.: 2 horas"'))+
+'<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(s.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome, foto e preço de venda — nunca o custo nem o estoque exato)</span></label>'+
     field("Descrição", '<textarea name="descricao" placeholder="O que está incluído no serviço…">'+esc(s.descricao||"")+'</textarea>', true)+
   '</div>'+formActions(id?"Salvar alterações":"Cadastrar serviço")+'</form>');
+}
+
+function openVisitaForm(id){
+  var v=id?byId(S.agendamentos,id):{ status:"pendente", data:todayISO() };
+  var interesses=S.produtos.concat(S.servicos).map(function(x){ return x.nome; })
+    .filter(Boolean).sort(function(a,b){ return a.localeCompare(b,"pt-BR"); });
+  openModal(id?'Editar <span>visita</span>':'Nova <span>visita técnica</span>',
+  '<form data-kind="visita" data-id="'+(id||"")+'"><div class="fgrid">'+
+    field("Nome do cliente *", inp("nome",v.nome,'required placeholder="Ex.: Maria Silva"'), true)+
+    field("WhatsApp do cliente *", inp("telefone",v.telefone,'required inputmode="tel" placeholder="(00) 00000-0000"'))+
+    field("Status", sel("status",Object.keys(STATUS_VISITA).map(function(k){return [k,STATUS_VISITA[k][0]];}),v.status||"pendente"))+
+    field("Endereço da visita", inp("endereco",v.endereco,'placeholder="Rua, número, bairro, cidade - UF"'), true)+
+    field("Produto / serviço de interesse",
+      inp("interesse",v.interesse,'list="interesseList" placeholder="Ex.: Instalação de câmera IP"')+
+      '<datalist id="interesseList">'+interesses.map(function(n){
+        return '<option value="'+esc(n)+'"></option>'; }).join("")+'</datalist>', true)+
+    field("Data preferida", inp("data",v.data,'type="date"'))+
+    field("Horário / período", inp("horario",v.horario,'placeholder="Ex.: 09:00, manhã ou tarde"'))+
+    field("Descrição do que precisa", '<textarea name="descricao" placeholder="Problema relatado, o que instalar, ponto de referência…">'+esc(v.descricao||"")+'</textarea>', true)+
+  '</div>'+formActions(id?"Salvar alterações":"Cadastrar visita")+'</form>');
+}
+function garantirClienteDaVisita(v){
+  var digitos=String(v.telefone||"").replace(/\D/g,"");
+  var existente=null;
+  S.clientes.forEach(function(c){
+    var d=String(c.telefone||"").replace(/\D/g,"");
+    if(digitos && d && (d===digitos || d.slice(-9)===digitos.slice(-9))) existente=c;
+  });
+  if(!existente) S.clientes.forEach(function(c){
+    if(String(c.nome||"").trim().toLowerCase()===String(v.nome||"").trim().toLowerCase()) existente=c;
+  });
+  if(existente){ v.clienteId=existente.id; return { cliente:existente, novo:false }; }
+  var c={ id:uid(), nome:v.nome||"Cliente da visita", tipo:"pf", documento:"",
+    telefone:v.telefone||"", email:"", endereco:v.endereco||"", cidade:"",
+    obs:"Cliente vindo de agendamento de visita técnica"+(v.interesse?" — interesse: "+v.interesse:"")+".",
+    criadoEm:todayISO() };
+  S.clientes.push(c); v.clienteId=c.id;
+  return { cliente:c, novo:true };
 }
 
 /* ================= formulários: documentos ================= */
@@ -1290,6 +1612,18 @@ function sendWhatsApp(clienteId, text){
   window.open("https://wa.me/"+waNumber(c.telefone)+"?text="+encodeURIComponent(text), "_blank");
 }
 function firstName(nome){ return String(nome||"").trim().split(/\s+/)[0]||""; }
+function msgVisita(v){
+  var lines=["Olá, "+firstName(v.nome)+"! Aqui é da *"+S.config.empresa+"*. "+
+    "Recebemos seu pedido de visita técnica pelo catálogo.", ""];
+  if(v.interesse) lines.push("*Interesse:* "+v.interesse);
+  if(v.data || v.horario) lines.push("*Data/horário pedidos:* "+
+    (v.data?fmtDate(v.data):"a combinar")+(v.horario?" · "+v.horario:""));
+  if(v.endereco) lines.push("*Endereço:* "+v.endereco);
+  lines.push("", v.status==="confirmada"
+    ? "Sua visita está *confirmada*. Qualquer imprevisto, avise por aqui."
+    : "Podemos confirmar esse dia e horário?");
+  return lines.join("\n");
+}
 function assinatura(){
   var lines=["", "*"+S.config.empresa+"*"];
   if(S.config.telefone) lines.push("WhatsApp: "+S.config.telefone);
@@ -1773,10 +2107,10 @@ function sendPDF(kind, id){
 var MODULES = [
   ["painel","Painel"],["clientes","Clientes"],["produtos","Produtos"],["servicos","Serviços"],
   ["orcamentos","Orçamentos"],["materiais","Lista de materiais"],["ordens","Ordens de serviço"],
-  ["configuracoes","Configurações"],["usuarios","Usuários"]
+  ["visitas","Visitas agendadas"],["configuracoes","Configurações"],["usuarios","Usuários"]
 ];
 var VIEW_MODULE = { dashboard:"painel", clientes:"clientes", produtos:"produtos", servicos:"servicos",
-  orcamentos:"orcamentos", materiais:"materiais", ordens:"ordens",
+  orcamentos:"orcamentos", materiais:"materiais", ordens:"ordens", visitas:"visitas",
   configuracoes:"configuracoes", usuarios:"usuarios", backup:"configuracoes" };
 function permSet(spec){
   var out={};
@@ -1789,15 +2123,15 @@ function permSet(spec){
 }
 var CARGOS = {
   "Administrador": permSet({painel:"vcex",clientes:"vcex",produtos:"vcex",servicos:"vcex",
-    orcamentos:"vcex",materiais:"vcex",ordens:"vcex",configuracoes:"vcex",usuarios:"vcex"}),
+    orcamentos:"vcex",materiais:"vcex",ordens:"vcex",visitas:"vcex",configuracoes:"vcex",usuarios:"vcex"}),
   "Vendedor / Atendimento": permSet({painel:"v",clientes:"vce",produtos:"v",servicos:"v",
-    orcamentos:"vce",materiais:"vce",ordens:"vc"}),
+    orcamentos:"vce",materiais:"vce",ordens:"vc",visitas:"vce"}),
   "Técnico": permSet({painel:"v",clientes:"v",produtos:"v",servicos:"v",
-    orcamentos:"v",materiais:"vce",ordens:"vce"}),
+    orcamentos:"v",materiais:"vce",ordens:"vce",visitas:"ve"}),
   "Estoquista": permSet({painel:"v",clientes:"v",produtos:"vce",servicos:"v",
-    orcamentos:"v",materiais:"vce",ordens:"v"}),
+    orcamentos:"v",materiais:"vce",ordens:"v",visitas:"v"}),
   "Financeiro": permSet({painel:"v",clientes:"v",produtos:"v",servicos:"v",
-    orcamentos:"ve",materiais:"v",ordens:"v"}),
+    orcamentos:"ve",materiais:"v",ordens:"v",visitas:"v"}),
   "Personalizado": permSet({painel:"v"})
 };
 var SESSION_KEY = "protech-sessao-v1";
@@ -1840,6 +2174,10 @@ var ACTION_PERM = {
   "copy-mat":["materiais","ver"], "doc-mat":["materiais","ver"],
   "new-ordem":["ordens","criar"], "edit-os":["ordens","editar"],
   "del-os":["ordens","excluir"], "wa-os":["ordens","ver"], "doc-os":["ordens","ver"],
+  "new-visita":["visitas","criar"], "edit-visita":["visitas","editar"],
+  "del-visita":["visitas","excluir"], "wa-visita":["visitas","ver"],
+  "visita-status":["visitas","editar"], "visita-to-cliente":["clientes","criar"],
+  "visita-to-os":["ordens","criar"], "catalogo-copiar":["configuracoes","ver"],
   "pdf-send":null, "pdf-download":null, /* resolvidos pelo data-kind */
   "new-usuario":["usuarios","criar"], "edit-usuario":["usuarios","editar"],
   "del-usuario":["usuarios","excluir"], "toggle-usuario":["usuarios","editar"],
@@ -1854,14 +2192,14 @@ var ACTION_PERM = {
 function actionPerm(btn){
   var a=btn.dataset.action;
   if(a==="pdf-send"||a==="pdf-download") return [btn.dataset.kind,"ver"];
-  if(a==="csv") return [btn.dataset.kind,"ver"];
+  if(a==="csv") return [btn.dataset.kind==="agendamentos" ? "visitas" : btn.dataset.kind,"ver"];
   if(a==="doc-pdf-send"||a==="doc-pdf-download")
     return currentDoc ? [currentDoc.kind,"ver"] : null;
   return ACTION_PERM[a]||null;
 }
 function firstAllowedView(){
   var order=["dashboard","clientes","produtos","servicos","orcamentos","materiais",
-    "ordens","configuracoes","usuarios","backup"];
+    "ordens","visitas","configuracoes","usuarios","backup"];
   for(var i=0;i<order.length;i++) if(can(VIEW_MODULE[order[i]],"ver")) return order[i];
   return "dashboard";
 }
@@ -1878,7 +2216,8 @@ function applyPermissions(){
     el.style.display = can(el.dataset.panel,"ver") ? "" : "none";
   });
   document.querySelectorAll("[data-status-kind]").forEach(function(el){
-    el.disabled = !can(el.dataset.statusKind,"editar");
+    var mod=el.dataset.statusKind==="agendamentos" ? "visitas" : el.dataset.statusKind;
+    el.disabled = !can(mod,"editar");
   });
   var form=$("configForm");
   if(form) form.querySelectorAll("input,button").forEach(function(el){
@@ -2126,8 +2465,10 @@ function importBackup(file){
           var imgOk=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
           if(d.config && d.config.logo && !imgOk.test(d.config.logo)) d.config.logo="";
           (d.produtos||[]).forEach(function(p){ if(p.foto && !imgOk.test(p.foto)) p.foto=""; });
-          (d.usuarios||[]).forEach(function(u){ delete u.senha; });
+          (d.usuarios||[]).forEach(function(u){ delete u.senha; permissoesVisitasPadrao(u); });
           if(!Array.isArray(d.excluidos)) d.excluidos=[];
+          if(!Array.isArray(d.agendamentos)) d.agendamentos=[];
+          d.agendamentos.forEach(normalizarVisita);
           S=d; save();
           if(!currentUser()) setSession(null);
           renderAll(); checkLogin(); showView(firstAllowedView());
@@ -2141,10 +2482,10 @@ function downloadSystemHTML(){
   closeModal();
   var clone=document.documentElement.cloneNode(true);
   ["list-clientes","list-produtos","list-servicos","list-orcamentos","list-materiais","list-ordens",
-   "list-usuarios","dashStats","dashStock","dashOrdens","dashOrc","dashClientes","modalCard",
-   "docSheet","backupInfo","syncStatusBox","syncChip"]
+   "list-visitas","list-usuarios","dashStats","dashStock","dashOrdens","dashOrc","dashClientes",
+   "dashVisitas","modalCard","docSheet","backupInfo","syncStatusBox","syncChip"]
    .forEach(function(id){ var el=clone.querySelector("#"+id); if(el) el.innerHTML=""; });
-  ["syncUrl","syncToken","appsScriptCode"].forEach(function(id){
+  ["syncUrl","syncToken","appsScriptCode","catalogoLink"].forEach(function(id){
     var el=clone.querySelector("#"+id);
     if(el){ el.value=""; el.textContent=""; el.removeAttribute("value"); } });
   clone.querySelectorAll(".overlay").forEach(function(o){ o.classList.remove("open"); });
@@ -2161,11 +2502,17 @@ function exportCSV(kind){
     rows.push(["Nome","Tipo","CPF/CNPJ","Telefone","E-mail","Endereço","Cidade","Observações"]);
     S.clientes.forEach(function(c){ rows.push([c.nome,c.tipo==="pj"?"Empresa":"Pessoa física",c.documento,c.telefone,c.email,c.endereco,c.cidade,c.obs]); });
   }else if(kind==="produtos"){
-    rows.push(["Nome","Categoria","Marca","Código","Unidade","Custo","Venda","Estoque","Estoque mínimo"]);
-    S.produtos.forEach(function(p){ rows.push([p.nome,p.categoria,p.marca,p.codigo,p.unidade,p.precoCusto,p.precoVenda,p.estoque,p.estoqueMinimo]); });
+    rows.push(["Nome","Categoria","Marca","Código","Unidade","Custo","Venda","Estoque","Estoque mínimo","No catálogo público"]);
+    S.produtos.forEach(function(p){ rows.push([p.nome,p.categoria,p.marca,p.codigo,p.unidade,p.precoCusto,p.precoVenda,p.estoque,p.estoqueMinimo,p.exibirCatalogo===false?"Não":"Sim"]); });
   }else if(kind==="servicos"){
-    rows.push(["Nome","Categoria","Cobrança","Preço base","Duração","Descrição"]);
-    S.servicos.forEach(function(s){ rows.push([s.nome,s.categoria,s.cobranca,s.preco,s.duracao,s.descricao]); });
+    rows.push(["Nome","Categoria","Cobrança","Preço base","Duração","Descrição","No catálogo público"]);
+    S.servicos.forEach(function(s){ rows.push([s.nome,s.categoria,s.cobranca,s.preco,s.duracao,s.descricao,s.exibirCatalogo===false?"Não":"Sim"]); });
+  }else if(kind==="agendamentos"){
+    rows.push(["Nome","WhatsApp","Endereço","Interesse","Data","Horário/Período","Descrição","Status","Origem","Recebida em"]);
+    visitasOrdenadas(S.agendamentos||[]).forEach(function(v){
+      rows.push([v.nome,v.telefone,v.endereco,v.interesse,v.data?fmtDate(v.data):"",v.horario,v.descricao,
+        STATUS_VISITA[v.status]?STATUS_VISITA[v.status][0]:v.status,
+        v.origem==="catalogo"?"Catálogo":"Manual",fmtDate(v.criadoEm)]); });
   }
   if(rows.length<2){ toast("Nada para exportar ainda.", true); return; }
   downloadBlob("\ufeff"+rows.map(function(r){ return r.map(q).join(";"); }).join("\r\n"), name, "text/csv;charset=utf-8");
@@ -2244,19 +2591,49 @@ document.addEventListener("click", function(ev){
     case "wa-os": { var os=byId(S.ordens,id); if(os) sendWhatsApp(os.clienteId,msgOrdem(os)); break; }
     case "doc-os": { var os2=byId(S.ordens,id); if(os2) docOrdem(os2); break; }
 
+    case "new-visita": openVisitaForm(null); break;
+    case "edit-visita": openVisitaForm(id); break;
+    case "del-visita": deleteItem("agendamentos",id,"a visita agendada"); break;
+    case "wa-visita": { var vv=byId(S.agendamentos,id);
+      if(vv && vv.telefone)
+        window.open("https://wa.me/"+waNumber(vv.telefone)+"?text="+encodeURIComponent(msgVisita(vv)),"_blank");
+      else toast("Esta visita não tem WhatsApp do cliente cadastrado.", true);
+      break; }
+    case "visita-status": { var vs=byId(S.agendamentos,id);
+      if(vs){ vs.status=btn.dataset.status; save(); renderAll();
+        toast("Visita "+(STATUS_VISITA[vs.status]?STATUS_VISITA[vs.status][0].toLowerCase():vs.status)+"."); }
+      break; }
+    case "visita-to-cliente": { var vc=byId(S.agendamentos,id); if(!vc) break;
+      var resC=garantirClienteDaVisita(vc); save(); renderAll();
+      toast(resC.novo ? "Cliente "+resC.cliente.nome+" cadastrado a partir da visita."
+        : "Cliente já cadastrado ("+resC.cliente.nome+") — visita vinculada a ele.");
+      break; }
+    case "visita-to-os": { var vo=byId(S.agendamentos,id); if(!vo) break;
+      if(!vo.clienteId && !can("clientes","criar")){
+        toast("Seu cargo não pode cadastrar o cliente da visita. Peça a quem tem acesso a Clientes.", true); break; }
+      var resO=garantirClienteDaVisita(vo); save(); renderAll();
+      var horaOS=/^\d{1,2}:\d{2}/.test(String(vo.horario||"")) ? String(vo.horario).slice(0,5) : "";
+      openOrdemForm(null,{ clienteId:resO.cliente.id,
+        titulo:vo.interesse||"Visita técnica — "+(vo.nome||"cliente"),
+        descricao:[vo.descricao||"", vo.endereco?("Endereço da visita: "+vo.endereco):"",
+          (!horaOS && vo.horario)?("Horário/período pedido: "+vo.horario):""].filter(Boolean).join("\n"),
+        status:"aberta", prioridade:"normal", data:vo.data||todayISO(), hora:horaOS,
+        responsavel:S.config.responsavel||"", maoDeObra:0, itens:[], visitaId:vo.id });
+      toast("Ordem pré-preenchida a partir da visita. Confira e salve.");
+      break; }
+    case "catalogo-copiar":
+      if(typeof catalogoLink==="function") copyText(catalogoLink());
+      break;
+
     case "add-manual": { var box=$(btn.dataset.prefix+"-items");
       box.insertAdjacentHTML("beforeend", itemRowHTML({descricao:"",qtd:1,unidade:"un",preco:0}, btn.dataset.price==="1"));
       var rows=box.querySelectorAll(".it-desc"); rows[rows.length-1].focus(); recalcFormTotals(); break; }
-    case "add-catalog": { var prefix=btn.dataset.prefix, selEl=$(prefix+"-catalog"), val=selEl.value;
-      if(!val){ toast("Escolha um item do cadastro primeiro.", true); break; }
-      var parts=val.split(":"), item=null;
-      if(parts[0]==="p"){ var pr=byId(S.produtos,parts[1]);
-        if(pr) item={descricao:pr.nome+(pr.marca?" — "+pr.marca:""),qtd:1,unidade:pr.unidade||"un",preco:Number(pr.precoVenda)||0}; }
-      else { var sv=byId(S.servicos,parts[1]);
-        if(sv) item={descricao:sv.nome,qtd:1,unidade:sv.cobranca==="por ponto"?"ponto":(sv.cobranca==="por hora"?"h":(sv.cobranca==="por metro"?"m":"un")),preco:Number(sv.preco)||0}; }
-      if(item){ $(prefix+"-items").insertAdjacentHTML("beforeend", itemRowHTML(item, btn.dataset.price==="1"));
-        selEl.value=""; recalcFormTotals(); }
+    case "cat-qty": { var cardQ=btn.closest(".cat-card");
+      var inpQ=cardQ?cardQ.querySelector(".cat-qty-input"):null;
+      if(inpQ){ var novaQ=Math.max(0, Math.round(((num(inpQ.value)||0)+Number(btn.dataset.delta))*1000)/1000);
+        inpQ.value=novaQ; }
       break; }
+    case "cat-add": addCatalogItem(btn); break;
     case "remove-item": { var row=btn.closest(".item-row");
       var parent=row.parentElement;
       if(parent.querySelectorAll(".item-row").length>1) row.remove();
@@ -2297,7 +2674,8 @@ document.addEventListener("click", function(ev){
       confirmDialog("Enviar tudo para a planilha?",
         "Isso <b>substitui</b> todo o conteúdo da planilha pelos dados deste aparelho (" +
         S.clientes.length + " cliente(s), " + S.produtos.length + " produto(s), " +
-        S.orcamentos.length + " orçamento(s), " + S.ordens.length + " ordem(ns)). " +
+        S.orcamentos.length + " orçamento(s), " + S.ordens.length + " ordem(ns) e " +
+        (S.agendamentos||[]).length + " visita(s)). As visitas que chegaram pelo catálogo são conferidas antes do envio e mantidas. " +
         "Use quando este aparelho tem os dados certos.",
         "Sim, enviar tudo", function(){ enviarTudoInterno().then(function(ok){
           if(ok) toast("Dados enviados para a planilha."); }); });
@@ -2330,7 +2708,7 @@ document.addEventListener("click", function(ev){
     case "download-html": downloadSystemHTML(); break;
     case "reset-data":
       confirmDialog("Apagar todos os dados?",
-        "Isso apaga <b>todos</b> os clientes, produtos, serviços, orçamentos, listas e ordens deste navegador" +
+        "Isso apaga <b>todos</b> os clientes, produtos, serviços, orçamentos, listas, ordens e visitas agendadas deste navegador" +
         ((typeof syncConfigurado==="function" && syncConfigurado())
           ? " <b>e também da planilha do Google Sheets</b>, pois a sincronização está ligada" : "") +
         ". Exporte um backup antes se quiser guardar.",
@@ -2370,17 +2748,28 @@ document.addEventListener("change", function(ev){
   }
 });
 document.addEventListener("input", function(ev){
+  if(ev.target.classList && ev.target.classList.contains("catalog-search"))
+    filterCatalogCards(ev.target.dataset.prefix, ev.target.value);
   if(ev.target.closest("#modalCard")) recalcFormTotals();
 });
 $("modalOverlay").addEventListener("click", function(ev){ if(ev.target===this) closeModal(); });
 $("docOverlay").addEventListener("click", function(ev){ if(ev.target===this) this.classList.remove("open"); });
 document.addEventListener("keydown", function(ev){
   if(ev.key==="Escape"){ closeModal(); $("docOverlay").classList.remove("open"); }
+  if(ev.key==="Enter" && ev.target.classList){
+    if(ev.target.classList.contains("catalog-search")) ev.preventDefault();
+    else if(ev.target.classList.contains("cat-qty-input")){
+      ev.preventDefault();
+      var cardK=ev.target.closest(".cat-card");
+      var addBtn=cardK?cardK.querySelector(".cat-add"):null;
+      if(addBtn) addCatalogItem(addBtn);
+    }
+  }
 });
-["clientes","produtos","servicos","orcamentos","materiais","ordens","usuarios"].forEach(function(k){
+["clientes","produtos","servicos","orcamentos","materiais","ordens","visitas","usuarios"].forEach(function(k){
   $("q-"+k).addEventListener("input", renderAll);
 });
-["f-produtos","f-servicos","f-orcamentos","f-ordens"].forEach(function(id){
+["f-produtos","f-servicos","f-orcamentos","f-ordens","f-visitas"].forEach(function(id){
   $(id).addEventListener("change", renderAll);
 });
 
@@ -2406,7 +2795,7 @@ document.addEventListener("submit", function(ev){
     save(); renderAll(); toast("Configurações salvas."); return;
   }
   var KIND_MODULE={cliente:"clientes",produto:"produtos",servico:"servicos",
-    orcamento:"orcamentos",material:"materiais",ordem:"ordens",usuario:"usuarios"};
+    orcamento:"orcamentos",material:"materiais",ordem:"ordens",visita:"visitas",usuario:"usuarios"};
   if(KIND_MODULE[kind] && !can(KIND_MODULE[kind], id?"editar":"criar")){
     toast("Seu cargo não tem permissão para isso.", true); return;
   }
@@ -2420,14 +2809,16 @@ document.addEventListener("submit", function(ev){
   else if(kind==="produto"){
     var p={ nome:v("nome"), categoria:v("categoria"), marca:v("marca"), codigo:v("codigo"),
       unidade:v("unidade"), precoCusto:num(v("precoCusto")), precoVenda:num(v("precoVenda")),
-      estoque:num(v("estoque")), estoqueMinimo:num(v("estoqueMinimo")), foto:tempFoto };
+      estoque:num(v("estoque")), estoqueMinimo:num(v("estoqueMinimo")), foto:tempFoto,
+      exibirCatalogo:!!fd.get("exibirCatalogo") };
     if(id) Object.assign(byId(S.produtos,id), p);
     else { p.id=uid(); p.criadoEm=todayISO(); S.produtos.push(p); }
     save(); closeModal(); renderAll(); toast(id?"Produto atualizado.":"Produto cadastrado.");
   }
   else if(kind==="servico"){
     var s={ nome:v("nome"), categoria:v("categoria"), cobranca:v("cobranca"),
-      preco:num(v("preco")), duracao:v("duracao"), descricao:v("descricao") };
+      preco:num(v("preco")), duracao:v("duracao"), descricao:v("descricao"),
+      exibirCatalogo:!!fd.get("exibirCatalogo") };
     if(id) Object.assign(byId(S.servicos,id), s);
     else { s.id=uid(); s.criadoEm=todayISO(); S.servicos.push(s); }
     save(); closeModal(); renderAll(); toast(id?"Serviço atualizado.":"Serviço cadastrado.");
@@ -2460,9 +2851,22 @@ document.addEventListener("submit", function(ev){
     if(id) Object.assign(byId(S.ordens,id), os);
     else { os.id=uid(); os.numero=S.seq.os++; os.criadoEm=todayISO();
       if(preset.orcamentoNumero) os.orcamentoNumero=preset.orcamentoNumero;
-      S.ordens.push(os); }
+      S.ordens.push(os);
+      if(preset.visitaId){ var visitaOS=byId(S.agendamentos,preset.visitaId);
+        if(visitaOS){ visitaOS.ordemId=os.id; visitaOS.clienteId=os.clienteId;
+          if(visitaOS.status==="pendente") visitaOS.status="confirmada"; } } }
     save(); closeModal(); renderAll(); showView("ordens");
     toast(id?"Ordem atualizada.":"Ordem OS-"+pad(os.numero)+" criada.");
+  }
+  else if(kind==="visita"){
+    var visita={ nome:v("nome"), telefone:v("telefone"), endereco:v("endereco"),
+      interesse:v("interesse"), data:v("data"), horario:v("horario"),
+      descricao:v("descricao"), status:normalizarStatusVisita(v("status")) };
+    if(id) Object.assign(byId(S.agendamentos,id), visita);
+    else { visita.id=uid(); visita.origem="manual"; visita.criadoEm=todayISO();
+      S.agendamentos.push(visita); }
+    save(); closeModal(); renderAll(); showView("visitas");
+    toast(id?"Visita atualizada.":"Visita agendada para "+visita.nome+".");
   }
 });
 
@@ -2523,7 +2927,7 @@ openOrdemForm=function(id, preset){
 var SYNC_KEY = "protech-sheets-v1";
 var PLANILHA_ID = "1QlG1u96WlBHb4FzMLN_YiRkzFO_AWzO2ErpwEFJet1s";
 var PLANILHA_URL = "https://docs.google.com/spreadsheets/d/" + PLANILHA_ID + "/edit";
-var SYNC_COLECOES = ["clientes","produtos","servicos","orcamentos","materiais","ordens","usuarios"];
+var SYNC_COLECOES = ["clientes","produtos","servicos","orcamentos","materiais","ordens","agendamentos","usuarios"];
 var syncCfg = loadSyncCfg();
 var syncStatus = { estado:"local", msg:"" };
 var syncBusy = false, syncTimer = null;
@@ -2660,12 +3064,46 @@ function updateSyncUI(){
     if(aviso) aviso.style.display = podeEditar ? "none" : "";
   }
 }
+/* Catálogo público: catalogo.html na mesma pasta do sistema publicado.
+   O ?api= leva a URL da ponte para o catálogo ler produtos/serviços e
+   gravar o agendamento na aba Agendamentos da planilha. */
+var CATALOGO_BASE = "https://protecheletricabv.github.io/protech-sistema/catalogo.html";
+function catalogoApiUrl(){
+  var el = $("syncUrl"), digitado = el ? el.value.trim().replace(/\/+$/,"") : "";
+  if(digitado.indexOf("https://script.google.com/") === 0) return digitado;
+  return syncCfg.url || "";
+}
+function catalogoLink(){
+  var api = catalogoApiUrl();
+  return CATALOGO_BASE + (api ? "?api=" + encodeURIComponent(api) : "");
+}
+function fillCatalogo(){
+  var input = $("catalogoLink"); if(!input) return;
+  var link = catalogoLink();
+  input.value = link;
+  var abrir = $("catalogoAbrir"); if(abrir) abrir.href = link;
+  var whats = $("catalogoWhats");
+  if(whats) whats.textContent = S.config.telefone
+    ? S.config.telefone
+    : "ainda não cadastrado — preencha Telefone / WhatsApp da empresa acima";
+  var aviso = $("catalogoAviso");
+  if(aviso){
+    if(!S.config.telefone)
+      aviso.innerHTML = "<b>Falta o WhatsApp da empresa:</b> preencha <b>Telefone / WhatsApp da empresa</b> nos dados acima e salve — é para esse número que o catálogo envia a mensagem da visita.";
+    else if(!catalogoApiUrl())
+      aviso.innerHTML = "<b>Falta ligar a ponte do Google Sheets</b> (abaixo): sem a URL da ponte no link, o catálogo não consegue mostrar seus produtos e serviços nem gravar a visita na aba Agendamentos. O cliente ainda consegue chamar no WhatsApp da empresa.";
+    else
+      aviso.innerHTML = "Tudo ligado: o cliente agenda pelo catálogo, a visita entra na aba <b>Visitas agendadas</b> e no <b>Painel</b> ao sincronizar, e a mensagem também abre no WhatsApp da empresa (" +
+        esc(S.config.telefone) + ").";
+  }
+}
 function fillSyncSettings(){
   var urlEl = $("syncUrl"), tokEl = $("syncToken");
   if(urlEl && document.activeElement !== urlEl) urlEl.value = syncCfg.url || "";
   if(tokEl && document.activeElement !== tokEl) tokEl.value = syncCfg.token || "";
   atualizarCodigoAppsScript();
   updateSyncUI();
+  fillCatalogo();
 }
 function atualizarCodigoAppsScript(){
   var ta = $("appsScriptCode"); if(!ta) return;
@@ -2771,7 +3209,8 @@ function normalizarEstado(data){
   var imgOk = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
   if(d.config.logo && !imgOk.test(d.config.logo)) d.config.logo = "";
   d.produtos.forEach(function(p){ if(p.foto && !imgOk.test(p.foto)) p.foto = ""; });
-  d.usuarios.forEach(function(u){ delete u.senha; });
+  (d.agendamentos || []).forEach(normalizarVisita);
+  d.usuarios.forEach(function(u){ delete u.senha; permissoesVisitasPadrao(u); });
   return d;
 }
 function totalRegistros(estado, incluirUsuarios){
@@ -2860,7 +3299,8 @@ function baixarEMesclar(manual){
         return ok;
       });
     }
-    if(localTotal === 0 && S.usuarios.length <= 1 && remotoTotal > 0){
+    if(localTotal === 0 && S.usuarios.length <= 1 && remotoTotal > 0 &&
+       (normalizarEstado(remoto).usuarios.length > 0 || !S.usuarios.length)){
       /* Aparelho novo: adota os dados da planilha. */
       syncCfg.pending = []; saveSyncCfg();
       aplicarEstadoRemoto(remoto);
@@ -2901,6 +3341,20 @@ function syncNow(manual){
 function enviarTudoInterno(){
   syncBusy = true;
   setSyncStatus("sincronizando");
+  /* Antes de substituir a planilha, traz as visitas que chegaram pelo
+     catálogo e ainda não estão neste aparelho — senão elas sumiriam. */
+  return chamarPonte({ action:"pull" }).then(function(data){
+    var remoto = normalizarEstado(data.dados || {});
+    var mudou = false;
+    (remoto.agendamentos || []).forEach(function(rv){
+      var local = byId(S.agendamentos || [], rv.id);
+      if(!local){ S.agendamentos.push(rv); mudou = true; }
+      else if(String(rv.atualizadoEm || "") > String(local.atualizadoEm || "")){
+        Object.assign(local, rv); mudou = true;
+      }
+    });
+    if(mudou){ saveLocalOnly(); renderAll(); }
+  }).catch(function(){}).then(function(){
   var dados = cloneObj(S);
   SYNC_COLECOES.forEach(function(col){
     dados[col] = (dados[col] || []).map(function(r){ return registroParaSync(col, r); });
@@ -2918,6 +3372,7 @@ function enviarTudoInterno(){
     setSyncStatus("erro", err.message || "");
     toast("Não foi possível enviar para a planilha: " + (err.message || err), true);
     return false;
+  });
   });
 }
 function testarConexao(){
@@ -2965,6 +3420,8 @@ function iniciarSync(){
   window.addEventListener("online", function(){ syncNow(false); });
   var tokEl = $("syncToken");
   if(tokEl) tokEl.addEventListener("input", atualizarCodigoAppsScript);
+  var urlEl = $("syncUrl");
+  if(urlEl) urlEl.addEventListener("input", fillCatalogo);
   if(syncConfigurado()) setTimeout(function(){ syncNow(false); }, 700);
 }
 
@@ -2976,8 +3433,11 @@ var APPS_SCRIPT_CODE = `// =====================================================
 // "ProTech - Banco de Dados", e implante como aplicativo da Web:
 //   Implantar > Nova implantação > Aplicativo da Web
 //   Executar como: Eu | Quem pode acessar: Qualquer pessoa
-// A planilha continua privada: só quem tem o TOKEN abaixo
-// consegue ler ou gravar dados por esta ponte.
+// A planilha continua privada: os dados do sistema só são lidos
+// ou gravados por quem tem o TOKEN abaixo. As únicas ações sem
+// token são as do catálogo público (catalogo.html):
+//   GET  ?acao=catalogo  -> empresa + produtos/serviços exibíveis
+//   POST {acao:"agendar"} -> grava a visita na aba Agendamentos
 // ============================================================
 var TOKEN = "__TOKEN__";
 var PLANILHA_ID = "1QlG1u96WlBHb4FzMLN_YiRkzFO_AWzO2ErpwEFJet1s";
@@ -3013,6 +3473,11 @@ var ABAS = {
       data:"data", hora:"hora", responsavel:"responsavel", prioridade:"prioridade",
       descricao:"descricao", mao_de_obra:"maoDeObra", orcamento_numero:"orcamentoNumero",
       obs:"obs", criado_em:"criadoEm", atualizado_em:"atualizadoEm" } },
+  agendamentos: { nome: "Agendamentos",
+    colunas: ["id","nome","telefone_whatsapp","endereco","interesse","data","horario","descricao","status","criado_em","dados_json"],
+    campos: { id:"id", nome:"nome", telefone_whatsapp:"telefone", endereco:"endereco",
+      interesse:"interesse", data:"data", horario:"horario", descricao:"descricao",
+      status:"status", criado_em:"criadoEm" } },
   usuarios: { nome: "Usuarios",
     colunas: ["id","nome","login","cargo","ativo","senha_hash","permissoes_json","criado_em","atualizado_em","dados_json"],
     campos: { id:"id", nome:"nome", login:"login", cargo:"cargo", ativo:"ativo",
@@ -3022,7 +3487,8 @@ var APELIDOS = { cpf_cnpj:"documento", observacoes:"obs", criadoem:"criado_em",
   atualizadoem:"atualizado_em", clienteid:"cliente_id", precocusto:"preco_custo",
   precovenda:"preco_venda", estoqueminimo:"estoque_minimo", mostrarprecos:"mostrar_precos",
   maodeobra:"mao_de_obra", orcamentonumero:"orcamento_numero", senhahash:"senha_hash",
-  permissoes:"permissoes_json", dadosjson:"dados_json", e_mail:"email" };
+  permissoes:"permissoes_json", dadosjson:"dados_json", e_mail:"email",
+  telefonewhatsapp:"telefone_whatsapp", whatsapp:"telefone_whatsapp" };
 
 function planilha() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -3069,16 +3535,18 @@ function garantirEstrutura(ss) {
     var def = ABAS[colecao];
     var obrig = ["id", "dados_json"];
     if (colecao === "usuarios") obrig = obrig.concat(["senha_hash", "permissoes_json"]);
+    if (colecao === "agendamentos") obrig = def.colunas.slice();
     garantirAba(ss, def.nome, def.colunas, obrig);
   });
   garantirAba(ss, "Configuracoes", ["chave", "valor"], ["chave", "valor"]);
   if (!ss.getSheetByName("LEIA_ME")) {
     var leia = ss.insertSheet("LEIA_ME");
-    leia.getRange(1, 1, 5, 1).setValues([
+    leia.getRange(1, 1, 6, 1).setValues([
       ["ProTech - Banco de Dados"],
       ["Esta planilha é a base de dados do sistema ProTech. Não compartilhe publicamente."],
       ["Cada aba guarda um cadastro; a coluna dados_json guarda o registro completo."],
       ["Usuários são guardados só com senha_hash (nunca a senha aberta)."],
+      ["A aba Agendamentos recebe as visitas do catálogo público (status Pendente)."],
       ["Evite apagar linhas/colunas na mão: use o sistema para excluir."]
     ]);
   }
@@ -3127,6 +3595,12 @@ function montarLinha(colecao, registro, cab, linhaAtual) {
     var valor = limpo[def.campos[col]];
     linha[cab[col] - 1] = valor === undefined || valor === null ? "" : valor;
   });
+  if (colecao === "agendamentos" && cab.status !== undefined) {
+    var rotulos = { pendente:"Pendente", confirmada:"Confirmada",
+      concluida:"Concluída", cancelada:"Cancelada" };
+    var st = String(limpo.status || "pendente").toLowerCase();
+    linha[cab.status - 1] = rotulos[st] || limpo.status || "Pendente";
+  }
   if (cab.cliente !== undefined) linha[cab.cliente - 1] = clienteNome;
   if (cab.total !== undefined) linha[cab.total - 1] = totalDoRegistro(colecao, limpo);
   if (cab.foto !== undefined)
@@ -3174,9 +3648,16 @@ function gravarRegistro(ss, colecao, registro) {
   var numLinha = acharLinha(aba, cab, registro.id);
   var atual = numLinha > 0
     ? aba.getRange(numLinha, 1, 1, aba.getLastColumn()).getValues()[0] : null;
+  if (numLinha <= 0) numLinha = aba.getLastRow() + 1;
   var linha = montarLinha(colecao, registro, cab, atual);
-  if (numLinha > 0) aba.getRange(numLinha, 1, 1, linha.length).setValues([linha]);
-  else aba.appendRow(linha);
+  if (colecao === "agendamentos") {
+    // texto puro: o Sheets não pode transformar telefone/data em número
+    ["telefone_whatsapp", "data", "horario"].forEach(function (col) {
+      if (cab[col] !== undefined)
+        aba.getRange(numLinha, cab[col]).setNumberFormat("@");
+    });
+  }
+  aba.getRange(numLinha, 1, 1, linha.length).setValues([linha]);
 }
 function excluirRegistro(ss, colecao, id) {
   if (!ABAS[colecao]) throw new Error("Coleção desconhecida: " + colecao);
@@ -3324,7 +3805,90 @@ function substituirTudo(ss, dados) {
   gravarConfigCompleta(ss, dados.config || {}, dados.seq || {},
     dados.configAtualizadoEm || "", dados.excluidos || []);
 }
+// ---------- catálogo público (sem token, dados limitados) ----------
+function textoPublico(v, max) {
+  return String(v == null ? "" : v).trim().substring(0, max || 200);
+}
+function exibirNoCatalogo(r) {
+  var v = r ? r.exibirCatalogo : undefined;
+  if (v === false || v === 0) return false;
+  var t = String(v == null ? "" : v).toLowerCase().trim();
+  return !(t === "false" || t === "0" || t === "nao" || t === "não" || t === "oculto");
+}
+function imagemPublica(v) {
+  var t = String(v || "");
+  if (t.indexOf("data:image/") === 0 && t.length < 900000) return t;
+  if (t.indexOf("https://") === 0 || t.indexOf("http://") === 0) return t;
+  return "";
+}
+function catalogoPublico(ss) {
+  var bruto = lerConfigBruta(ss);
+  var whatsapp = bruto.empresa_whatsapp || bruto.empresa_telefone ||
+    bruto.whatsapp || bruto.telefone || "";
+  var produtos = lerColecao(ss, "produtos").filter(exibirNoCatalogo)
+    .map(function (prod) {
+      var disponivel = (Number(prod.estoque) || 0) > 0;
+      return { id: prod.id, nome: prod.nome || "", categoria: prod.categoria || "",
+        marca: prod.marca || "", unidade: prod.unidade || "un",
+        precoVenda: Number(prod.precoVenda) || 0, preco: Number(prod.precoVenda) || 0,
+        foto: imagemPublica(prod.foto), disponivel: disponivel,
+        disponibilidade: disponivel ? "Disponível" : "Consultar disponibilidade" };
+    });
+  var servicos = lerColecao(ss, "servicos").filter(exibirNoCatalogo)
+    .map(function (serv) {
+      return { id: serv.id, nome: serv.nome || "", categoria: serv.categoria || "",
+        cobranca: serv.cobranca || "preço fixo", preco: Number(serv.preco) || 0,
+        duracao: serv.duracao || "", descricao: serv.descricao || "" };
+    });
+  produtos.sort(function (a, b) { return String(a.nome).localeCompare(String(b.nome)); });
+  servicos.sort(function (a, b) { return String(a.nome).localeCompare(String(b.nome)); });
+  return { ok: true,
+    empresa: { nome: bruto.empresa_nome || bruto.empresa || bruto.nome_empresa ||
+        "ProTech Soluções Elétricas e Segurança Eletrônica",
+      whatsapp: whatsapp, telefone: whatsapp,
+      logo: imagemPublica(bruto.empresa_logo || bruto.logo || "") },
+    produtos: produtos, servicos: servicos };
+}
+function agendarPublico(ss, pedido) {
+  var nome = textoPublico(pedido.nome, 120);
+  var telefone = textoPublico(pedido.telefone || pedido.telefone_whatsapp, 30);
+  var digitos = telefone.replace(/[^0-9]/g, "");
+  if (nome.length < 2)
+    return { ok: false, erro: "Informe seu nome para agendar a visita." };
+  if (digitos.length < 10 || digitos.length > 13)
+    return { ok: false, erro: "Informe um WhatsApp válido com DDD para agendar a visita." };
+  var data = textoPublico(pedido.data, 20);
+  if (data && !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(data))
+    return { ok: false, erro: "Data inválida. Escolha a data preferida da visita." };
+  var agora = new Date().toISOString();
+  var registro = {
+    id: "vis-" + Utilities.getUuid(),
+    nome: nome, telefone: telefone,
+    endereco: textoPublico(pedido.endereco, 250),
+    interesse: textoPublico(pedido.interesse, 200),
+    data: data, horario: textoPublico(pedido.horario, 60),
+    descricao: textoPublico(pedido.descricao, 1000),
+    status: "pendente", origem: "catalogo",
+    criadoEm: agora, atualizadoEm: agora
+  };
+  gravarRegistro(ss, "agendamentos", registro);
+  return { ok: true, id: registro.id, status: "Pendente",
+    mensagem: "Visita agendada! A ProTech vai confirmar pelo seu WhatsApp." };
+}
 function tratar(pedido) {
+  var acao = pedido.acao || pedido.action;
+  if (acao === "catalogo" || acao === "agendar") {
+    var travaPub = LockService.getScriptLock();
+    travaPub.waitLock(30000);
+    try {
+      var ssPub = planilha();
+      garantirEstrutura(ssPub);
+      return acao === "catalogo" ? catalogoPublico(ssPub)
+        : agendarPublico(ssPub, pedido);
+    } finally {
+      travaPub.releaseLock();
+    }
+  }
   if (!tokenValido(pedido.token))
     return { ok: false, erro: "Token inválido. Confira se o token do sistema é o mesmo do código do Apps Script." };
   var trava = LockService.getScriptLock();
@@ -3352,7 +3916,8 @@ function tratar(pedido) {
 }
 function doGet(e) {
   try {
-    return responder(tratar({ token: e.parameter.token, action: e.parameter.action || "ping" }));
+    return responder(tratar({ token: e.parameter.token,
+      action: e.parameter.action, acao: e.parameter.acao || e.parameter.action || "ping" }));
   } catch (err) {
     return responder({ ok: false, erro: String(err && err.message || err) });
   }
