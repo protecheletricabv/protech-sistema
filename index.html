@@ -701,7 +701,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
       </div>
       <div class="panel" id="firestorePanel" style="margin-top:16px">
         <h2><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Banco de dados Firestore (Firebase)</h2>
-        <p class="hint" style="margin-top:0">Use o <b>Firestore</b>, o banco gratuito do Google (plano Spark do Firebase), como base de dados: clientes, produtos (com fotos), serviços, categorias, orçamentos, listas de materiais, ordens de serviço, visitas agendadas pelo catálogo, perfis de usuários e configurações sincronizam <b>em tempo real</b> entre celular e computador. O login passa a ser o <b>Firebase Authentication</b> (e-mail e senha). Sem internet, o sistema continua funcionando com os dados deste aparelho e envia as alterações quando a conexão voltar. A configuração do projeto <b>protech-sistema</b> já vem <b>embutida no sistema</b> — não precisa colar nada. Troque o campo abaixo só se um dia mudar de projeto Firebase; o funcionamento local continua disponível na tela de entrada.</p>
+        <p class="hint" style="margin-top:0">Use o <b>Firestore</b>, o banco gratuito do Google (plano Spark do Firebase), como base de dados: clientes, produtos e serviços (com fotos), categorias, orçamentos, listas de materiais, ordens de serviço, visitas agendadas pelo catálogo, perfis de usuários e configurações sincronizam <b>em tempo real</b> entre celular e computador. O login passa a ser o <b>Firebase Authentication</b> (e-mail e senha). Sem internet, o sistema continua funcionando com os dados deste aparelho e envia as alterações quando a conexão voltar. A configuração do projeto <b>protech-sistema</b> já vem <b>embutida no sistema</b> — não precisa colar nada. Troque o campo abaixo só se um dia mudar de projeto Firebase; o funcionamento local continua disponível na tela de entrada.</p>
         <div class="sync-status" id="syncStatusBox" role="status"></div>
         <div class="sync-status err" id="firestoreRegrasAviso" style="display:none;margin-top:12px"></div>
         <p class="hint" id="syncSemPermissao" style="display:none">Seu cargo pode ver esta área, mas só quem tem permissão de editar Configurações pode alterar a conexão com o Firestore.</p>
@@ -721,7 +721,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           <button type="button" class="btn ghost" data-action="fb-copiar-link-acesso">Copiar link de acesso (aparelho novo)</button>
           <a class="btn ghost" href="https://console.firebase.google.com/" target="_blank" rel="noopener">Abrir o console do Firebase</a>
         </div>
-        <p class="hint">“Enviar tudo” substitui os dados do Firestore pelos deste aparelho; “Baixar tudo” faz o contrário. No uso normal não precisa de nenhum dos dois: a sincronização é automática e em tempo real ao abrir, salvar ou excluir qualquer cadastro. Fotos de produtos e a logo ficam em documentos separados, comprimidas, para nunca passar do limite de 1 MB por documento do Firestore.</p>
+        <p class="hint">“Enviar tudo” substitui os dados do Firestore pelos deste aparelho; “Baixar tudo” faz o contrário. No uso normal não precisa de nenhum dos dois: a sincronização é automática e em tempo real ao abrir, salvar ou excluir qualquer cadastro. Fotos de produtos e de serviços e a logo ficam em documentos separados, comprimidas, para nunca passar do limite de 1 MB por documento do Firestore.</p>
 
         <div id="firebaseMigracao" style="margin-top:24px">
           <h2 id="firebaseMigracaoTitulo">Primeiro acesso e migração</h2>
@@ -795,7 +795,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
         <div>
           <div class="panel" style="margin-bottom:16px">
             <h2><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Backup dos dados (JSON)</h2>
-            <p class="hint" style="margin-top:0">Exporte um arquivo com clientes, produtos (com fotos), serviços, orçamentos, listas, ordens, visitas agendadas, configurações, logo e usuários/permissões. Guarde no celular ou na nuvem e importe ao trocar de aparelho.</p>
+            <p class="hint" style="margin-top:0">Exporte um arquivo com clientes, produtos e serviços (com fotos), orçamentos, listas, ordens, visitas agendadas, configurações, logo e usuários/permissões. Guarde no celular ou na nuvem e importe ao trocar de aparelho.</p>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <button class="btn primary" data-action="export-json">Exportar backup</button>
               <button class="btn" data-action="import-json">Importar backup</button>
@@ -972,6 +972,7 @@ function load(){
     var imgOk=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
     if(s.config.logo && !imgOk.test(s.config.logo)) s.config.logo="";
     (s.produtos||[]).forEach(function(p){ if(p.foto && !imgOk.test(p.foto)) p.foto=""; });
+    (s.servicos||[]).forEach(function(sv){ if(sv.foto && !imgOk.test(sv.foto)) sv.foto=""; });
     return s;
   }catch(e){ return defState(); }
 }
@@ -979,7 +980,7 @@ var S = load();
 var baseline = JSON.parse(JSON.stringify(S));
 function saveLocalOnly(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch(e){ toast("O navegador ficou sem espaço para salvar (fotos grandes ocupam muito). Exporte um backup em JSON, remova fotos de produtos antigos e tente de novo.", true); }
+  catch(e){ toast("O navegador ficou sem espaço para salvar (fotos grandes ocupam muito). Exporte um backup em JSON, remova fotos de produtos/serviços antigos e tente de novo.", true); }
   baseline = JSON.parse(JSON.stringify(S));
 }
 function save(){
@@ -1434,7 +1435,8 @@ function renderServicos(){
   if(!list.length){ $("list-servicos").innerHTML=emptyState('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     "Nada encontrado","Nenhum serviço combina com a busca ou filtro."); return; }
   $("list-servicos").innerHTML='<div class="grid">'+list.map(function(s){
-    return '<article class="card"><div style="display:flex;gap:8px;align-items:flex-start"><h3 style="flex:1">'+esc(s.nome)+'</h3>'+
+    return '<article class="card">'+(s.foto?'<img class="prod-photo" loading="lazy" decoding="async" src="'+esc(s.foto)+'" alt="Foto de '+esc(s.nome)+'" />':'')+
+      '<div style="display:flex;gap:8px;align-items:flex-start"><h3 style="flex:1">'+esc(s.nome)+'</h3>'+
       (s.categoria?'<span class="tag">'+esc(s.categoria)+'</span>':'')+'</div>'+
       (s.descricao?'<div class="meta">'+esc(s.descricao)+'</div>':'')+
       '<div style="display:flex;align-items:baseline;gap:10px;margin-top:10px">'+
@@ -1681,7 +1683,7 @@ function catalogCardHTML(prefix, tipo, x, withPrice, showKind){
     busca=(nome+" "+(x.categoria||"")+" "+(x.descricao||"")).toLowerCase();
   }
   return '<article class="cat-card" data-search="'+esc(busca)+'">'+
-    (isProd && x.foto ? '<img class="cat-photo" loading="lazy" decoding="async" src="'+esc(x.foto)+'" alt="Foto de '+esc(nome)+'" />' : '')+
+    (x.foto ? '<img class="cat-photo" loading="lazy" decoding="async" src="'+esc(x.foto)+'" alt="Foto de '+esc(nome)+'" />' : '')+
     '<div class="cat-top"><h4>'+esc(nome)+'</h4>'+
     (showKind?'<span class="tag">'+(isProd?"Produto":"Serviço")+'</span>':'')+'</div>'+
     (meta?'<div class="cat-meta">'+esc(meta)+'</div>':'')+
@@ -2047,6 +2049,7 @@ function openProdutoForm(id){
 }
 function openServicoForm(id){
   var s=id?byId(S.servicos,id):{cobranca:"preço fixo"};
+  tempFoto=s.foto||"";
   openModal(id?'Editar <span>serviço</span>':'Novo <span>serviço</span>',
   '<form data-kind="servico" data-id="'+(id||"")+'"><div class="fgrid">'+
     field("Nome do serviço *", inp("nome",s.nome,'required placeholder="Ex.: Instalação de câmera IP"'), true)+
@@ -2056,7 +2059,15 @@ function openServicoForm(id){
       s.cobranca||"preço fixo"))+
     field("Preço base (R$) — vazio = sob consulta", inp("preco",s.preco||"",'type="number" min="0" step="0.01" placeholder="0,00"'))+
     field("Duração estimada", inp("duracao",s.duracao,'placeholder="Ex.: 2 horas"'))+
-'<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(s.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome e preço base — ou “sob consulta”)</span></label>'+
+'<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(s.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome, foto e preço base — ou “sob consulta”)</span></label>'+
+    field("Foto do serviço",
+      '<div class="foto-picker"><div class="foto-preview" id="fotoPreview">'+fotoPreviewHTML()+'</div>'+
+      '<div style="display:flex;flex-direction:column;gap:8px">'+
+      '<button type="button" class="btn small" data-action="foto-upload">Enviar foto</button>'+
+      '<button type="button" class="btn small danger" id="fotoRemoveBtn" data-action="foto-remove"'+
+        (tempFoto?'':' style="display:none"')+'>Remover foto</button>'+
+      '<span class="hint">A foto é reduzida automaticamente antes de salvar e aparece na lista de serviços e no catálogo público.</span></div>'+
+      '<input type="file" id="fotoInput" accept="image/*" hidden /></div>', true)+
     field("Descrição", '<textarea name="descricao" placeholder="O que está incluído no serviço…">'+esc(s.descricao||"")+'</textarea>', true)+
   '</div>'+formActions(id?"Salvar alterações":"Cadastrar serviço")+'</form>');
 }
@@ -2925,11 +2936,11 @@ function processImage(file, maxSize, square, cb){
   img.src=url;
 }
 
-/* ---------- foto do produto ---------- */
+/* ---------- foto do produto / serviço ---------- */
 var tempFoto="";
 function fotoPreviewHTML(){
   return tempFoto
-    ? '<img src="'+esc(tempFoto)+'" alt="Foto do produto" />'
+    ? '<img src="'+esc(tempFoto)+'" alt="Foto selecionada" />'
     : 'Sem foto';
 }
 function refreshFotoPreview(){
@@ -3104,6 +3115,7 @@ function importBackup(file){
           var imgOk=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
           if(d.config && d.config.logo && !imgOk.test(d.config.logo)) d.config.logo="";
           (d.produtos||[]).forEach(function(p){ if(p.foto && !imgOk.test(p.foto)) p.foto=""; });
+          (d.servicos||[]).forEach(function(sv){ if(sv.foto && !imgOk.test(sv.foto)) sv.foto=""; });
           d=garantirColecoes(d);
           (d.usuarios||[]).forEach(function(u){ delete u.senha;
             permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u); });
@@ -3539,7 +3551,7 @@ document.addEventListener("change", function(ev){
   if(ev.target.id==="fotoInput" && ev.target.files.length){
     processImage(ev.target.files[0], 640, false, function(dataUrl){
       tempFoto=dataUrl; refreshFotoPreview();
-      toast("Foto pronta. Salve o produto para confirmar.");
+      toast("Foto pronta. Salve o cadastro para confirmar.");
     });
     ev.target.value="";
   }
@@ -3691,6 +3703,7 @@ document.addEventListener("submit", function(ev){
     if(!v("nome")){ toast("Informe o nome do serviço.", true); return; }
     var s={ nome:v("nome"), categoria:v("categoria"), cobranca:v("cobranca")||"preço fixo",
       preco:Math.max(0,num(v("preco"))), duracao:v("duracao"), descricao:v("descricao"),
+      foto:tempFoto,
       exibirCatalogo:!!fd.get("exibirCatalogo") };
     if(id){ var alvoS=byId(S.servicos,id);
       if(!alvoS){ toast("Este serviço não existe mais. Feche e tente de novo.", true); return; }
@@ -3891,7 +3904,7 @@ function definirLoginLocal(local){
 }
 var fbAoAutenticarPromise = null, fbAoAutenticarUid = "";
 var fbUsuarioLocalAnteriorId = "";
-var mapaImagens = { produtos:{}, logo:"" };
+var mapaImagens = { produtos:{}, servicos:{}, logo:"" };
 var remotoCache = null;
 var fbAvisoImagemMostrado = {};
 
@@ -4174,14 +4187,15 @@ service cloud.firestore {
       allow delete: if admin();
     }
     match /imagens/{id} {
-      // Foto de produto do catálogo e logo são públicas uma a uma;
+      // Foto de produto/serviço do catálogo e logo são públicas uma a uma;
       // listar todas as imagens exige login.
       allow get: if resource.data.get('publico', false) == true || ativo();
       allow list: if ativo();
       allow create, update: if pode('produtos', 'criar') ||
-        pode('produtos', 'editar') || pode('configuracoes', 'editar');
+        pode('produtos', 'editar') || pode('servicos', 'criar') ||
+        pode('servicos', 'editar') || pode('configuracoes', 'editar');
       allow delete: if pode('produtos', 'excluir') ||
-        pode('configuracoes', 'editar');
+        pode('servicos', 'excluir') || pode('configuracoes', 'editar');
     }
     match /catalogoPublico/{id} {
       allow read: if true;
@@ -4770,6 +4784,10 @@ function registroParaFirestore(colecao, r){
     c.fotoId = c.foto ? "produto-" + c.id : "";
     delete c.foto;
   }
+  if(colecao === "servicos"){
+    c.fotoId = c.foto ? "servico-" + c.id : "";
+    delete c.foto;
+  }
   if(colecao === "orcamentos" || colecao === "materiais" || colecao === "ordens")
     c.clienteNome = clienteNome(c.clienteId);
   return c;
@@ -4806,6 +4824,12 @@ function imagensEsperadas(){
       publico:p.exibirCatalogo !== false,
       atualizadoEm:p.atualizadoEm || agoraISO() };
   });
+  (S.servicos || []).forEach(function(sv){
+    if(sv.foto) mapa["servico-" + sv.id] = {
+      tipo:"servico", servicoId:sv.id, dados:sv.foto,
+      publico:sv.exibirCatalogo !== false,
+      atualizadoEm:sv.atualizadoEm || agoraISO() };
+  });
   if(S.config && S.config.logo) mapa["logo-empresa"] = {
     tipo:"logo", dados:S.config.logo, publico:true,
     atualizadoEm:S.configAtualizadoEm || agoraISO() };
@@ -4835,6 +4859,7 @@ function catalogoEsperado(){
       nome:s.nome || "", categoria:s.categoria || "",
       preco:Number(s.preco) || 0, cobranca:s.cobranca || "",
       duracao:s.duracao || "", descricao:s.descricao || "",
+      fotoId:s.foto ? "servico-" + s.id : "",
       atualizadoEm:s.atualizadoEm || agoraISO() };
   });
   return mapa;
@@ -4872,6 +4897,8 @@ function prepararAlteracoesSync(){
                         : opDelete("catalogoPublico", "produto-" + r.id));
         }
         if(col === "servicos"){
+          if(r.foto) ops.push(opSet("imagens", "servico-" + r.id, imagensEsperadas()["servico-" + r.id]));
+          else ops.push(opDelete("imagens", "servico-" + r.id));
           var espS = catalogoEsperado()["servico-" + r.id];
           ops.push(espS ? opSet("catalogoPublico", "servico-" + r.id, espS)
                         : opDelete("catalogoPublico", "servico-" + r.id));
@@ -4890,7 +4917,10 @@ function prepararAlteracoesSync(){
           ops.push(opDelete("imagens", "produto-" + r.id));
           ops.push(opDelete("catalogoPublico", "produto-" + r.id));
         }
-        if(col === "servicos") ops.push(opDelete("catalogoPublico", "servico-" + r.id));
+        if(col === "servicos"){
+          ops.push(opDelete("imagens", "servico-" + r.id));
+          ops.push(opDelete("catalogoPublico", "servico-" + r.id));
+        }
         ops.push(opTombstone(col, r.id, agora));
         S.excluidos = (S.excluidos || []).filter(function(t){
           return !(t.colecao === col && t.id === r.id); });
@@ -5106,13 +5136,16 @@ function mapaTombstones(lista){
 }
 function mesclarLocalRemoto(remoto){
   var tomb = mapaTombstones((S.excluidos || []).concat(remoto.excluidos || []));
-  mapaImagens = { produtos:{}, logo:"" };
+  mapaImagens = { produtos:{}, servicos:{}, logo:"" };
   Object.keys(remoto.imagens || {}).forEach(function(id){
     var img = remoto.imagens[id];
     if(img.tipo === "logo") mapaImagens.logo = img.dados || "";
     else if(img.produtoId) mapaImagens.produtos[img.produtoId] = img.dados || "";
+    else if(img.servicoId) mapaImagens.servicos[img.servicoId] = img.dados || "";
     else if(id.indexOf("produto-") === 0)
       mapaImagens.produtos[id.slice(8)] = img.dados || "";
+    else if(id.indexOf("servico-") === 0)
+      mapaImagens.servicos[id.slice(8)] = img.dados || "";
   });
   FB_COLECOES_DADOS.forEach(function(col){
     var remotoCol = remoto.colecoes[col];
@@ -5125,10 +5158,14 @@ function mesclarLocalRemoto(remoto){
       if(!local || String(rr.atualizadoEm || "") >= String(local.atualizadoEm || "")){
         if(col === "produtos")
           rr.foto = mapaImagens.produtos[id] || (local && local.foto) || "";
+        if(col === "servicos")
+          rr.foto = mapaImagens.servicos[id] || (local && local.foto) || "";
         delete rr.fotoId;
         juntos[id] = rr;
       }else if(col === "produtos" && !local.foto && mapaImagens.produtos[id]){
         local.foto = mapaImagens.produtos[id];
+      }else if(col === "servicos" && !local.foto && mapaImagens.servicos[id]){
+        local.foto = mapaImagens.servicos[id];
       }
     });
     S[col] = Object.keys(juntos).map(function(k){ return juntos[k]; })
@@ -5295,7 +5332,7 @@ function construirOpsContraRemoto(remoto, forcarTudo){
        !mesmoObj(semAtualizado(remoto.imagens[id]), semAtualizado(imagens[id])))
       ops.push(opSet("imagens", id, imagens[id]));
   });
-  if(remoto.colecoes.produtos || forcarTudo){
+  if((remoto.colecoes.produtos && remoto.colecoes.servicos) || forcarTudo){
     Object.keys(remoto.imagens || {}).forEach(function(id){
       if(!imagens[id]) ops.push(opDelete("imagens", id));
     });
@@ -5388,6 +5425,8 @@ function aplicarSnapshotColecao(col, snap){
        String(local.atualizadoEm || "") > String(rr.atualizadoEm || "")) return;
     if(col === "produtos")
       rr.foto = mapaImagens.produtos[id] || (local && local.foto) || "";
+    if(col === "servicos")
+      rr.foto = mapaImagens.servicos[id] || (local && local.foto) || "";
     delete rr.fotoId;
     juntos[id] = rr;
   });
@@ -5459,13 +5498,16 @@ function iniciarListenersFirestore(){
   }, function(err){ erroListenerFirestore("contadores", err); }));
   fbListeners.push(fs.onSnapshot(fs.collection(fbDb, "imagens"), function(snap){
     var remotoImgs = docsParaMapa(snap);
-    mapaImagens = { produtos:{}, logo:"" };
+    mapaImagens = { produtos:{}, servicos:{}, logo:"" };
     Object.keys(remotoImgs).forEach(function(id){
       var img = remotoImgs[id];
       if(img.tipo === "logo") mapaImagens.logo = img.dados || "";
       else if(img.produtoId) mapaImagens.produtos[img.produtoId] = img.dados || "";
+      else if(img.servicoId) mapaImagens.servicos[img.servicoId] = img.dados || "";
       else if(id.indexOf("produto-") === 0)
         mapaImagens.produtos[id.slice(8)] = img.dados || "";
+      else if(id.indexOf("servico-") === 0)
+        mapaImagens.servicos[id.slice(8)] = img.dados || "";
     });
     (S.produtos || []).forEach(function(p){
       if(mapaImagens.produtos[p.id]) p.foto = mapaImagens.produtos[p.id];
@@ -5473,6 +5515,13 @@ function iniciarListenersFirestore(){
               !(snap && snap.metadata && snap.metadata.fromCache) &&
               !remotoImgs["produto-" + p.id] && p.foto &&
               fbListenersProntos.imagens) p.foto = "";
+    });
+    (S.servicos || []).forEach(function(sv){
+      if(mapaImagens.servicos[sv.id]) sv.foto = mapaImagens.servicos[sv.id];
+      else if(!opPendentePara("imagens", "servico-" + sv.id) &&
+              !(snap && snap.metadata && snap.metadata.fromCache) &&
+              !remotoImgs["servico-" + sv.id] && sv.foto &&
+              fbListenersProntos.imagens) sv.foto = "";
     });
     if(mapaImagens.logo) S.config.logo = mapaImagens.logo;
     fbListenersProntos.imagens = true;
