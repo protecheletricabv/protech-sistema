@@ -701,18 +701,19 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
       </div>
       <div class="panel" id="firestorePanel" style="margin-top:16px">
         <h2><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Banco de dados Firestore (Firebase)</h2>
-        <p class="hint" style="margin-top:0">Use o <b>Firestore</b>, o banco gratuito do Google (plano Spark do Firebase), como base de dados: clientes, produtos (com fotos), serviços, categorias, orçamentos, listas de materiais, ordens de serviço, visitas agendadas pelo catálogo, perfis de usuários e configurações sincronizam <b>em tempo real</b> entre celular e computador. O login passa a ser o <b>Firebase Authentication</b> (e-mail e senha). Sem internet, o sistema continua funcionando com os dados deste aparelho e envia as alterações quando a conexão voltar. Sem configuração salva aqui, ele funciona só localmente, como antes.</p>
+        <p class="hint" style="margin-top:0">Use o <b>Firestore</b>, o banco gratuito do Google (plano Spark do Firebase), como base de dados: clientes, produtos (com fotos), serviços, categorias, orçamentos, listas de materiais, ordens de serviço, visitas agendadas pelo catálogo, perfis de usuários e configurações sincronizam <b>em tempo real</b> entre celular e computador. O login passa a ser o <b>Firebase Authentication</b> (e-mail e senha). Sem internet, o sistema continua funcionando com os dados deste aparelho e envia as alterações quando a conexão voltar. A configuração do projeto <b>protech-sistema</b> já vem <b>embutida no sistema</b> — não precisa colar nada. Troque o campo abaixo só se um dia mudar de projeto Firebase; o funcionamento local continua disponível na tela de entrada.</p>
         <div class="sync-status" id="syncStatusBox" role="status"></div>
         <p class="hint" id="syncSemPermissao" style="display:none">Seu cargo pode ver esta área, mas só quem tem permissão de editar Configurações pode alterar a conexão com o Firestore.</p>
         <div class="field full" style="margin-top:16px">
-          <label for="firebaseConfigInput">Configuração do Firebase (cole o firebaseConfig do console)</label>
+          <label for="firebaseConfigInput">Configuração do Firebase (já vem preenchida com o projeto protech-sistema)</label>
           <textarea id="firebaseConfigInput" class="code-box" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;AIza…&quot;,&#10;  authDomain: &quot;seu-projeto.firebaseapp.com&quot;,&#10;  projectId: &quot;seu-projeto&quot;,&#10;  storageBucket: &quot;seu-projeto.firebasestorage.app&quot;,&#10;  messagingSenderId: &quot;1234567890&quot;,&#10;  appId: &quot;1:1234567890:web:abcdef…&quot;&#10;};"></textarea>
         </div>
         <p class="hint" id="firebaseConfigResumo"></p>
-        <p class="hint">Pode colar do jeito que o console mostra — com ou sem <code>const firebaseConfig =</code>. A <b>apiKey não é senha</b>: ela só identifica o projeto. Quem protege os dados são as <b>regras de segurança</b> abaixo + o login de cada usuário. Por isso a configuração pode viajar no link do catálogo e no link de acesso dos aparelhos.</p>
+        <p class="hint">Para trocar de projeto, cole o novo <code>firebaseConfig</code> do jeito que o console mostra — com ou sem <code>const firebaseConfig =</code> — e toque em <b>Salvar configuração</b>. Para voltar ao projeto da ProTech, use <b>Restaurar configuração padrão</b>. A <b>apiKey não é senha</b>: ela só identifica o projeto. Quem protege os dados são as <b>regras de segurança</b> abaixo + o login de cada usuário. Por isso a configuração pode viajar no link do catálogo e no link de acesso dos aparelhos.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
           <button type="button" class="btn primary" data-action="fb-salvar-config">Salvar configuração</button>
           <button type="button" class="btn" data-action="fb-testar">Testar conexão</button>
+          <button type="button" class="btn ghost" data-action="fb-restaurar-padrao">Restaurar configuração padrão (protech-sistema)</button>
           <button type="button" class="btn" data-action="fb-sincronizar">Sincronizar agora</button>
           <button type="button" class="btn" data-action="fb-enviar-tudo">Enviar tudo para o Firestore</button>
           <button type="button" class="btn" data-action="fb-baixar-tudo">Baixar tudo do Firestore</button>
@@ -741,18 +742,16 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           </div>
         </div>
 
-        <h2 style="margin-top:28px"><svg class="ic" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Como criar o projeto no Firebase (uma única vez)</h2>
+        <h2 style="margin-top:28px"><svg class="ic" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Como ligar o Firestore (uma única vez)</h2>
         <ol class="steps">
-          <li>Abra <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> com a conta Google da empresa e toque em <b>Criar um projeto</b> (ex.: <code>protech-sistema</code>). O plano gratuito <b>Spark</b> basta — não precisa cadastrar cartão.</li>
-          <li>No menu do projeto, abra <b>Firestore Database → Criar banco de dados</b>, escolha <b>modo de produção</b> e a região <b>southamerica-east1 (São Paulo)</b>, se aparecer.</li>
+          <li>O projeto <b>protech-sistema</b> já está criado e a configuração dele já vem embutida neste sistema — <b>não precisa colar nada</b>. Abra <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> com a conta Google da empresa e entre no projeto <b>protech-sistema</b> (plano gratuito <b>Spark</b>, sem cartão).</li>
+          <li>No menu do projeto, abra <b>Firestore Database → Criar banco de dados</b>, escolha <b>modo de produção</b> e a região <b>southamerica-east1 (São Paulo)</b>, se aparecer. Se o banco já existir, pule este passo.</li>
           <li>Abra <b>Authentication → Vamos começar → Método de login</b> e ative <b>E-mail/senha</b>. Em <b>Authentication → Configurações → Domínios autorizados</b>, adicione <code>protecheletricabv.github.io</code>.</li>
-          <li>Volte à visão geral do projeto e registre um <b>app Web</b> no ícone <code>&lt;/&gt;</code> (apelido ex.: <code>ProTech Sistema</code>). O console mostra o objeto <code>firebaseConfig</code> — copie ele inteiro.</li>
-          <li>Cole a configuração no campo acima e toque em <b>Salvar configuração</b>.</li>
-          <li>Abra <b>Firestore Database → Regras</b>, apague o que estiver lá, cole as <b>regras de segurança</b> abaixo e toque em <b>Publicar</b>.</li>
-          <li>Volte aqui, toque em <b>Testar conexão</b> e depois crie o administrador na caixa <b>Primeiro acesso e migração</b> acima — os dados deste aparelho sobem para o Firestore na hora.</li>
-          <li>Nos outros aparelhos, abra o <b>link de acesso</b> (botão acima) ou cole a mesma configuração em Configurações, e entre com seu e-mail e senha.</li>
+          <li>Abra <b>Firestore Database → Regras</b>, apague o que estiver lá, cole as <b>regras de segurança</b> abaixo (botão <b>Copiar regras de segurança</b>) e toque em <b>Publicar</b>.</li>
+          <li>Volte aqui, toque em <b>Testar conexão</b> e depois crie o administrador na caixa <b>Primeiro acesso e migração</b> acima (ou na tela de entrada) — os dados deste aparelho sobem para o Firestore na hora.</li>
+          <li>Nos outros aparelhos, é só abrir o sistema e entrar com seu e-mail e senha — a configuração já vem embutida. O <b>link de acesso</b> (botão acima) continua servindo para levar a configuração junto, se um dia trocar de projeto.</li>
         </ol>
-        <p class="hint"><b>Deu erro?</b> As mensagens do sistema já dizem a causa e o passo em português. Os mais comuns: regras ainda não publicadas (passo 6), login por e-mail/senha não ativado (passo 3), domínio do GitHub Pages não autorizado (passo 3) e configuração colada de outro projeto.</p>
+        <p class="hint"><b>Deu erro?</b> As mensagens do sistema já dizem a causa e o passo em português. Os mais comuns: banco Firestore ainda não criado (passo 2), login por e-mail/senha não ativado ou domínio do GitHub Pages não autorizado (passo 3) e regras ainda não publicadas (passo 4).</p>
         <p class="hint">Segurança: somente usuários logados com perfil ativo leem e escrevem os dados internos, respeitando as permissões do cargo. O catálogo público lê apenas a coleção espelhada <code>catalogoPublico</code> (produtos/serviços exibíveis, sem custo e sem estoque exato, mais o WhatsApp da empresa) e só consegue <b>criar</b> um agendamento de visita com campos validados — ele não lê visitas, clientes nem nenhum dado interno.</p>
         <div class="field full" style="margin-top:14px">
           <label for="firestoreRules">Regras de segurança do Firestore (prontas para copiar)</label>
@@ -3382,6 +3381,18 @@ document.addEventListener("click", function(ev){
         toast("Teste falhou: "+traduzErroFirebase(err,"firestore"), true);
       });
       break; }
+    case "fb-restaurar-padrao": {
+      toast("Restaurando a configuração padrão do projeto protech-sistema…");
+      salvarConfigFirestore(cloneObj(FIREBASE_CONFIG_PADRAO)).then(function(){
+        toast("Configuração padrão restaurada (projeto protech-sistema)." +
+          (fbUser&&perfilAtual?" Você já está logado e sincronizando.":
+           " Agora crie o administrador ou entre na caixa de migração abaixo."), false, true);
+        fillSyncSettings();
+      }).catch(function(err){
+        toast(traduzErroFirebase(err,"firestore"), true);
+        fillSyncSettings();
+      });
+      break; }
     case "fb-sincronizar": syncNow(true); break;
     case "fb-enviar-tudo":
       confirmDialog("Enviar tudo para o Firestore?",
@@ -3405,7 +3416,7 @@ document.addEventListener("click", function(ev){
       break;
     case "fb-copiar-link-acesso":
       if(!syncConfigurado()){
-        toast("Salve a configuração do Firebase primeiro — o link de acesso leva a configuração para o aparelho novo.", true);
+        toast("Sem configuração do Firebase em uso — restaure a configuração padrão antes de copiar o link de acesso.", true);
         break;
       }
       copyText(sistemaLink());
@@ -3416,7 +3427,7 @@ document.addEventListener("click", function(ev){
       var emailAdmin=($("fbAdminEmail")||{}).value||"";
       var senhaAdmin=($("fbAdminSenha")||{}).value||"";
       if(!syncConfigurado()){
-        toast("Cole e salve a configuração do Firebase primeiro.", true); break; }
+        toast("Sem configuração do Firebase em uso. Toque em Restaurar configuração padrão acima.", true); break; }
       toast("Criando o administrador no Firebase e migrando os dados…");
       criarAdminFirebase(nomeAdmin,emailAdmin,senhaAdmin).then(function(){
         var se=$("fbAdminSenha"); if(se) se.value="";
@@ -3801,8 +3812,9 @@ openOrdemForm=function(id, preset){
 
 /* ================= banco de dados Firestore (Firebase) =================
    O Firestore (plano gratuito Spark) é a base compartilhada entre
-   aparelhos. Sem configuração salva, o sistema funciona 100% local,
-   como antes. Com configuração, o login é o Firebase Authentication
+   aparelhos. A configuração do projeto protech-sistema vem embutida
+   (FIREBASE_CONFIG_PADRAO); uma configuração salva neste aparelho ou
+   vinda do link ?fb= tem prioridade. O login é o Firebase Authentication
    (e-mail/senha), os dados sincronizam em tempo real (onSnapshot) e
    a fila offline é a do próprio SDK (persistência local).
    A apiKey do firebaseConfig NÃO é senha: ela só identifica o
@@ -3813,6 +3825,20 @@ openOrdemForm=function(id, preset){
 var FIREBASE_SDK_VERSAO = "10.14.1";
 var FIREBASE_CDN = "https://www.gstatic.com/firebasejs/" + FIREBASE_SDK_VERSAO + "/";
 var FB_KEY = "protech-firestore-v1";
+/* Configuração padrão embutida: projeto Firebase da ProTech.
+   Jackson não precisa colar nada — ao abrir, o sistema já oferece
+   conectar ao Firestore / criar o administrador com esta configuração.
+   Em Configurações dá para trocar (outro projeto), testar e restaurar
+   esta padrão. A apiKey não é senha: só identifica o projeto; quem
+   protege os dados são as regras de segurança + o login. */
+var FIREBASE_CONFIG_PADRAO = {
+  apiKey: "AIzaSyDeGQXSiIJpKvmd7dhovoZy9J3FqqWhWEE",
+  authDomain: "protech-sistema.firebaseapp.com",
+  projectId: "protech-sistema",
+  storageBucket: "protech-sistema.firebasestorage.app",
+  messagingSenderId: "20100468848",
+  appId: "1:20100468848:web:80ac023f774b8cbb0e64b5"
+};
 var CATALOGO_BASE = "https://protecheletricabv.github.io/protech-sistema/catalogo.html";
 var SISTEMA_BASE = "https://protecheletricabv.github.io/protech-sistema/";
 var FB_COLECOES_DADOS = ["clientes","produtos","servicos","orcamentos","materiais","ordens","agendamentos"];
@@ -3832,16 +3858,27 @@ var remotoCache = null;
 var fbAvisoImagemMostrado = {};
 
 function loadFbCfg(){
-  var def = { config:null, lastSync:"", migradoEm:"" };
+  var def = { config:null, configOrigem:"", lastSync:"", migradoEm:"" };
   try{
     var raw = localStorage.getItem(FB_KEY);
     if(raw){ var s = JSON.parse(raw);
       if(s && s.config && typeof s.config === "object") def.config = s.config;
+      if(s && s.configOrigem) def.configOrigem = s.configOrigem;
       if(s && s.lastSync) def.lastSync = s.lastSync;
       if(s && s.migradoEm) def.migradoEm = s.migradoEm;
     }
   }catch(e){}
+  /* sem configuração salva neste aparelho: usa a padrão embutida */
+  if(!def.config || !def.config.projectId || !def.config.apiKey){
+    def.config = cloneObj(FIREBASE_CONFIG_PADRAO);
+    def.configOrigem = "padrao";
+  }else if(!def.configOrigem){
+    def.configOrigem = mesmoObj(def.config, FIREBASE_CONFIG_PADRAO) ? "padrao" : "salva";
+  }
   return def;
+}
+function configPadraoEmUso(){
+  return syncConfigurado() && mesmoObj(fbCfg.config, FIREBASE_CONFIG_PADRAO);
 }
 function saveFbCfg(){
   try{ localStorage.setItem(FB_KEY, JSON.stringify(fbCfg)); }catch(e){}
@@ -4245,7 +4282,7 @@ function atualizarCaixaMigracao(){
   var form = $("firebaseMigracaoForm");
   if(!syncConfigurado()){
     if(titulo) titulo.textContent = "Primeiro acesso e migração";
-    if(texto) texto.innerHTML = "Depois de colar a configuração acima e salvar, esta caixa cria o <b>administrador no Firebase</b> e envia os dados que já existem neste aparelho para o Firestore — sem apagar nada daqui.";
+    if(texto) texto.innerHTML = "Toque em <b>Restaurar configuração padrão</b> acima (ou cole outra configuração e salve): esta caixa cria o <b>administrador no Firebase</b> e envia os dados que já existem neste aparelho para o Firestore — sem apagar nada daqui.";
     if(form) form.style.display = "none";
     return;
   }
@@ -4254,7 +4291,7 @@ function atualizarCaixaMigracao(){
     if(texto) texto.innerHTML = "Você está logado como <b>" + esc(perfilAtual.nome || "") +
       "</b> (" + esc(perfilAtual.email || perfilAtual.login || "") + ", " +
       esc(perfilAtual.cargo || "") + ") no projeto <b>" + esc(fbCfg.config.projectId) +
-      "</b>. Os dados sincronizam em tempo real entre os aparelhos. Para um aparelho novo, use o <b>link de acesso</b> abaixo ou cole a mesma configuração nele.";
+      "</b>. Os dados sincronizam em tempo real entre os aparelhos. Para um aparelho novo, basta abrir o sistema (a configuração já vem embutida) ou usar o <b>link de acesso</b> abaixo, e entrar com e-mail e senha.";
     if(form) form.style.display = "none";
     return;
   }
@@ -4308,12 +4345,14 @@ function fillSyncSettings(){
   var resumo = $("firebaseConfigResumo");
   if(resumo){
     resumo.innerHTML = syncConfigurado()
-      ? "Projeto salvo neste aparelho: <b>" + esc(fbCfg.config.projectId) + "</b> · " +
+      ? (configPadraoEmUso()
+          ? "Projeto em uso: <b>" + esc(fbCfg.config.projectId) + "</b> (configuração padrão embutida no sistema) · "
+          : "Projeto salvo neste aparelho: <b>" + esc(fbCfg.config.projectId) + "</b> · ") +
         esc(fbCfg.config.authDomain || "") +
         (fbUser && perfilAtual
           ? " · logado como <b>" + esc(perfilAtual.email || perfilAtual.login || "") + "</b>"
           : " · ainda não logado no Firebase")
-      : "Nenhuma configuração salva neste aparelho ainda — o sistema está funcionando só localmente.";
+      : "Nenhuma configuração em uso — o sistema está funcionando só localmente. Toque em <b>Restaurar configuração padrão</b> para voltar ao projeto protech-sistema.";
   }
   updateSyncUI();
   fillCatalogo();
@@ -4365,7 +4404,7 @@ function inicializarFirebase(config, nomeApp, comPersistencia){
 }
 function garantirFirebase(){
   if(!syncConfigurado())
-    return Promise.reject(new Error("Cole e salve a configuração do Firebase em Configurações primeiro."));
+    return Promise.reject(new Error("Sem configuração do Firebase em uso. Em Configurações, toque em Restaurar configuração padrão (protech-sistema)."));
   if(fbApp && fbDb && fbInicializadoPara === fbCfg.config.projectId)
     return Promise.resolve({ sdk:fbSdk, app:fbApp, auth:fbAuth, db:fbDb });
   return inicializarFirebase(fbCfg.config, null, true).then(function(ctx){
@@ -4410,6 +4449,11 @@ function verificarBootstrap(){
   }).catch(function(err){
     fbBootstrapExiste = null;
     setSyncStatus("erro", traduzErroFirebase(err, "firestore"));
+    if(!fbUser && typeof checkLogin === "function"){
+      checkLogin();
+      mostrarErroLogin(traduzErroFirebase(err, "firestore") +
+        " Enquanto isso, você pode usar o login local deste aparelho no botão abaixo.");
+    }
     return null;
   });
 }
@@ -4438,6 +4482,7 @@ function salvarConfigFirestore(config){
   var mudou = !mesmoObj(fbCfg.config || null, config);
   var estavaLogadoLocal = !fbUser && typeof currentUser === "function" && !!currentUser();
   fbCfg.config = cloneObj(config);
+  fbCfg.configOrigem = mesmoObj(config, FIREBASE_CONFIG_PADRAO) ? "padrao" : "salva";
   saveFbCfg();
   var ta = $("firebaseConfigInput");
   if(ta){ ta.value = configParaTexto(config); delete ta.dataset.dirty; }
@@ -5694,7 +5739,7 @@ function atualizarTelaLogin(){
   if(conectarForm && syncConfigurado()) conectarForm.style.display = "none";
   if(modoLocalBtn)
     modoLocalBtn.style.display =
-      (syncConfigurado() && !forcarLoginLocal && (S.usuarios || []).length) ? "" : "none";
+      (syncConfigurado() && !forcarLoginLocal) ? "" : "none";
   if(modoFirebaseBtn)
     modoFirebaseBtn.style.display =
       (syncConfigurado() && forcarLoginLocal) ? "" : "none";
@@ -5720,7 +5765,7 @@ function atualizarTelaLogin(){
     if(setupSenha) setupSenha.placeholder = "Mínimo 4 caracteres";
     if(loginLogin){ loginLogin.type = "text"; loginLogin.placeholder = "Seu login"; loginLogin.autocomplete = "username"; }
     if(setupHint) setupHint.innerHTML =
-      "Primeiro uso: crie o administrador para ativar o login e as permissões da equipe. Guarde bem essa senha. Depois, em <b>Configurações → Banco de dados Firestore</b>, cole a configuração do Firebase para sincronizar entre aparelhos e usar o catálogo público.";
+      "Administrador <b>local</b> deste aparelho. O Firestore do projeto <b>protech-sistema</b> já vem configurado no sistema: volte para o login do Firestore para criar o administrador lá e sincronizar entre aparelhos e com o catálogo público.";
   }
 }
 function checkLoginFirestore(){
@@ -5771,6 +5816,7 @@ function iniciarSync(){
       var configLink = decodificarConfigLink(fbParam);
       if(configLink && !mesmoObj(fbCfg.config || null, configLink)){
         fbCfg.config = configLink;
+        fbCfg.configOrigem = mesmoObj(configLink, FIREBASE_CONFIG_PADRAO) ? "padrao" : "salva";
         saveFbCfg();
         forcarLoginLocal = false;
       }

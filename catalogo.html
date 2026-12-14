@@ -468,13 +468,9 @@
      A planilha e a ponte do Apps Script foram abandonadas: o catálogo lê
      produtos/serviços do Firestore e grava o agendamento direto nele.
 
-     >>> CONFIGURAÇÃO DO FIREBASE (preencher quando Jackson mandar) <<<
-     Cole abaixo o firebaseConfig do projeto criado em
-     console.firebase.google.com (Configurações do projeto > Seus apps >
-     Web). Esses valores são identificadores públicos do projeto, não são
-     senha — a proteção fica nas regras de segurança do Firestore.
-     Enquanto estiver vazio, o catálogo mostra o estado "sendo atualizado"
-     e o agendamento funciona pelo WhatsApp da empresa.
+     Configuração do projeto "protech-sistema" no Firebase. Esses valores
+     são identificadores públicos do projeto, não são senha — a proteção
+     fica nas regras de segurança do Firestore.
 
      Estrutura esperada no Firestore:
        produtos/{id}   { nome, categoria, marca, descricao, preco, unidade,
@@ -502,12 +498,12 @@
      cadastrado da empresa, para um link adulterado não desviar os dados
      de quem acha que está falando com a ProTech. */
   var FIREBASE_CONFIG = {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyDeGQXSiIJpKvmd7dhovoZy9J3FqqWhWEE",
+    authDomain: "protech-sistema.firebaseapp.com",
+    projectId: "protech-sistema",
+    storageBucket: "protech-sistema.firebasestorage.app",
+    messagingSenderId: "20100468848",
+    appId: "1:20100468848:web:80ac023f774b8cbb0e64b5"
   };
   var WHATS_EMPRESA = "5598988292633";
 
