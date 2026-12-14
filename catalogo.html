@@ -175,11 +175,6 @@
   .card .btn{width:100%}
   .card-actions{display:flex;gap:8px;align-items:stretch}
   .card-actions .btn{flex:1;width:auto;padding-left:10px;padding-right:10px}
-  .card-actions .icon-action{
-    flex:none;width:46px;border-radius:12px;border:1px solid var(--line);
-    background:var(--surface-2);color:var(--ink-2);display:grid;place-items:center;
-  }
-  .card-actions .icon-action:hover{border-color:var(--orange);color:var(--orange-strong)}
   .stepper{
     flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px;
     background:var(--orange-soft);border-radius:12px;padding:3px;
@@ -987,12 +982,11 @@
     var badge = i.tipo === "produto"
       ? badgeProduto(i)
       : (i.duracao ? '<span class="badge dur"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + esc(i.duracao) + "</span>" : "");
-    var interesse = (i.tipo === "produto" ? "Produto: " : "Serviço: ") + i.nome;
-    /* Produto vai pro carrinho de compras; serviço continua como
-       agendamento de visita técnica. */
+    /* Produto vai pro carrinho de compras, sem botão de visita;
+       só serviço tem agendamento de visita técnica. */
     var acao = i.tipo === "produto"
       ? '<div class="card-actions" data-cart-action="' + esc(i.id) + '">' + acaoProdutoHTML(i) + "</div>"
-      : '<button class="btn btn-soft" type="button" data-agendar-interesse="' + esc(interesse) + '">Agendar visita</button>';
+      : '<button class="btn btn-soft" type="button" data-agendar-interesse="' + esc("Serviço: " + i.nome) + '">Agendar visita</button>';
     return '<article class="card">' +
       '<div class="photo">' + foto + "</div>" +
       '<div class="body">' +
@@ -1006,9 +1000,13 @@
     return '<svg class="noimg" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>';
   }
 
-  function estadoVazio(titulo, texto, mostrarBusca){
-    var wa = linkWhats("Olá! Vim pelo catálogo da ProTech e quero agendar uma visita técnica.");
-    var acoes = '<button class="btn btn-primary" type="button" data-agendar>Agendar visita técnica</button>';
+  function estadoVazio(titulo, texto, mostrarBusca, mostrarVisita){
+    var wa = linkWhats(mostrarVisita
+      ? "Olá! Vim pelo catálogo da ProTech e quero agendar uma visita técnica."
+      : "Olá! Vim pelo catálogo da ProTech e quero mais informações sobre os produtos.");
+    var acoes = mostrarVisita
+      ? '<button class="btn btn-primary" type="button" data-agendar>Agendar visita técnica</button>'
+      : "";
     if (mostrarBusca) acoes = '<button class="btn btn-soft" type="button" id="limparBusca">Limpar busca</button>' + acoes;
     if (wa) acoes += '<a class="btn btn-wa" href="' + esc(wa) + '" target="_blank" rel="noopener">Chamar no WhatsApp</a>';
     return '<div class="state"><div class="s-ico">' +
@@ -1047,7 +1045,8 @@
           ? (state.erroCarga || "A lista de produtos e serviços não carregou agora.") +
             " Toque em tentar novamente — ou agende sua visita técnica normalmente pelo formulário."
           : "Estamos atualizando os produtos e serviços por aqui. Você já pode agendar sua visita técnica normalmente — é só preencher o formulário.",
-        false
+        false,
+        true
       );
       if (firestoreConfigurado()){
         var acts = area.querySelector(".actions");
@@ -1071,14 +1070,20 @@
     if (!itensAtuais().length){
       area.innerHTML = estadoVazio(
         state.tab === "produtos" ? "Produtos em atualização" : "Serviços em atualização",
-        "Esta parte do catálogo está sendo atualizada. Agende uma visita que a gente te passa todas as opções e valores.",
-        false
+        state.tab === "produtos"
+          ? "Os produtos estão sendo atualizados por aqui. Chame no WhatsApp que a gente te passa as opções e valores."
+          : "Os serviços estão sendo atualizados por aqui. Agende uma visita que a gente te passa todas as opções e valores.",
+        false,
+        state.tab !== "produtos"
       );
     } else if (!lista.length){
       area.innerHTML = estadoVazio(
         "Nada encontrado",
-        "Não achamos nada com essa busca. Tente outro termo ou agende uma visita que a gente ajuda você.",
-        true
+        state.tab === "produtos"
+          ? "Não achamos nenhum produto com essa busca. Tente outro termo ou chame no WhatsApp que a gente ajuda você."
+          : "Não achamos nenhum serviço com essa busca. Tente outro termo ou agende uma visita que a gente ajuda você.",
+        true,
+        state.tab !== "produtos"
       );
     } else {
       area.innerHTML = '<div class="grid">' + lista.map(cardHTML).join("") + "</div>";
@@ -1147,15 +1152,8 @@
   limitarData();
 
   function montarInteresses(){
+    /* Visita técnica é só para serviços: produtos vão pelo carrinho. */
     var html = '<option value="">Visita técnica (avaliação geral)</option>';
-    if (state.produtos.length){
-      html += '<optgroup label="Produtos">';
-      state.produtos.forEach(function(p){
-        var v = "Produto: " + p.nome;
-        html += '<option value="' + esc(v) + '">' + esc(p.nome) + "</option>";
-      });
-      html += "</optgroup>";
-    }
     if (state.servicos.length){
       html += '<optgroup label="Serviços">';
       state.servicos.forEach(function(s){
@@ -1630,37 +1628,38 @@
   }
 
   var ICO_CARRINHO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>';
-  var ICO_CALENDARIO = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
 
+  /* Produto não tem botão de visita: ou entra no carrinho, ou — sem preço
+     ou indisponível — a consulta é pelo WhatsApp da empresa. */
   function acaoProdutoHTML(p){
-    var interesse = "Produto: " + p.nome;
-    var agenda = '<button class="icon-action" type="button" data-agendar-interesse="' + esc(interesse) +
-      '" aria-label="Agendar visita para instalação de ' + esc(p.nome) +
-      '" title="Agendar visita para instalação">' + ICO_CALENDARIO + "</button>";
     if (!produtoCompravel(p)){
-      var rotulo = (p.preco === null || p.preco <= 0)
-        ? "Consultar preço" : "Consultar disponibilidade";
-      return '<button class="btn btn-soft" type="button" data-agendar-interesse="' +
-        esc(interesse) + '">' + rotulo + "</button>" + agenda;
+      var semPreco = p.preco === null || p.preco <= 0;
+      var rotulo = semPreco ? "Consultar preço" : "Consultar disponibilidade";
+      var wa = linkWhats("Olá, " + nomeEmpresaCurto() + "! Vim pelo catálogo e quero " +
+        (semPreco ? "saber o preço" : "saber a disponibilidade") +
+        " do produto: " + p.nome + ".");
+      if (wa)
+        return '<a class="btn btn-soft" href="' + esc(wa) + '" target="_blank" rel="noopener" ' +
+          'aria-label="' + rotulo + " de " + esc(p.nome) + ' pelo WhatsApp">' + rotulo + "</a>";
+      return '<button class="btn btn-soft" type="button" disabled>' + rotulo + "</button>";
     }
     var item = carrinho[p.id];
     if (!item || item.qty <= 0){
       return '<button class="btn btn-primary" type="button" data-add="' + esc(p.id) +
         '" aria-label="Adicionar ' + esc(p.nome) + ' ao carrinho">' + ICO_CARRINHO +
-        "Adicionar</button>" + agenda;
+        "Adicionar</button>";
     }
     return '<div class="stepper" role="group" aria-label="Quantidade de ' + esc(p.nome) + ' no carrinho">' +
       '<button type="button" data-dec="' + esc(p.id) + '" aria-label="Diminuir quantidade">−</button>' +
       '<span class="qty">' + item.qty + "<small>no carrinho</small></span>" +
       '<button type="button" data-inc="' + esc(p.id) + '" aria-label="Aumentar quantidade">+</button>' +
-      "</div>" + agenda;
+      "</div>";
   }
   function atualizarAcoesCards(){
     Array.prototype.forEach.call(document.querySelectorAll("[data-cart-action]"), function(el){
       var p = produtoPorId(el.getAttribute("data-cart-action"));
       if (!p) return;
       el.innerHTML = acaoProdutoHTML(p);
-      ligarBotoesAgendar(el);
     });
   }
   function sincronizarFotosCarrinho(){
