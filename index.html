@@ -727,6 +727,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           <li><b>Já tinha implantado a ponte antes?</b> Para o catálogo público e as visitas funcionarem, cole o <b>código novo</b> abaixo por cima do antigo e implante uma <b>nova versão</b> em <b>Implantar → Gerenciar implantações → Editar → Nova versão</b> — assim a URL continua a mesma e você não precisa reconfigurar nada.</li>
           <li>Se um dia colar um código novo, implante de novo do mesmo jeito (nova versão) para a URL continuar a mesma.</li>
         </ol>
+        <p class="hint"><b>Deu erro ao testar ou sincronizar?</b> Confira, nesta ordem: <b>1)</b> a URL salva acima termina com <code>/exec</code> (não <code>/dev</code>); <b>2)</b> na implantação, “Quem pode acessar” está como <b>Qualquer pessoa</b> e “Executar como” como <b>Eu</b>; <b>3)</b> o token daqui é o mesmo do código colado na planilha — se gerar um token novo ou colar código novo, é obrigatório implantar uma <b>nova versão</b> (colar e salvar o código, sozinho, não muda a ponte que está no ar); <b>4)</b> toque em <b>Testar conexão</b> e leia a mensagem: ela diz a causa provável e o que fazer.</p>
         <p class="hint">O acesso “Qualquer pessoa” é só da ponte, não da planilha: os dados do sistema só são lidos e gravados com o token. As únicas ações sem token são as do catálogo público — mostrar os produtos e serviços marcados para exibição (sem custo, sem estoque exato, sem clientes) e receber o agendamento de visita. Não compartilhe o token nem deixe a planilha pública. Fotos de produtos e a logo viajam dentro do registro na planilha, então a primeira sincronização pode demorar um pouco.</p>
         <div class="field full" style="margin-top:14px">
           <label>Código do Apps Script (pronto para copiar)</label>
@@ -941,7 +942,7 @@ var S = load();
 var baseline = JSON.parse(JSON.stringify(S));
 function saveLocalOnly(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch(e){ toast("Não foi possível salvar no navegador.", true); }
+  catch(e){ toast("O navegador ficou sem espaço para salvar (fotos grandes ocupam muito). Exporte um backup em JSON, remova fotos de produtos antigos e tente de novo.", true); }
   baseline = JSON.parse(JSON.stringify(S));
 }
 function save(){
@@ -996,7 +997,9 @@ function sorted(list){ return list.slice().sort(function(a,b){ return String(b.c
 
 var toastTimer=null;
 function toast(msg, isErr, isOk){ var t=$("toast"); t.textContent=msg; t.className="show"+(isErr?" err":(isOk?" ok":""));
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.className=""; }, 3400); }
+  /* mensagens longas (instruções de erro) ficam tempo suficiente p/ ler */
+  var dur=Math.min(14000, Math.max(3400, String(msg||"").length*45));
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.className=""; }, dur); }
 
 var ICON = {
   phone:'<svg class="ic sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
@@ -2710,6 +2713,7 @@ var ACTION_PERM = {
   "new-usuario":["usuarios","criar"], "edit-usuario":["usuarios","editar"],
   "del-usuario":["usuarios","excluir"], "toggle-usuario":["usuarios","editar"],
   "logo-upload":["configuracoes","editar"], "logo-remove":["configuracoes","editar"],
+  "download-html":["configuracoes","editar"],
   "export-json":["configuracoes","editar"], "import-json":["configuracoes","editar"],
   "reset-data":["configuracoes","excluir"],
   "sync-gerar-token":["configuracoes","editar"], "sync-salvar":["configuracoes","editar"],
@@ -2767,13 +2771,14 @@ function renderUserChip(){
 function checkLogin(){
   var setup = !S.usuarios.length;
   var need = setup || !currentUser();
+  var jaAberto = $("loginOverlay").classList.contains("open");
   $("loginOverlay").classList.toggle("open", need);
   $("setupForm").style.display = setup ? "" : "none";
   $("loginForm").style.display = setup ? "none" : "";
   $("loginSub").innerHTML = setup
     ? "Soluções Elétricas e Segurança Eletrônica<br/>Vamos criar o administrador do sistema."
     : "Soluções Elétricas e Segurança Eletrônica<br/>Entre com seu usuário para continuar.";
-  if(need){
+  if(need && !jaAberto){
     var err=$("loginError"); err.style.display="none";
     var f=setup ? $("setupForm") : $("loginForm"); f.reset();
     setTimeout(function(){ (f.elements.nome||f.elements.login).focus(); },80);
@@ -2989,7 +2994,9 @@ function importBackup(file){
       confirmDialog("Importar backup?",
         "Isso substitui <b>todos</b> os dados atuais deste navegador pelos dados do arquivo ("+
         data.clientes.length+" cliente(s), "+data.produtos.length+" produto(s), "+
-        (data.orcamentos||[]).length+" orçamento(s), "+(data.ordens||[]).length+" ordem(ns)).",
+        (data.orcamentos||[]).length+" orçamento(s), "+(data.ordens||[]).length+" ordem(ns))"+
+        ((typeof syncConfigurado==="function" && syncConfigurado())
+          ? " <b>e também atualiza a planilha do Google Sheets</b>, pois a sincronização está ligada" : "")+".",
         "Sim, importar", function(){
           var d=defState();
           for(var k in d){ if(data[k]!==undefined) d[k]=data[k]; }
@@ -3231,6 +3238,8 @@ document.addEventListener("click", function(ev){
         "Alterações feitas aqui e ainda não enviadas serão perdidas. " +
         "Use em um aparelho novo ou quando a planilha tem os dados certos.",
         "Sim, baixar tudo", function(){
+          if(syncBusy){ toast("Uma sincronização já está em andamento. Aguarde terminar."); return; }
+          syncBusy = true;
           setSyncStatus("sincronizando");
           chamarPonte({ action:"pull" }).then(function(data){
             syncCfg.pending = [];
@@ -3238,9 +3247,11 @@ document.addEventListener("click", function(ev){
             syncCfg.sincronizou = true;
             saveSyncCfg();
             aplicarEstadoRemoto(data.dados || {});
+            syncBusy = false;
             setSyncStatus("ok");
             toast("Dados baixados da planilha.");
           }).catch(function(err){
+            syncBusy = false;
             setSyncStatus("erro", err.message || "");
             toast("Não foi possível baixar: " + (err.message || err), true);
           });
@@ -3356,7 +3367,8 @@ document.addEventListener("submit", function(ev){
     var senhaSetup=String(fd.get("senha")||"");
     if(senhaSetup.length<4){ toast("Defina uma senha/PIN com pelo menos 4 caracteres.", true); return; }
     var admin={ id:uid(), nome:v("nome"), login:v("login"), senhaHash:hashSenha(senhaSetup),
-      cargo:"Administrador", ativo:true, permissoes:CARGOS["Administrador"], criadoEm:todayISO() };
+      cargo:"Administrador", ativo:true,
+      permissoes:JSON.parse(JSON.stringify(CARGOS["Administrador"])), criadoEm:todayISO() };
     S.usuarios=[admin]; setSession(admin.id); save();
     checkLogin(); renderAll(); showView("dashboard");
     toast("Administrador criado. Bem-vindo(a), "+firstName(admin.nome)+"!");
@@ -3523,7 +3535,8 @@ document.addEventListener("submit", function(ev){
   if(!id && senha.length<4){ toast("Defina uma senha/PIN com pelo menos 4 caracteres.", true); return; }
   if(id && senha && senha.length<4){ toast("A nova senha precisa ter pelo menos 4 caracteres.", true); return; }
   var cargo=CARGOS[v("cargo")]?v("cargo"):"Personalizado";
-  var permissoes = cargo==="Administrador" ? CARGOS["Administrador"] : readPermMatrix(fd);
+  var permissoes = cargo==="Administrador"
+    ? JSON.parse(JSON.stringify(CARGOS["Administrador"])) : readPermMatrix(fd);
   var wasEmpty=!S.usuarios.length;
   if(id){
     var u=byId(S.usuarios,id);
@@ -3659,6 +3672,11 @@ function agendarPush(){
 function setSyncStatus(estado, msg){
   syncStatus = { estado:estado, msg:msg || "" };
   updateSyncUI();
+  if(estado === "erro" && typeof agendarRetrySync === "function")
+    agendarRetrySync();
+  if(estado === "ok" && typeof syncRetryTimer !== "undefined" && syncRetryTimer){
+    clearTimeout(syncRetryTimer); syncRetryTimer = null;
+  }
 }
 function syncStatusTexto(){
   var pend = syncCfg.pending.length;
@@ -3744,8 +3762,11 @@ function fillCatalogo(){
 }
 function fillSyncSettings(){
   var urlEl = $("syncUrl"), tokEl = $("syncToken");
-  if(urlEl && document.activeElement !== urlEl) urlEl.value = syncCfg.url || "";
-  if(tokEl && document.activeElement !== tokEl) tokEl.value = syncCfg.token || "";
+  /* não apaga o que a pessoa acabou de digitar/colar */
+  if(urlEl && document.activeElement !== urlEl && !urlEl.dataset.dirty)
+    urlEl.value = syncCfg.url || "";
+  if(tokEl && document.activeElement !== tokEl && !tokEl.dataset.dirty)
+    tokEl.value = syncCfg.token || "";
   atualizarCodigoAppsScript();
   updateSyncUI();
   fillCatalogo();
@@ -3757,19 +3778,43 @@ function atualizarCodigoAppsScript(){
   ta.value = APPS_SCRIPT_CODE.split("__TOKEN__").join(
     token || "TROQUE-PELO-TOKEN-GERADO-NO-SISTEMA");
 }
+function normalizarUrlPonte(url){
+  /* aceita a URL colada com espaços, barra no fim ou ?parâmetros */
+  return String(url || "").trim().replace(/\s+/g, "")
+    .replace(/[?#].*$/, "").replace(/\/+$/, "");
+}
 function lerCamposSync(){
-  var url = ($("syncUrl").value || "").trim().replace(/\/+$/,"");
+  var url = normalizarUrlPonte($("syncUrl").value || "");
   var token = ($("syncToken").value || "").trim();
   return { url:url, token:token };
 }
 function validarCamposSync(c){
-  if(!c.url){ toast("Cole a URL do aplicativo da Web do Apps Script (termina com /exec).", true); return false; }
-  if(c.url.indexOf("https://script.google.com/") !== 0 || c.url.indexOf("/exec") < 0){
-    toast("Essa URL não parece ser do Apps Script. Use a URL do aplicativo da Web, que começa com https://script.google.com/ e termina com /exec.", true);
+  if(!c.url){
+    toast("Cole a URL do aplicativo da Web do Apps Script (termina com /exec). Ela aparece ao implantar a ponte na planilha.", true);
     return false;
   }
-  if(!c.token || c.token.length < 12){
-    toast("Defina um token com pelo menos 12 caracteres — use o botão “Gerar token”.", true);
+  if(/docs\.google\.com\/spreadsheets/.test(c.url)){
+    toast("Essa é a URL da planilha, não da ponte. Use a URL do aplicativo da Web do Apps Script, que começa com https://script.google.com/ e termina com /exec.", true);
+    return false;
+  }
+  if(/\/dev$/.test(c.url)){
+    toast("Essa URL termina com /dev (versão de teste) e só funciona para você logado no Google. Use a URL da implantação, que termina com /exec: na planilha, Implantar → Gerenciar implantações e copie a URL do aplicativo da Web.", true);
+    return false;
+  }
+  if(!/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/(u\/\d+\/)?s\/[\w-]+\/exec$/.test(c.url)){
+    toast("Essa URL não parece ser do aplicativo da Web do Apps Script. Ela começa com https://script.google.com/macros/s/ e termina com /exec. Copie de novo em Implantar → Gerenciar implantações na planilha.", true);
+    return false;
+  }
+  if(!c.token){
+    toast("Falta o token. Toque em “Gerar token”, copie o código abaixo para o Apps Script e salve aqui com o mesmo token.", true);
+    return false;
+  }
+  if(c.token.indexOf("TROQUE") === 0){
+    toast("Esse token é o texto de exemplo do código. Toque em “Gerar token”, copie o código novo para o Apps Script, implante uma nova versão e salve a conexão aqui.", true);
+    return false;
+  }
+  if(/\s/.test(c.token) || c.token.length < 12){
+    toast("Token inválido: ele não pode ter espaços e precisa de pelo menos 12 caracteres. Use o botão “Gerar token” e cole o código novo no Apps Script.", true);
     return false;
   }
   return true;
@@ -3777,6 +3822,9 @@ function validarCamposSync(c){
 function salvarCamposSync(){
   var c = lerCamposSync();
   if(!validarCamposSync(c)) return false;
+  var urlEl = $("syncUrl"), tokEl = $("syncToken");
+  if(urlEl){ urlEl.value = c.url; delete urlEl.dataset.dirty; }
+  if(tokEl){ tokEl.value = c.token; delete tokEl.dataset.dirty; }
   if(c.url !== syncCfg.url || c.token !== syncCfg.token){
     syncCfg.url = c.url; syncCfg.token = c.token;
     syncCfg.sincronizou = false; /* primeira sincronização baixa antes de enviar */
@@ -3785,29 +3833,74 @@ function salvarCamposSync(){
   return true;
 }
 
+/* Versão mínima esperada do código da ponte. Se a ponte implantada
+   for mais antiga, o sistema avisa para recopiar o código e implantar
+   uma nova versão (a URL continua a mesma). */
+var VERSAO_PONTE_ESPERADA = 3;
+var ponteAntigaDetectada = false;
+function erroPonteHtml(status, txt){
+  var t = String(txt || "");
+  if(/Script function not found|doPost|doGet/i.test(t))
+    return "O código da ponte na planilha está incompleto ou antigo (não tem a função que recebe os dados). Copie o código abaixo, cole em Extensões → Apps Script por cima do antigo, salve e implante uma nova versão (Implantar → Gerenciar implantações → Editar → Nova versão).";
+  if(/accounts\.google\.com|Faça login|Sign in|Entrar - Contas/i.test(t))
+    return "O Google pediu login para acessar a ponte: a implantação não está pública. Na planilha, vá em Implantar → Gerenciar implantações → Editar e deixe “Quem pode acessar” como “Qualquer pessoa”, depois implante uma nova versão. A planilha continua privada — só a ponte fica acessível, protegida pelo token.";
+  if(/Acesso negado|You need access|Solicitar acesso|Request access|não tem permissão/i.test(t))
+    return "Acesso negado pelo Google. Confira se a implantação do aplicativo da Web está com “Quem pode acessar: Qualquer pessoa” e “Executar como: Eu”, e implante uma nova versão.";
+  if(status === 404)
+    return "A URL da ponte não foi encontrada (erro 404). A implantação pode ter sido apagada ou a URL foi copiada errada. Confira a URL em Implantar → Gerenciar implantações na planilha — ela termina com /exec.";
+  if(status === 401 || status === 403)
+    return "O Google bloqueou o acesso à ponte (erro " + status + "). Confira se “Quem pode acessar” está como “Qualquer pessoa” na implantação e implante uma nova versão.";
+  if(/too many times|quota|Service invoked/i.test(t))
+    return "O Google limitou temporariamente o uso da ponte (cota do Apps Script). Aguarde alguns minutos e toque em “Sincronizar agora”.";
+  return "A ponte respondeu algo inesperado" + (status ? " (erro " + status + ")" : "") +
+    ". Confira se a URL termina com /exec, se “Quem pode acessar” está como “Qualquer pessoa” e se você implantou uma nova versão depois de colar o código.";
+}
+function erroPonteRecusou(msg){
+  var m = String(msg || "");
+  if(/token/i.test(m))
+    return "Token inválido: o token salvo aqui não é o mesmo do código da ponte na planilha. Para corrigir: toque em “Gerar token”, copie o código abaixo, cole em Extensões → Apps Script por cima do antigo, salve, implante uma nova versão (Implantar → Gerenciar implantações → Editar → Nova versão) e toque em “Salvar conexão e sincronizar”.";
+  if(/lock|trava|timeout/i.test(m))
+    return "A planilha estava ocupada com outra sincronização. Aguarde alguns segundos e toque em “Sincronizar agora”.";
+  if(/ação desconhecida|acao desconhecida/i.test(m))
+    return "O código da ponte na planilha é de uma versão antiga. Copie o código abaixo, cole em Extensões → Apps Script por cima do antigo, salve e implante uma nova versão (a URL continua a mesma).";
+  if(/permission|permissão|authorization|autoriza/i.test(m))
+    return "A ponte não tem autorização para acessar a planilha. Abra Extensões → Apps Script na planilha, execute a função “configurarPlanilha” uma vez e autorize o acesso, depois implante uma nova versão.";
+  return m || "A ponte recusou a solicitação.";
+}
 function chamarPonte(payload){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : null;
+  var limite = payload.action === "ping" ? 25000
+    : payload.action === "pushAll" ? 90000 : 60000;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, limite) : null;
   var body = cloneObj(payload); body.token = syncCfg.token;
+  /* text/plain evita o preflight de CORS que o Apps Script não responde;
+     o redirect para script.googleusercontent.com é seguido pelo fetch. */
   return fetch(syncCfg.url, {
     method:"POST",
     headers:{ "Content-Type":"text/plain;charset=utf-8" },
     body:JSON.stringify(body),
     redirect:"follow",
     signal: ctrl ? ctrl.signal : undefined
-  }).then(function(res){ return res.text(); }).then(function(txt){
+  }).then(function(res){
+    return res.text().then(function(txt){ return { status:res.status, txt:txt }; });
+  }).then(function(r){
     if(timer) clearTimeout(timer);
     var data;
-    try{ data = JSON.parse(txt); }
-    catch(e){
-      throw new Error("A ponte respondeu algo inesperado. Confira se o aplicativo da Web foi implantado com acesso “Qualquer pessoa” e se a URL termina com /exec.");
-    }
-    if(!data.ok) throw new Error(data.erro || "A ponte recusou a solicitação.");
+    try{ data = JSON.parse(r.txt); }
+    catch(e){ throw new Error(erroPonteHtml(r.status, r.txt)); }
+    if(!data || typeof data !== "object")
+      throw new Error(erroPonteHtml(r.status, r.txt));
+    if(Number(data.versao) >= VERSAO_PONTE_ESPERADA) ponteAntigaDetectada = false;
+    else if(data.ok) ponteAntigaDetectada = true;
+    if(!data.ok) throw new Error(erroPonteRecusou(data.erro));
     return data;
   }).catch(function(err){
     if(timer) clearTimeout(timer);
     if(err && err.name === "AbortError")
-      throw new Error("A planilha demorou demais para responder.");
+      throw new Error("A planilha demorou demais para responder (mais de " +
+        Math.round(limite / 1000) + " segundos). Confira sua internet e toque em “Sincronizar agora” — nada se perde: as alterações ficam aguardando envio neste aparelho. Na primeira sincronização, com fotos, pode demorar mais.");
+    if(err && (err.name === "TypeError" || /failed to fetch|load failed|network/i.test(err.message || "")))
+      throw new Error("Não foi possível falar com a ponte do Google. Confira sua internet e, se ela estiver normal, o mais provável é a implantação: na planilha, Implantar → Gerenciar implantações → Editar, deixe “Quem pode acessar” como “Qualquer pessoa”, implante uma nova versão e confira se a URL salva aqui termina com /exec.");
     throw err;
   });
 }
@@ -3846,9 +3939,19 @@ function normalizarEstado(data){
   if(data.seq && typeof data.seq === "object")
     ["orc","mat","os"].forEach(function(k){
       if(Number(data.seq[k]) > 0) d.seq[k] = Number(data.seq[k]); });
-  if(data.config && typeof data.config === "object")
+  if(data.config && typeof data.config === "object"){
     Object.keys(d.config).forEach(function(k){
       if(data.config[k] !== undefined) d.config[k] = data.config[k]; });
+    /* chaves antigas/seed da planilha (empresa_telefone etc.) */
+    if(!d.config.telefone)
+      d.config.telefone = data.config.empresa_whatsapp ||
+        data.config.empresa_telefone || data.config.whatsapp || "";
+    if(!d.config.logo && data.config.empresa_logo)
+      d.config.logo = data.config.empresa_logo;
+    if(data.config.empresa_nome &&
+       d.config.empresa === defState().config.empresa)
+      d.config.empresa = data.config.empresa_nome;
+  }
   if(Array.isArray(data.excluidos)) d.excluidos = data.excluidos;
   d.configAtualizadoEm = data.configAtualizadoEm || "";
   var imgOk = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -3870,11 +3973,25 @@ function totalRegistros(estado, incluirUsuarios){
   });
   return n;
 }
+function sessaoPerdidaNaSync(tinhaSessao){
+  if(tinhaSessao && !currentUser()){
+    setSession(null);
+    checkLogin();
+    var err = $("loginError");
+    if(err){
+      err.textContent = "Os usuários foram atualizados a partir da planilha. Entre com seu login e senha de sempre para continuar.";
+      err.style.display = "block";
+    }
+    return true;
+  }
+  return false;
+}
 function aplicarEstadoRemoto(remoto){
+  var tinhaSessao = !!currentUser();
   S = normalizarEstado(remoto);
   saveLocalOnly();
-  if(!currentUser()) setSession(null);
-  renderAll(); checkLogin();
+  renderAll();
+  if(!sessaoPerdidaNaSync(tinhaSessao)) checkLogin();
 }
 /* Junta local + planilha: por id, vence o registro alterado por
    último (atualizadoEm); exclusões da planilha são respeitadas. */
@@ -3898,7 +4015,13 @@ function mesclarComRemoto(remotoBruto){
     resultado[col] = [];
     Object.keys(mapa).forEach(function(id){
       var item = mapa[id], t = tomb[col + ":" + id];
-      if(t && String(t.em) >= String(item.r.atualizadoEm || "")) return;
+      if(t && String(t.em) >= String(item.r.atualizadoEm || "")){
+        /* exclusão conhecida aqui, mas o registro ainda está na
+           planilha: manda excluir lá também */
+        if(byId(remoto[col] || [], id))
+          opsParaEnviar.push({ tipo:"delete", colecao:col, id:id });
+        return;
+      }
       resultado[col].push(item.r);
       var versaoRemota = byId(remoto[col] || [], id);
       if(!versaoRemota || !mesmoObj(semAtualizado(versaoRemota), semAtualizado(item.r)))
@@ -3921,14 +4044,16 @@ function mesclarComRemoto(remotoBruto){
     opsParaEnviar.push({ tipo:"config", config:cloneObj(resultado.config),
       seq:cloneObj(resultado.seq),
       configAtualizadoEm:resultado.configAtualizadoEm || "" });
+  var tinhaSessao = !!currentUser();
   S = normalizarEstado(resultado);
   saveLocalOnly();
-  if(!currentUser()) setSession(null);
-  renderAll(); checkLogin();
+  renderAll();
+  if(!sessaoPerdidaNaSync(tinhaSessao)) checkLogin();
   return opsParaEnviar;
 }
 
 function baixarEMesclar(manual){
+  if(syncBusy) return Promise.resolve(false);
   syncBusy = true;
   setSyncStatus("sincronizando");
   return chamarPonte({ action:"pull" }).then(function(data){
@@ -3982,19 +4107,31 @@ function syncNow(manual){
     updateSyncUI();
     return Promise.resolve(false);
   }
-  if(syncBusy) return Promise.resolve(false);
+  if(syncBusy){
+    if(manual) toast("Uma sincronização já está em andamento. Aguarde terminar.");
+    return Promise.resolve(false);
+  }
   if(syncCfg.sincronizou && syncCfg.pending.length)
     return pushPending(manual).then(function(){ return baixarEMesclar(manual); });
   return baixarEMesclar(manual);
 }
 function enviarTudoInterno(){
+  if(syncBusy){
+    toast("Uma sincronização já está em andamento. Aguarde terminar.");
+    return Promise.resolve(false);
+  }
   syncBusy = true;
   setSyncStatus("sincronizando");
   /* Antes de substituir a planilha, traz as visitas que chegaram pelo
-     catálogo e ainda não estão neste aparelho — senão elas sumiriam. */
+     catálogo e ainda não estão neste aparelho — senão elas sumiriam.
+     Também adota telefone/logo/nome que só existem na planilha (ex.:
+     empresa_telefone) para o envio não apagá-los. */
   return chamarPonte({ action:"pull" }).then(function(data){
     var remoto = normalizarEstado(data.dados || {});
     var mudou = false;
+    ["telefone", "logo", "email", "endereco", "cnpj"].forEach(function(k){
+      if(!S.config[k] && remoto.config[k]){ S.config[k] = remoto.config[k]; mudou = true; }
+    });
     (remoto.agendamentos || []).forEach(function(rv){
       var local = byId(S.agendamentos || [], rv.id);
       if(!local){ S.agendamentos.push(rv); mudou = true; }
@@ -4025,16 +4162,33 @@ function enviarTudoInterno(){
   });
 }
 function testarConexao(){
+  if(syncBusy){ toast("Uma sincronização já está em andamento. Aguarde terminar."); return; }
   if(!salvarCamposSync()) return;
   setSyncStatus("sincronizando");
   chamarPonte({ action:"ping" }).then(function(data){
     setSyncStatus("ok");
-    toast("Conexão OK com a planilha “" + (data.planilha || "ProTech - Banco de Dados") +
-      "”. Agora toque em “Sincronizar agora”.");
+    if(ponteAntigaDetectada)
+      toast("Conexão OK com a planilha “" + (data.planilha || "ProTech - Banco de Dados") +
+        "”, mas o código da ponte é de uma versão antiga. Para evitar erros, copie o código abaixo, cole em Extensões → Apps Script por cima do antigo e implante uma nova versão (a URL continua a mesma). Depois toque em “Sincronizar agora”.");
+    else
+      toast("Conexão OK com a planilha “" + (data.planilha || "ProTech - Banco de Dados") +
+        "”. Agora toque em “Sincronizar agora”.");
   }).catch(function(err){
     setSyncStatus("erro", err.message || "");
     toast("Falha na conexão: " + (err.message || err), true);
   });
+}
+function guardarTokenDigitado(){
+  /* O token gerado/digitado fica salvo na hora: se a página fechar ou
+     recarregar antes de "Salvar conexão", ele não se perde nem diverge
+     do código colado na planilha. */
+  var tokEl = $("syncToken");
+  var token = tokEl ? tokEl.value.trim() : "";
+  if(token && token.indexOf("TROQUE") !== 0 && token !== syncCfg.token){
+    syncCfg.token = token;
+    syncCfg.sincronizou = false;
+    saveSyncCfg();
+  }
 }
 function gerarToken(){
   var bytes = new Uint8Array(24);
@@ -4043,17 +4197,19 @@ function gerarToken(){
   var token = Array.prototype.map.call(bytes, function(b){
     return ("0" + b.toString(16)).slice(-2); }).join("");
   $("syncToken").value = token;
+  guardarTokenDigitado();
   atualizarCodigoAppsScript();
-  toast("Token gerado e já colocado no código abaixo. Copie o código para o Apps Script e salve a conexão aqui com o mesmo token.");
+  toast("Token gerado, salvo aqui e já colocado no código abaixo. Copie o código para o Apps Script; se a ponte já estava implantada, implante uma nova versão para o token novo valer.");
 }
 function copiarCodigoAppsScript(){
   atualizarCodigoAppsScript();
   var ta = $("appsScriptCode");
   var tokEl = $("syncToken");
-  if(!tokEl.value.trim()){
+  if(!tokEl.value.trim() || tokEl.value.trim().indexOf("TROQUE") === 0){
     toast("Gere um token primeiro — ele entra no código automaticamente.", true);
     return;
   }
+  guardarTokenDigitado();
   function done(){ toast("Código do Apps Script copiado. Cole em Extensões → Apps Script na planilha."); }
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(ta.value).then(done).catch(function(){
@@ -4063,14 +4219,39 @@ function copiarCodigoAppsScript(){
     ta.select(); document.execCommand("copy"); done();
   }
 }
+var syncRetryTimer = null;
+function agendarRetrySync(){
+  if(!syncConfigurado() || syncRetryTimer) return;
+  syncRetryTimer = setTimeout(function(){
+    syncRetryTimer = null;
+    if(syncConfigurado() && !syncBusy) syncNow(false);
+  }, 60000);
+}
 function iniciarSync(){
   fillSyncSettings();
   updateSyncUI();
   window.addEventListener("online", function(){ syncNow(false); });
+  /* ao voltar para a aba/app, traz visitas novas e envia pendências */
+  var ultimoFocoSync = 0;
+  function syncAoVoltar(){
+    if(!syncConfigurado() || syncBusy || document.hidden) return;
+    var agora = Date.now();
+    var last = syncCfg.lastSync ? new Date(syncCfg.lastSync).getTime() : 0;
+    if(!syncCfg.pending.length && agora - last < 180000) return;
+    if(agora - ultimoFocoSync < 30000) return;
+    ultimoFocoSync = agora;
+    syncNow(false);
+  }
+  window.addEventListener("focus", syncAoVoltar);
+  document.addEventListener("visibilitychange", syncAoVoltar);
   var tokEl = $("syncToken");
-  if(tokEl) tokEl.addEventListener("input", atualizarCodigoAppsScript);
+  if(tokEl) tokEl.addEventListener("input", function(){
+    tokEl.dataset.dirty = "1"; atualizarCodigoAppsScript();
+  });
   var urlEl = $("syncUrl");
-  if(urlEl) urlEl.addEventListener("input", fillCatalogo);
+  if(urlEl) urlEl.addEventListener("input", function(){
+    urlEl.dataset.dirty = "1"; fillCatalogo();
+  });
   if(syncConfigurado()) setTimeout(function(){ syncNow(false); }, 700);
 }
 
@@ -4089,6 +4270,7 @@ var APPS_SCRIPT_CODE = `// =====================================================
 //   POST {acao:"agendar"} -> grava a visita na aba Agendamentos
 // ============================================================
 var TOKEN = "__TOKEN__";
+var VERSAO_PONTE = 3;
 var PLANILHA_ID = "1QlG1u96WlBHb4FzMLN_YiRkzFO_AWzO2ErpwEFJet1s";
 var TAMANHO_PEDACO = 45000; // limite de caracteres por célula
 
@@ -4145,6 +4327,8 @@ function planilha() {
   return ss;
 }
 function responder(obj) {
+  if (obj && typeof obj === "object" && obj.versao === undefined)
+    obj.versao = VERSAO_PONTE;
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
@@ -4230,6 +4414,11 @@ function totalDoRegistro(colecao, r) {
   if (colecao === "ordens") return sub + Math.max(0, Number(r.maoDeObra) || 0);
   return sub;
 }
+function textoSeguroPlanilha(valor) {
+  // texto começando com = + - @ viraria fórmula/número no Sheets
+  if (typeof valor === "string" && /^[=+@-]/.test(valor)) return "'" + valor;
+  return valor;
+}
 function montarLinha(colecao, registro, cab, linhaAtual) {
   var def = ABAS[colecao];
   var limpo = {};
@@ -4245,7 +4434,8 @@ function montarLinha(colecao, registro, cab, linhaAtual) {
   Object.keys(def.campos).forEach(function (col) {
     if (cab[col] === undefined) return;
     var valor = limpo[def.campos[col]];
-    linha[cab[col] - 1] = valor === undefined || valor === null ? "" : valor;
+    linha[cab[col] - 1] = valor === undefined || valor === null ? ""
+      : textoSeguroPlanilha(valor);
   });
   if (colecao === "agendamentos" && cab.status !== undefined) {
     var rotulos = { pendente:"Pendente", confirmada:"Confirmada",
@@ -4253,7 +4443,8 @@ function montarLinha(colecao, registro, cab, linhaAtual) {
     var st = String(limpo.status || "pendente").toLowerCase();
     linha[cab.status - 1] = rotulos[st] || limpo.status || "Pendente";
   }
-  if (cab.cliente !== undefined) linha[cab.cliente - 1] = clienteNome;
+  if (cab.cliente !== undefined)
+    linha[cab.cliente - 1] = textoSeguroPlanilha(clienteNome);
   if (cab.total !== undefined) linha[cab.total - 1] = totalDoRegistro(colecao, limpo);
   if (cab.foto !== undefined)
     linha[cab.foto - 1] = limpo.foto ? "Foto salva no sistema" : "";
@@ -4292,7 +4483,7 @@ function acharLinha(aba, cab, id) {
     if (String(ids[i][0]) === String(id)) return i + 2;
   return -1;
 }
-function gravarRegistro(ss, colecao, registro) {
+function gravarRegistro(ss, colecao, registro, anexar) {
   if (colecao === "servicos" && registro) {
     // serviço não tem custo nem estoque: nunca grava esses campos
     delete registro.precoCusto; delete registro.preco_custo;
@@ -4303,7 +4494,7 @@ function gravarRegistro(ss, colecao, registro) {
     throw new Error("Registro inválido para " + colecao + ".");
   var aba = ss.getSheetByName(ABAS[colecao].nome);
   var cab = garantirColunasDados(aba, registro);
-  var numLinha = acharLinha(aba, cab, registro.id);
+  var numLinha = anexar ? -1 : acharLinha(aba, cab, registro.id);
   var atual = numLinha > 0
     ? aba.getRange(numLinha, 1, 1, aba.getLastColumn()).getValues()[0] : null;
   if (numLinha <= 0) numLinha = aba.getLastRow() + 1;
@@ -4342,8 +4533,12 @@ function lerColecao(ss, colecao) {
     if (!registro || typeof registro !== "object") {
       registro = { id: id };
       Object.keys(def.campos).forEach(function (col) {
-        if (cab[col] !== undefined && linha[cab[col] - 1] !== "")
-          registro[def.campos[col]] = linha[cab[col] - 1];
+        if (cab[col] !== undefined && linha[cab[col] - 1] !== "") {
+          var valorCelula = linha[cab[col] - 1];
+          if (typeof valorCelula === "string" && /^'[=+@-]/.test(valorCelula))
+            valorCelula = valorCelula.substring(1);
+          registro[def.campos[col]] = valorCelula;
+        }
       });
       if (cab.permissoes_json !== undefined && linha[cab.permissoes_json - 1]) {
         try { registro.permissoes = JSON.parse(String(linha[cab.permissoes_json - 1])); }
@@ -4387,6 +4582,11 @@ function lerConfigBruta(ss) {
 }
 function gravarConfigCompleta(ss, config, seq, configAtualizadoEm, excluidos) {
   var aba = ss.getSheetByName("Configuracoes");
+  /* preserva chaves que o sistema não gerencia (ex.: empresa_telefone
+     ou empresa_whatsapp preenchidos à mão na planilha) */
+  var anteriores = lerConfigBruta(ss);
+  var gerenciadas = { _seq_json: 1, _config_atualizado_em: 1, excluidos_json: 1 };
+  Object.keys(config || {}).forEach(function (k) { gerenciadas[k] = 1; });
   if (aba.getLastRow() > 1)
     aba.getRange(2, 1, aba.getLastRow() - 1, aba.getLastColumn()).clearContent();
   var linhas = [];
@@ -4395,6 +4595,9 @@ function gravarConfigCompleta(ss, config, seq, configAtualizadoEm, excluidos) {
       linhas.push([i === 0 ? chave : chave + "__" + (i + 1), parte]);
     });
   }
+  Object.keys(anteriores).forEach(function (k) {
+    if (!gerenciadas[k]) adicionar(k, anteriores[k]);
+  });
   Object.keys(config || {}).forEach(function (k) { adicionar(k, config[k]); });
   adicionar("_seq_json", JSON.stringify(seq || {}));
   adicionar("_config_atualizado_em", configAtualizadoEm || "");
@@ -4462,7 +4665,7 @@ function substituirTudo(ss, dados) {
     if (aba.getLastRow() > 1)
       aba.getRange(2, 1, aba.getLastRow() - 1, aba.getLastColumn()).clearContent();
     (dados[colecao] || []).forEach(function (registro) {
-      gravarRegistro(ss, colecao, registro);
+      gravarRegistro(ss, colecao, registro, true);
     });
   });
   gravarConfigCompleta(ss, dados.config || {}, dados.seq || {},
@@ -4486,8 +4689,8 @@ function imagemPublica(v) {
 }
 function catalogoPublico(ss) {
   var bruto = lerConfigBruta(ss);
-  var whatsapp = bruto.empresa_whatsapp || bruto.empresa_telefone ||
-    bruto.whatsapp || bruto.telefone || "";
+  var whatsapp = bruto.telefone || bruto.empresa_whatsapp ||
+    bruto.empresa_telefone || bruto.whatsapp || "";
   var produtos = lerColecao(ss, "produtos").filter(exibirNoCatalogo)
     .map(function (prod) {
       var disponivel = (Number(prod.estoque) || 0) > 0;
@@ -4534,6 +4737,18 @@ function agendarPublico(ss, pedido) {
   }
   if (!dataOk)
     return { ok: false, erro: "Data inválida. Escolha a data preferida da visita." };
+  /* clique duplo / reenvio do mesmo pedido não duplica a visita */
+  var existentes = lerColecao(ss, "agendamentos");
+  for (var i = 0; i < existentes.length; i++) {
+    var ex = existentes[i];
+    var exDigitos = String(ex.telefone || "").replace(/[^0-9]/g, "");
+    if (exDigitos === digitos && String(ex.nome || "").toLowerCase() === nome.toLowerCase() &&
+        String(ex.data || "") === data &&
+        String(ex.horario || "") === textoPublico(pedido.horario, 60) &&
+        String(ex.status || "pendente").toLowerCase() === "pendente")
+      return { ok: true, id: ex.id, status: "Pendente", duplicada: true,
+        mensagem: "Visita agendada! A ProTech vai confirmar pelo seu WhatsApp." };
+  }
   var agora = new Date().toISOString();
   var registro = {
     id: "vis-" + Utilities.getUuid(),
@@ -4549,44 +4764,52 @@ function agendarPublico(ss, pedido) {
   return { ok: true, id: registro.id, status: "Pendente",
     mensagem: "Visita agendada! A ProTech vai confirmar pelo seu WhatsApp." };
 }
+function comTrava(fn) {
+  var trava = LockService.getScriptLock();
+  try {
+    trava.waitLock(30000);
+  } catch (e) {
+    return { ok: false,
+      erro: "A planilha estava ocupada com outra sincronização. Aguarde alguns segundos e tente de novo." };
+  }
+  try {
+    return fn();
+  } finally {
+    trava.releaseLock();
+  }
+}
 function tratar(pedido) {
   var acao = pedido.acao || pedido.action;
   if (acao === "catalogo" || acao === "agendar") {
-    var travaPub = LockService.getScriptLock();
-    travaPub.waitLock(30000);
-    try {
+    return comTrava(function () {
       var ssPub = planilha();
       garantirEstrutura(ssPub);
       return acao === "catalogo" ? catalogoPublico(ssPub)
         : agendarPublico(ssPub, pedido);
-    } finally {
-      travaPub.releaseLock();
-    }
+    });
   }
+  if (!TOKEN || TOKEN.indexOf("TROQUE") === 0)
+    return { ok: false, erro: "Token inválido: o código da ponte foi colado sem o token gerado no sistema. Gere o token em Configurações, copie o código novo, cole aqui por cima do antigo e implante uma nova versão." };
   if (!tokenValido(pedido.token))
     return { ok: false, erro: "Token inválido. Confira se o token do sistema é o mesmo do código do Apps Script." };
-  var trava = LockService.getScriptLock();
-  trava.waitLock(30000);
-  try {
+  return comTrava(function () {
     var ss = planilha();
     garantirEstrutura(ss);
-    if (pedido.action === "ping")
+    if (acao === "ping")
       return { ok: true, planilha: ss.getName(),
         abas: ss.getSheets().map(function (a) { return a.getName(); }) };
-    if (pedido.action === "pull")
+    if (acao === "pull")
       return { ok: true, dados: lerTudo(ss) };
-    if (pedido.action === "push") {
+    if (acao === "push") {
       aplicarOps(ss, pedido.ops || []);
       return { ok: true, aplicados: (pedido.ops || []).length };
     }
-    if (pedido.action === "pushAll") {
+    if (acao === "pushAll") {
       substituirTudo(ss, pedido.dados || {});
       return { ok: true };
     }
-    return { ok: false, erro: "Ação desconhecida: " + pedido.action };
-  } finally {
-    trava.releaseLock();
-  }
+    return { ok: false, erro: "Ação desconhecida: " + acao };
+  });
 }
 function doGet(e) {
   try {
@@ -4597,8 +4820,14 @@ function doGet(e) {
   }
 }
 function doPost(e) {
+  var pedido;
   try {
-    var pedido = JSON.parse(e.postData.contents || "{}");
+    pedido = JSON.parse(e.postData.contents || "{}");
+  } catch (err) {
+    return responder({ ok: false,
+      erro: "Pedido inválido recebido pela ponte. Atualize o sistema e tente de novo." });
+  }
+  try {
     return responder(tratar(pedido));
   } catch (err) {
     return responder({ ok: false, erro: String(err && err.message || err) });
