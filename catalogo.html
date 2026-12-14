@@ -464,18 +464,56 @@
 (function(){
   "use strict";
 
-  /* ===== Ponte da ProTech (fixada) ===== */
-  /* Segurança: os dados do cliente (nome, telefone, endereço) NUNCA vão
-     para um destino vindo da URL. Um link adulterado com ?api=/?whats= de
-     outra pessoa desviaria os agendamentos de quem acha que está falando
-     com a ProTech. Por isso:
-     - a leitura do catálogo e a gravação do agendamento usam SOMENTE a
-       URL /exec da ponte da ProTech fixada abaixo (nenhuma outra API é
-       aceita pela URL);
-     - o WhatsApp é sempre o número cadastrado da empresa (abaixo). */
-  var API_PINADA = "https://script.google.com/macros/s/AKfycbyApeTi1uAaeukZOOz7sEJThUF3opsuixGz5n0BswXmUbLMEvdDxy0nQ5yt6afRFKG7/exec";
-  var API = API_PINADA;
+  /* ===== Firebase / Firestore (banco de dados) =====
+     A planilha e a ponte do Apps Script foram abandonadas: o catálogo lê
+     produtos/serviços do Firestore e grava o agendamento direto nele.
+
+     >>> CONFIGURAÇÃO DO FIREBASE (preencher quando Jackson mandar) <<<
+     Cole abaixo o firebaseConfig do projeto criado em
+     console.firebase.google.com (Configurações do projeto > Seus apps >
+     Web). Esses valores são identificadores públicos do projeto, não são
+     senha — a proteção fica nas regras de segurança do Firestore.
+     Enquanto estiver vazio, o catálogo mostra o estado "sendo atualizado"
+     e o agendamento funciona pelo WhatsApp da empresa.
+
+     Estrutura esperada no Firestore:
+       produtos/{id}   { nome, categoria, marca, descricao, preco, unidade,
+                         foto, disponibilidade, publico: true }
+       servicos/{id}   { nome, categoria, descricao, precoBase, duracao,
+                         foto, publico: true }
+       config/empresa  { nome, logo }
+       agendamentos/{id}  gravado por este catálogo (status "pendente")
+
+     Só itens com publico == true são lidos, e preço de custo / estoque
+     exato nunca são exibidos aqui. Regras sugeridas no Firestore:
+       match /produtos/{id}  { allow read: if resource.data.publico == true; }
+       match /servicos/{id}  { allow read: if resource.data.publico == true; }
+       match /config/empresa { allow read: if true; }
+       match /agendamentos/{id} {
+         allow create: if request.resource.data.nome is string
+           && request.resource.data.nome.size() >= 2
+           && request.resource.data.telefone is string
+           && request.resource.data.status == "pendente";
+         allow read, update, delete: if false;
+       }
+
+     Segurança: nenhum destino vem da URL (nada de ?api=/?whats=). A
+     configuração acima é fixada no código e o WhatsApp é sempre o número
+     cadastrado da empresa, para um link adulterado não desviar os dados
+     de quem acha que está falando com a ProTech. */
+  var FIREBASE_CONFIG = {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  };
   var WHATS_EMPRESA = "5598988292633";
+
+  function firestoreConfigurado(){
+    return !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId);
+  }
 
   var state = {
     tab: "produtos",
@@ -484,8 +522,9 @@
     produtos: [],
     servicos: [],
     empresa: { nome: "ProTech", whatsapp: WHATS_EMPRESA, logo: "" },
-    carregou: false,      // GET respondeu
-    falhou: false         // sem api ou GET falhou
+    carregou: false,      // Firestore respondeu
+    falhou: false,        // sem config ou leitura falhou
+    erroCarga: ""         // mensagem clara do erro de leitura
   };
 
   /* ===== Utilidades ===== */
@@ -573,8 +612,8 @@
       descricao: String(pick(p,["descricao","description","detalhes"]) || ""),
       preco: numero(pick(p,["preco","valor","precoVenda","price"])),
       unidade: String(pick(p,["unidade","unit"]) || ""),
-      estoque: numero(pick(p,["estoque","quantidade","qtd","stock"])),
-      disponibilidade: String(pick(p,["disponibilidade","status"]) || ""),
+      disponibilidade: String(pick(p,["disponibilidade"]) || ""),
+      disponivel: pick(p,["disponivel"]) === true || pick(p,["disponivel"]) === "true",
       foto: fotoValida(pick(p,["foto","imagem","image","fotoUrl","urlFoto"]))
     };
   }
@@ -637,11 +676,7 @@
       var cls = /(indispon|encomenda|esgotad|sem estoque|falta|acabou)/.test(semAcento(d)) ? "warn" : "ok";
       return '<span class="badge ' + cls + '">' + esc(p.disponibilidade) + "</span>";
     }
-    if (p.estoque !== null){
-      return p.estoque > 0
-        ? '<span class="badge ok">Em estoque</span>'
-        : '<span class="badge warn">Sob encomenda</span>';
-    }
+    if (p.disponivel) return '<span class="badge ok">Disponível</span>';
     return "";
   }
 
@@ -713,19 +748,20 @@
     if (state.falhou){
       countLabel.textContent = "";
       area.innerHTML = estadoVazio(
-        API ? "Não foi possível carregar o catálogo" : "Catálogo sendo atualizado",
-        API
-          ? "A lista de produtos e serviços não carregou agora. Confira sua internet e toque em tentar novamente — ou agende sua visita técnica normalmente pelo formulário."
+        firestoreConfigurado() ? "Não foi possível carregar o catálogo" : "Catálogo sendo atualizado",
+        firestoreConfigurado()
+          ? (state.erroCarga || "A lista de produtos e serviços não carregou agora.") +
+            " Toque em tentar novamente — ou agende sua visita técnica normalmente pelo formulário."
           : "Estamos atualizando os produtos e serviços por aqui. Você já pode agendar sua visita técnica normalmente — é só preencher o formulário.",
         false
       );
-      if (API){
+      if (firestoreConfigurado()){
         var acts = area.querySelector(".actions");
         var retry = document.createElement("button");
         retry.type = "button"; retry.className = "btn btn-soft";
         retry.textContent = "Tentar novamente";
         retry.addEventListener("click", function(){
-          state.falhou = false; state.carregou = false;
+          state.falhou = false; state.carregou = false; state.erroCarga = "";
           carregar();
         });
         acts.insertBefore(retry, acts.firstChild);
@@ -842,7 +878,7 @@
   });
 
   function atualizarBotaoEnvio(){
-    if (API_PINADA){
+    if (firestoreConfigurado()){
       submitBtn.textContent = "Solicitar agendamento";
       $("formNote").textContent = "Sem cadastro e sem senha. Ao enviar, registramos seu pedido e abrimos o WhatsApp da ProTech com a mensagem pronta.";
     } else if (whatsEmpresa()){
@@ -988,9 +1024,9 @@
       return;
     }
 
-    /* Sem ponte fixada da empresa: envia só pelo WhatsApp da ProTech
-       (nunca para um ?api= vindo da URL). */
-    if (!API_PINADA){
+    /* Sem a configuração do Firestore: envia só pelo WhatsApp da ProTech
+       (nunca para um destino vindo da URL). */
+    if (!firestoreConfigurado()){
       var wa = linkWhats(textoWhats(d));
       if (wa){
         window.open(wa, "_blank", "noopener");
@@ -1002,96 +1038,158 @@
       return;
     }
 
-    /* Com ponte: grava o agendamento no sistema E abre o WhatsApp da
-       empresa com a mensagem pronta (abertura síncrona pra não ser
-       bloqueada pelo navegador). */
+    /* Com Firestore: grava o agendamento na coleção "agendamentos" E abre
+       o WhatsApp da empresa com a mensagem pronta (abertura síncrona pra
+       não ser bloqueada pelo navegador). */
     var waEmpresa = linkWhats(textoWhats(d));
     if (waEmpresa) window.open(waEmpresa, "_blank", "noopener");
     enviando = true;
     submitBtn.disabled = true;
     submitBtn.textContent = "Enviando…";
-    var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
-    fetch(API_PINADA, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        acao: "agendar",
-        nome: d.nome,
-        telefone: d.telefone,
-        endereco: d.endereco,
-        interesse: d.interesse,
+    obterFirestore().then(function(db){
+      return comTimeout(db.collection("agendamentos").add({
+        nome: d.nome.slice(0, 120),
+        telefone: d.telefone.slice(0, 20),
+        endereco: d.endereco.slice(0, 200),
+        interesse: d.interesse.slice(0, 200),
         data: d.data,
         horario: d.horario,
-        descricao: d.descricao
-      }),
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function(r){
-      return r.text().then(function(t){
-        var j = null;
-        try { j = JSON.parse(t); } catch(_){}
-        /* Página HTML de erro/login do Google também volta com status 200:
-           só é sucesso se vier JSON válido sem erro. */
-        if (!r.ok || !j || typeof j !== "object" || j.ok === false || j.erro) throw new Error("falha");
-        return j;
-      });
+        descricao: d.descricao.slice(0, 1000),
+        status: "pendente",
+        origem: "catalogo",
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      }), 20000);
     }).then(function(){
       mostrarConfirmacao(d, false);
       toast("✓ Visita solicitada! Confirmaremos pelo WhatsApp.");
-    }).catch(function(){
+    }).catch(function(e){
       var wa = linkWhats(textoWhats(d));
       if (wa){
-        toast("O registro automático falhou, mas seu pedido vai pelo WhatsApp.", true);
+        toast(erroFirestoreTexto(e) + " Seu pedido vai pelo WhatsApp.", true);
         mostrarConfirmacao(d, true);
       } else {
-        toast("Não foi possível enviar agora. Confira sua internet e tente de novo.", true);
+        toast(erroFirestoreTexto(e) + " Confira sua internet e tente de novo.", true);
       }
     }).finally(function(){
-      if (timer) clearTimeout(timer);
       enviando = false;
       submitBtn.disabled = false;
       atualizarBotaoEnvio();
     });
   });
 
+  /* ===== Firestore: SDK oficial do Google (gstatic) =====
+     Carregado sob demanda, só quando há configuração. Build clássico
+     (compat) do SDK oficial, para a página seguir como script comum. */
+  var FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  var dbPromise = null;
+
+  function comTimeout(promessa, ms){
+    return Promise.race([
+      promessa,
+      new Promise(function(_, rejeitar){
+        setTimeout(function(){
+          var e = new Error("tempo esgotado"); e.code = "deadline-exceeded";
+          rejeitar(e);
+        }, ms);
+      })
+    ]);
+  }
+  function erroFirestoreTexto(e){
+    var codigo = e && e.code ? String(e.code) : "";
+    if (codigo.indexOf("permission-denied") > -1)
+      return "O registro automático foi recusado pela segurança do banco de dados.";
+    if (codigo.indexOf("unavailable") > -1 || codigo.indexOf("deadline-exceeded") > -1 ||
+        codigo.indexOf("network") > -1)
+      return "A conexão com o banco de dados falhou ou demorou demais.";
+    if (codigo.indexOf("failed-precondition") > -1)
+      return "O banco de dados ainda está sendo preparado.";
+    if (codigo.indexOf("not-found") > -1)
+      return "O banco de dados não foi encontrado (configuração incompleta).";
+    return "Não foi possível concluir agora.";
+  }
+  function carregarScript(src){
+    return new Promise(function(resolve, reject){
+      var el = document.createElement("script");
+      var timer = setTimeout(function(){
+        var e = new Error("tempo esgotado"); e.code = "deadline-exceeded";
+        reject(e);
+      }, 20000);
+      el.src = src;
+      el.async = true;
+      el.onload = function(){ clearTimeout(timer); resolve(); };
+      el.onerror = function(){
+        clearTimeout(timer);
+        var e = new Error("falha ao carregar o SDK"); e.code = "unavailable";
+        reject(e);
+      };
+      document.head.appendChild(el);
+    });
+  }
+  function obterFirestore(){
+    if (dbPromise) return dbPromise;
+    if (!firestoreConfigurado()){
+      var e = new Error("sem configuração"); e.code = "not-found";
+      return Promise.reject(e);
+    }
+    var pronto = (window.firebase && window.firebase.firestore)
+      ? Promise.resolve()
+      : carregarScript(FIREBASE_SDK + "firebase-app-compat.js")
+          .then(function(){ return carregarScript(FIREBASE_SDK + "firebase-firestore-compat.js"); });
+    dbPromise = pronto.then(function(){
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      return firebase.firestore();
+    }).catch(function(e){
+      dbPromise = null;   // permite tentar de novo
+      throw e;
+    });
+    return dbPromise;
+  }
+
   /* ===== Carga do catálogo ===== */
+  function docsPublicos(snap, normalizar){
+    var itens = [];
+    snap.forEach(function(doc){
+      var dados = doc.data() || {};
+      if (dados.publico !== true) return;   // defesa extra além da consulta
+      itens.push(normalizar(dados));
+    });
+    return itens.sort(function(a, b){ return a.nome.localeCompare(b.nome, "pt-BR"); });
+  }
   function carregar(){
     aplicarEmpresa();
     montarInteresses();
-    if (!API){
+    if (!firestoreConfigurado()){
       state.falhou = true;
       renderCats(); renderGrid();
       return;
     }
     renderGrid();
-    var sep = API.indexOf("?") > -1 ? "&" : "?";
-    var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
-    fetch(API + sep + "acao=catalogo", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
-      .then(function(r){
-        if (!r.ok) throw new Error("http " + r.status);
-        return r.json();
-      })
-      .then(function(j){
-        if (!j || typeof j !== "object" || j.ok === false || j.erro) throw new Error("resposta inválida");
-        var emp = j.empresa || {};
-        state.empresa = {
-          nome: String(pick(emp,["nome","name"]) || "ProTech"),
-          whatsapp: WHATS_EMPRESA,
-          logo: String(pick(emp,["logo","logoUrl"]) || "")
-        };
-        state.produtos = (Array.isArray(j.produtos) ? j.produtos : []).map(normProduto);
-        state.servicos = (Array.isArray(j.servicos) ? j.servicos : []).map(normServico);
-        state.carregou = true;
-        aplicarEmpresa();
-        montarInteresses();
-        renderCats(); renderGrid();
-      })
-      .catch(function(){
-        state.falhou = true;
-        renderCats(); renderGrid();
-      })
-      .finally(function(){ if (timer) clearTimeout(timer); });
+    obterFirestore().then(function(db){
+      return comTimeout(Promise.all([
+        db.collection("produtos").where("publico", "==", true).get(),
+        db.collection("servicos").where("publico", "==", true).get(),
+        db.collection("config").doc("empresa").get().catch(function(){ return null; })
+      ]), 20000);
+    }).then(function(resultados){
+      var empDoc = resultados[2];
+      var emp = (empDoc && empDoc.exists) ? (empDoc.data() || {}) : {};
+      state.empresa = {
+        nome: String(pick(emp, ["nome", "name"]) || "ProTech"),
+        whatsapp: WHATS_EMPRESA,   // sempre o número cadastrado da empresa
+        logo: String(pick(emp, ["logo", "logoUrl"]) || "")
+      };
+      state.produtos = docsPublicos(resultados[0], normProduto);
+      state.servicos = docsPublicos(resultados[1], normServico);
+      state.carregou = true;
+      state.falhou = false;
+      aplicarEmpresa();
+      montarInteresses();
+      renderCats(); renderGrid();
+    }).catch(function(e){
+      state.falhou = true;
+      state.erroCarga = erroFirestoreTexto(e);
+      renderCats(); renderGrid();
+    });
   }
 
   carregar();
