@@ -561,7 +561,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
 
     <!-- SERVIÇOS -->
     <section class="view" id="view-servicos">
-      <div class="vhead"><div><h1>Serviços</h1><p>Serviços oferecidos, com preço base para montar orçamentos.</p></div>
+      <div class="vhead"><div><h1>Serviços</h1><p>Serviços oferecidos, com preço base para montar orçamentos — sem preço de custo e sem estoque.</p></div>
         <div class="spacer"></div>
         <button class="btn ghost" data-action="nav" data-view="categorias" data-panel="categorias">Categorias</button>
         <button class="btn ghost" data-action="csv" data-kind="servicos">Exportar CSV</button>
@@ -850,6 +850,15 @@ function normalizarVisita(r){
   r.status=normalizarStatusVisita(r.status);
   return r;
 }
+/* Serviço não tem preço de custo nem estoque: remove esses campos de
+   registros antigos (cadastro, importação e sincronização) para nunca
+   serem exigidos, exibidos, gravados ou contados em alerta/gráfico. */
+function limparServico(r){
+  if(!r || typeof r!=="object") return r;
+  ["precoCusto","preco_custo","estoque","estoqueMinimo","estoque_minimo"]
+    .forEach(function(k){ delete r[k]; });
+  return r;
+}
 function categoriasPadrao(){
   return [
     {id:"cat-eletrica",nome:"Elétrica",tipo:"produto"},
@@ -904,6 +913,7 @@ function garantirColecoes(s){
       return true;
     });
   });
+  (s.servicos||[]).forEach(limparServico);
   if(!s.seq || typeof s.seq!=="object") s.seq=d.seq;
   ["orc","mat","os"].forEach(function(k){
     if(!(Number(s.seq[k])>0)) s.seq[k]=1; else s.seq[k]=Math.floor(Number(s.seq[k])); });
@@ -2004,7 +2014,7 @@ function openServicoForm(id){
       s.cobranca||"preço fixo"))+
     field("Preço base (R$) — vazio = sob consulta", inp("preco",s.preco||"",'type="number" min="0" step="0.01" placeholder="0,00"'))+
     field("Duração estimada", inp("duracao",s.duracao,'placeholder="Ex.: 2 horas"'))+
-'<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(s.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome, foto e preço de venda — nunca o custo nem o estoque exato)</span></label>'+
+'<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(s.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome e preço base — ou “sob consulta”)</span></label>'+
     field("Descrição", '<textarea name="descricao" placeholder="O que está incluído no serviço…">'+esc(s.descricao||"")+'</textarea>', true)+
   '</div>'+formActions(id?"Salvar alterações":"Cadastrar serviço")+'</form>');
 }
@@ -3412,7 +3422,7 @@ document.addEventListener("submit", function(ev){
       exibirCatalogo:!!fd.get("exibirCatalogo") };
     if(id){ var alvoS=byId(S.servicos,id);
       if(!alvoS){ toast("Este serviço não existe mais. Feche e tente de novo.", true); return; }
-      Object.assign(alvoS, s); }
+      Object.assign(alvoS, s); limparServico(alvoS); }
     else { s.id=uid(); s.criadoEm=todayISO(); S.servicos.push(s); }
     save(); closeModal(); renderAll(); toast(id?"Serviço atualizado.":"Serviço cadastrado.");
   }
@@ -3584,6 +3594,7 @@ function semAtualizado(r){
 function registroParaSync(colecao, r){
   var c = cloneObj(r);
   delete c.senha; /* senha aberta nunca sai do aparelho */
+  if(colecao === "servicos") limparServico(c); /* serviço sem custo/estoque */
   if(colecao === "orcamentos" || colecao === "materiais" || colecao === "ordens")
     c.clienteNome = clienteNome(c.clienteId);
   return c;
@@ -3843,6 +3854,7 @@ function normalizarEstado(data){
   var imgOk = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
   if(d.config.logo && !imgOk.test(d.config.logo)) d.config.logo = "";
   d.produtos.forEach(function(p){ if(p.foto && !imgOk.test(p.foto)) p.foto = ""; });
+  (d.servicos || []).forEach(limparServico);
   (d.agendamentos || []).forEach(normalizarVisita);
   d.usuarios.forEach(function(u){ delete u.senha;
     permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u); });
@@ -4281,6 +4293,12 @@ function acharLinha(aba, cab, id) {
   return -1;
 }
 function gravarRegistro(ss, colecao, registro) {
+  if (colecao === "servicos" && registro) {
+    // serviço não tem custo nem estoque: nunca grava esses campos
+    delete registro.precoCusto; delete registro.preco_custo;
+    delete registro.estoque; delete registro.estoqueMinimo;
+    delete registro.estoque_minimo;
+  }
   if (!ABAS[colecao] || !registro || !registro.id)
     throw new Error("Registro inválido para " + colecao + ".");
   var aba = ss.getSheetByName(ABAS[colecao].nome);
@@ -4335,6 +4353,11 @@ function lerColecao(ss, colecao) {
         registro.ativo = true;
     }
     delete registro.senha;
+    if (colecao === "servicos") {
+      delete registro.precoCusto; delete registro.preco_custo;
+      delete registro.estoque; delete registro.estoqueMinimo;
+      delete registro.estoque_minimo;
+    }
     registros.push(registro);
   });
   return registros;
