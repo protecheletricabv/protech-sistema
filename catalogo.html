@@ -472,31 +472,32 @@
      são identificadores públicos do projeto, não são senha — a proteção
      fica nas regras de segurança do Firestore.
 
-     Estrutura esperada no Firestore:
-       produtos/{id}   { nome, categoria, marca, descricao, preco, unidade,
-                         foto, disponibilidade, publico: true }
-       servicos/{id}   { nome, categoria, descricao, precoBase, duracao,
-                         foto, publico: true }
-       config/empresa  { nome, logo }
-       agendamentos/{id}  gravado por este catálogo (status "pendente")
+     Estrutura no Firestore (a mesma que o sistema ProTech grava e que as
+     regras de segurança publicadas liberam para leitura pública):
+       catalogoPublico/empresa          { tipo:"empresa", empresa, telefone,
+                                          whatsapp, logoId }
+       catalogoPublico/produto-{id}     { tipo:"produto", nome, categoria,
+                                          marca, preco, unidade, disponivel,
+                                          fotoId }
+       catalogoPublico/servico-{id}     { tipo:"servico", nome, categoria,
+                                          preco, cobranca, duracao, descricao }
+       imagens/{fotoId}                 { dados:"data:image/...", publico:true }
+       agendamentos/{id}                gravado por este catálogo (status
+                                          "pendente", origem "catalogo")
 
-     Só itens com publico == true são lidos, e preço de custo / estoque
-     exato nunca são exibidos aqui. Regras sugeridas no Firestore:
-       match /produtos/{id}  { allow read: if resource.data.publico == true; }
-       match /servicos/{id}  { allow read: if resource.data.publico == true; }
-       match /config/empresa { allow read: if true; }
-       match /agendamentos/{id} {
-         allow create: if request.resource.data.nome is string
-           && request.resource.data.nome.size() >= 2
-           && request.resource.data.telefone is string
-           && request.resource.data.status == "pendente";
-         allow read, update, delete: if false;
-       }
+     As coleções internas (produtos, servicos, configuracoes...) NÃO são
+     legíveis sem login pelas regras — quem alimenta o catálogo é a coleção
+     espelhada catalogoPublico, sem custo e sem estoque exato. Ler
+     "produtos"/"servicos" aqui devolve permission-denied e o catálogo
+     aparece vazio. O agendamento precisa seguir o formato validado nas
+     regras: só os campos permitidos, criadoEm/atualizadoEm como texto ISO
+     (serverTimestamp é recusado) e interesse com no máximo 160 caracteres.
 
      Segurança: nenhum destino vem da URL (nada de ?api=/?whats=). A
-     configuração acima é fixada no código e o WhatsApp é sempre o número
-     cadastrado da empresa, para um link adulterado não desviar os dados
-     de quem acha que está falando com a ProTech. */
+     configuração acima é fixada no código e o WhatsApp é o número
+     cadastrado da empresa no banco (com o número fixo abaixo de reserva),
+     para um link adulterado não desviar os dados de quem acha que está
+     falando com a ProTech. */
   var FIREBASE_CONFIG = {
     apiKey: "AIzaSyDeGQXSiIJpKvmd7dhovoZy9J3FqqWhWEE",
     authDomain: "protech-sistema.firebaseapp.com",
@@ -562,7 +563,11 @@
     return d.length >= 12 ? d : "";
   }
   function whatsEmpresa(){
-    return normWhats(WHATS_EMPRESA);
+    return normWhats(state.empresa.whatsapp) || normWhats(WHATS_EMPRESA);
+  }
+  function nomeEmpresaCurto(){
+    var nome = String(state.empresa.nome || "ProTech").trim();
+    return /^protech\b/i.test(nome) ? "ProTech" : nome;
   }
   function linkWhats(texto){
     var n = whatsEmpresa();
@@ -609,7 +614,9 @@
       preco: numero(pick(p,["preco","valor","precoVenda","price"])),
       unidade: String(pick(p,["unidade","unit"]) || ""),
       disponibilidade: String(pick(p,["disponibilidade"]) || ""),
-      disponivel: pick(p,["disponivel"]) === true || pick(p,["disponivel"]) === "true",
+      disponivel: p.disponivel === true,
+      disponivelConhecido: typeof p.disponivel === "boolean",
+      fotoId: String(pick(p,["fotoId"]) || ""),
       foto: fotoValida(pick(p,["foto","imagem","image","fotoUrl","urlFoto"]))
     };
   }
@@ -620,7 +627,9 @@
       categoria: String(pick(s,["categoria","category","grupo"]) || ""),
       descricao: String(pick(s,["descricao","description","detalhes"]) || ""),
       preco: numero(pick(s,["precoBase","preco","valor","price"])),
+      cobranca: String(pick(s,["cobranca"]) || ""),
       duracao: String(pick(s,["duracao","tempo","duration"]) || ""),
+      fotoId: String(pick(s,["fotoId"]) || ""),
       foto: fotoValida(pick(s,["foto","imagem","image","fotoUrl","urlFoto"]))
     };
   }
@@ -673,6 +682,7 @@
       return '<span class="badge ' + cls + '">' + esc(p.disponibilidade) + "</span>";
     }
     if (p.disponivel) return '<span class="badge ok">Disponível</span>';
+    if (p.disponivelConhecido) return '<span class="badge warn">Consultar disponibilidade</span>';
     return "";
   }
 
@@ -692,7 +702,7 @@
     }
     var badge = i.tipo === "produto"
       ? badgeProduto(i)
-      : (i.duracao ? '<span class="badge dur"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + esc(/^\d+$/.test(i.duracao.trim()) ? i.duracao.trim() + " min" : i.duracao) + "</span>" : "");
+      : (i.duracao ? '<span class="badge dur"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + esc(i.duracao) + "</span>" : "");
     var interesse = (i.tipo === "produto" ? "Produto: " : "Serviço: ") + i.nome;
     return '<article class="card">' +
       '<div class="photo">' + foto + "</div>" +
@@ -806,12 +816,13 @@
   /* ===== Empresa / WhatsApp flutuante ===== */
   function aplicarEmpresa(){
     var nome = state.empresa.nome || "ProTech";
+    var curto = nomeEmpresaCurto();
     $("footName").textContent = nome;
-    if (semAcento(nome) !== "protech") $("brandName").textContent = nome;
-    document.title = "Catálogo " + nome + " — Soluções Elétricas e Segurança Eletrônica";
+    if (semAcento(curto) !== "protech") $("brandName").textContent = curto;
+    document.title = "Catálogo " + curto + " — Soluções Elétricas e Segurança Eletrônica";
     var logo = fotoValida(state.empresa.logo);
     if (logo){ $("logoImg").style.display = ""; $("footLogo").style.display = ""; $("logoImg").src = logo; $("footLogo").src = logo; }
-    var wa = linkWhats("Olá! Vim pelo catálogo da " + nome + " e quero mais informações.");
+    var wa = linkWhats("Olá! Vim pelo catálogo da " + curto + " e quero mais informações.");
     var float = $("waFloat");
     if (wa){ float.href = wa; float.className = "wa-float show"; }
     else float.className = "wa-float";
@@ -962,7 +973,7 @@
   }
   function textoWhats(d){
     var linhas = [
-      "Olá, " + (state.empresa.nome || "ProTech") + "! Quero agendar uma visita técnica.",
+      "Olá, " + nomeEmpresaCurto() + "! Quero agendar uma visita técnica.",
       "",
       "Nome: " + d.nome,
       "Telefone: " + d.telefone
@@ -982,7 +993,7 @@
     $("confirmTitle").textContent = viaWhats ? "Quase lá!" : "Pedido enviado!";
     $("confirmText").textContent = viaWhats
       ? "Seu pedido está pronto no WhatsApp — é só apertar enviar por lá pra concluir o agendamento. Se o WhatsApp não abriu, use o botão abaixo."
-      : "Recebemos seu pedido de visita. A " + (state.empresa.nome || "ProTech") + " vai confirmar o horário pelo seu WhatsApp." +
+      : "Recebemos seu pedido de visita. A " + nomeEmpresaCurto() + " vai confirmar o horário pelo seu WhatsApp." +
         (temWhats ? " Também abrimos o WhatsApp da empresa com a mensagem pronta — se não abrir, use o botão abaixo." : "");
     var linhas = [
       ["Nome", d.nome],
@@ -1043,17 +1054,22 @@
     submitBtn.disabled = true;
     submitBtn.textContent = "Enviando…";
     obterFirestore().then(function(db){
+      /* Formato exato que as regras de segurança aceitam de um visitante
+         sem login: só estes campos, tamanhos limitados e as datas como
+         texto ISO (serverTimestamp seria recusado). */
+      var agora = new Date().toISOString();
       return comTimeout(db.collection("agendamentos").add({
         nome: d.nome.slice(0, 120),
         telefone: d.telefone.slice(0, 20),
-        endereco: d.endereco.slice(0, 200),
-        interesse: d.interesse.slice(0, 200),
+        endereco: d.endereco.slice(0, 300),
+        interesse: d.interesse.slice(0, 160),
         data: d.data,
-        horario: d.horario,
+        horario: d.horario.slice(0, 40),
         descricao: d.descricao.slice(0, 1000),
         status: "pendente",
         origem: "catalogo",
-        criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        criadoEm: agora,
+        atualizadoEm: agora
       }), 20000);
     }).then(function(){
       mostrarConfirmacao(d, false);
@@ -1141,15 +1157,75 @@
     return dbPromise;
   }
 
-  /* ===== Carga do catálogo ===== */
-  function docsPublicos(snap, normalizar){
-    var itens = [];
+  /* ===== Carga do catálogo =====
+     Lê a coleção espelhada "catalogoPublico" (a única liberada sem login
+     nas regras) e fica escutando: quando o sistema cadastra/edita um
+     produto ou serviço, o catálogo aberto atualiza sozinho. As fotos
+     ficam em imagens/{fotoId} e são buscadas à parte, sem travar a
+     exibição da lista. */
+  var pararCatalogo = null;
+  var fotoCache = {};   // fotoId -> data URL ("" = tentou e não veio)
+
+  function aplicarFotos(){
+    var mudou = false;
+    state.produtos.concat(state.servicos).forEach(function(i){
+      if (i.fotoId && fotoCache[i.fotoId] && i.foto !== fotoCache[i.fotoId]){
+        i.foto = fotoCache[i.fotoId]; mudou = true;
+      }
+    });
+    if (state.empresa.logoId && fotoCache[state.empresa.logoId] &&
+        state.empresa.logo !== fotoCache[state.empresa.logoId]){
+      state.empresa.logo = fotoCache[state.empresa.logoId];
+      aplicarEmpresa();
+    }
+    if (mudou) renderGrid();
+  }
+  function carregarFotos(db){
+    var ids = {};
+    state.produtos.concat(state.servicos).forEach(function(i){
+      if (i.fotoId && !(i.fotoId in fotoCache)) ids[i.fotoId] = 1;
+    });
+    if (state.empresa.logoId && !(state.empresa.logoId in fotoCache))
+      ids[state.empresa.logoId] = 1;
+    Object.keys(ids).forEach(function(id){
+      fotoCache[id] = "";   // marca a tentativa; não busca de novo a cada atualização
+      db.collection("imagens").doc(id).get().then(function(doc){
+        var dados = (doc && doc.exists) ? (doc.data() || {}) : {};
+        var foto = fotoValida(dados.dados || dados.foto || dados.url);
+        if (foto){ fotoCache[id] = foto; aplicarFotos(); }
+      }).catch(function(){ /* sem foto: o card mostra o ícone padrão */ });
+    });
+  }
+  function receberCatalogo(db, snap){
+    var produtos = [], servicos = [], emp = null;
     snap.forEach(function(doc){
       var dados = doc.data() || {};
-      if (dados.publico !== true) return;   // defesa extra além da consulta
-      itens.push(normalizar(dados));
+      var tipo = String(dados.tipo || "");
+      if (tipo === "empresa" || doc.id === "empresa") emp = dados;
+      else if (tipo === "produto" || doc.id.indexOf("produto-") === 0)
+        produtos.push(normProduto(dados));
+      else if (tipo === "servico" || doc.id.indexOf("servico-") === 0)
+        servicos.push(normServico(dados));
     });
-    return itens.sort(function(a, b){ return a.nome.localeCompare(b.nome, "pt-BR"); });
+    var porNome = function(a, b){ return a.nome.localeCompare(b.nome, "pt-BR"); };
+    state.produtos = produtos.sort(porNome);
+    state.servicos = servicos.sort(porNome);
+    if (emp){
+      state.empresa = {
+        nome: String(pick(emp, ["empresa", "nome", "name"]) || "ProTech"),
+        whatsapp: String(pick(emp, ["whatsapp", "telefone"]) || WHATS_EMPRESA),
+        logo: state.empresa.logo || "",
+        logoId: String(pick(emp, ["logoId"]) || "")
+      };
+    }
+    state.carregou = true;
+    state.falhou = false;
+    state.erroCarga = "";
+    aplicarEmpresa();
+    montarInteresses();
+    aplicarFotos();
+    renderCats(); renderGrid();
+    carregarFotos(db);
   }
   function carregar(){
     aplicarEmpresa();
@@ -1161,26 +1237,27 @@
     }
     renderGrid();
     obterFirestore().then(function(db){
-      return comTimeout(Promise.all([
-        db.collection("produtos").where("publico", "==", true).get(),
-        db.collection("servicos").where("publico", "==", true).get(),
-        db.collection("config").doc("empresa").get().catch(function(){ return null; })
-      ]), 20000);
-    }).then(function(resultados){
-      var empDoc = resultados[2];
-      var emp = (empDoc && empDoc.exists) ? (empDoc.data() || {}) : {};
-      state.empresa = {
-        nome: String(pick(emp, ["nome", "name"]) || "ProTech"),
-        whatsapp: WHATS_EMPRESA,   // sempre o número cadastrado da empresa
-        logo: String(pick(emp, ["logo", "logoUrl"]) || "")
-      };
-      state.produtos = docsPublicos(resultados[0], normProduto);
-      state.servicos = docsPublicos(resultados[1], normServico);
-      state.carregou = true;
-      state.falhou = false;
-      aplicarEmpresa();
-      montarInteresses();
-      renderCats(); renderGrid();
+      if (pararCatalogo) pararCatalogo();
+      var respondeu = false;
+      var timer = setTimeout(function(){
+        if (respondeu || state.carregou) return;
+        respondeu = true;
+        state.falhou = true;
+        state.erroCarga = erroFirestoreTexto({ code: "deadline-exceeded" });
+        renderCats(); renderGrid();
+      }, 20000);
+      pararCatalogo = db.collection("catalogoPublico").onSnapshot(function(snap){
+        respondeu = true;
+        clearTimeout(timer);
+        receberCatalogo(db, snap);
+      }, function(e){
+        respondeu = true;
+        clearTimeout(timer);
+        if (state.carregou) return;   // já tem dados na tela: mantém
+        state.falhou = true;
+        state.erroCarga = erroFirestoreTexto(e);
+        renderCats(); renderGrid();
+      });
     }).catch(function(e){
       state.falhou = true;
       state.erroCarga = erroFirestoreTexto(e);
