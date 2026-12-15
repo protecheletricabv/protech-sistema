@@ -317,6 +317,8 @@ table.doc-table .r{text-align:right;white-space:nowrap}
 .doc-totals .grand{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:700;color:var(--orange-dark);
   border-top:2px solid var(--orange);margin-top:8px;padding-top:10px}
 .doc-notes{margin-top:20px;font-size:14.5px;line-height:1.6;color:#44444b;white-space:pre-wrap}
+.doc-decl{font-size:15.5px;line-height:1.65;color:#33333a;margin:0 0 20px}
+.doc-sec{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--orange-dark);margin:18px 0 8px}
 .doc-sign{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:56px}
 .doc-sign .line{border-top:1.5px solid #26262a;padding-top:8px;text-align:center;font-size:13.5px;color:#55555c}
 .doc-foot{margin-top:34px;border-top:1px solid #e6e6ea;padding-top:12px;text-align:center;color:#8a8a92;font-size:12.5px}
@@ -555,6 +557,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
       <button data-action="nav" data-view="orcamentos"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Orçamentos<span class="count" id="cnt-orcamentos">0</span></button>
       <button data-action="nav" data-view="materiais"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Lista de materiais<span class="count" id="cnt-materiais">0</span></button>
       <button data-action="nav" data-view="ordens"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Ordens de serviço<span class="count" id="cnt-ordens">0</span></button>
+      <button data-action="nav" data-view="recibos"><svg class="ic" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>Recibos<span class="count" id="cnt-recibos">0</span></button>
       <button data-action="nav" data-view="visitas"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>Visitas agendadas<span class="count" id="cnt-visitas" title="Visitas pendentes">0</span></button>
       <button data-action="nav" data-view="configuracoes"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="m4.9 4.9 2.1 2.1"/><path d="m17 17 2.1 2.1"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="m4.9 19.1 2.1-2.1"/><path d="m17 7 2.1-2.1"/></svg>Configurações</button>
       <button data-action="nav" data-view="usuarios"><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Usuários<span class="count" id="cnt-usuarios">0</span></button>
@@ -582,6 +585,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
       <div class="quick">
         <button class="btn primary" data-action="new-orcamento"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Novo orçamento</button>
         <button class="btn" data-action="new-ordem"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Nova ordem de serviço</button>
+        <button class="btn" data-action="new-recibo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Emitir recibo</button>
         <button class="btn" data-action="new-material"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Lista de materiais</button>
         <button class="btn" data-action="new-cliente"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Novo cliente</button>
         <button class="btn" data-action="new-visita"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Nova visita</button>
@@ -694,6 +698,20 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
     </section>
 
 
+    <!-- RECIBOS -->
+    <section class="view" id="view-recibos">
+      <div class="vhead"><div><h1>Recibos</h1><p>Emita o recibo com nome e CPF/CNPJ do cliente, serviços executados e materiais utilizados — e envie em PDF pelo WhatsApp.</p></div>
+        <div class="spacer"></div>
+        <button class="btn ghost" data-action="csv" data-kind="recibos">Exportar CSV</button>
+        <button class="btn primary" data-action="new-recibo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Emitir recibo</button></div>
+      <div class="toolbar"><div class="search"><svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q-recibos" type="search" placeholder="Buscar por número, cliente, CPF/CNPJ ou referente…" /></div>
+        <select class="filter" id="f-recibos"><option value="">Todos os status</option>
+          <option value="pago">Pago</option><option value="pendente">Pendente</option>
+          <option value="cancelado">Cancelado</option></select></div>
+      <div id="list-recibos"></div>
+    </section>
+
     <!-- VISITAS AGENDADAS -->
     <section class="view" id="view-visitas">
       <div class="vhead"><div><h1>Visitas <span>agendadas</span></h1><p>Pedidos de visita técnica vindos do catálogo público — confirme, chame no WhatsApp e converta em cliente ou ordem de serviço.</p></div>
@@ -756,7 +774,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
       </div>
       <div class="panel" id="firestorePanel" style="margin-top:16px">
         <h2><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Banco de dados Firestore (Firebase)</h2>
-        <p class="hint" style="margin-top:0">Use o <b>Firestore</b>, o banco gratuito do Google (plano Spark do Firebase), como base de dados: clientes, produtos e serviços (com fotos), categorias, orçamentos, listas de materiais, ordens de serviço, visitas agendadas pelo catálogo, perfis de usuários e configurações sincronizam <b>em tempo real</b> entre celular e computador. O login passa a ser o <b>Firebase Authentication</b> (e-mail e senha). Sem internet, o sistema continua funcionando com os dados deste aparelho e envia as alterações quando a conexão voltar. A configuração do projeto <b>protech-sistema</b> já vem <b>embutida no sistema</b> — não precisa colar nada. Troque o campo abaixo só se um dia mudar de projeto Firebase; o funcionamento local continua disponível na tela de entrada.</p>
+        <p class="hint" style="margin-top:0">Use o <b>Firestore</b>, o banco gratuito do Google (plano Spark do Firebase), como base de dados: clientes, produtos e serviços (com fotos), categorias, orçamentos, listas de materiais, ordens de serviço, recibos, visitas agendadas pelo catálogo, perfis de usuários e configurações sincronizam <b>em tempo real</b> entre celular e computador. O login passa a ser o <b>Firebase Authentication</b> (e-mail e senha). Sem internet, o sistema continua funcionando com os dados deste aparelho e envia as alterações quando a conexão voltar. A configuração do projeto <b>protech-sistema</b> já vem <b>embutida no sistema</b> — não precisa colar nada. Troque o campo abaixo só se um dia mudar de projeto Firebase; o funcionamento local continua disponível na tela de entrada.</p>
         <div class="sync-status" id="syncStatusBox" role="status"></div>
         <div class="sync-status err" id="firestoreRegrasAviso" style="display:none;margin-top:12px"></div>
         <p class="hint" id="syncSemPermissao" style="display:none">Seu cargo pode ver esta área, mas só quem tem permissão de editar Configurações pode alterar a conexão com o Firestore.</p>
@@ -917,8 +935,8 @@ var KEY = "protech-sistema-v1";
 var LOGO = document.querySelector(".brand-logo").src;
 
 function defState(){
-  return { clientes:[], produtos:[], servicos:[], orcamentos:[], materiais:[], ordens:[], agendamentos:[],
-    seq:{orc:1, mat:1, os:1}, usuarios:[], perfisPendentes:[], excluidos:[], configAtualizadoEm:"",
+  return { clientes:[], produtos:[], servicos:[], orcamentos:[], materiais:[], ordens:[], recibos:[], agendamentos:[],
+    seq:{orc:1, mat:1, os:1, rec:1}, usuarios:[], perfisPendentes:[], excluidos:[], configAtualizadoEm:"",
     config:{ empresa:"ProTech Soluções Elétricas e Segurança Eletrônica", telefone:"", email:"",
       endereco:"", cnpj:"", responsavel:"", site:"", instagram:"", pix:"", logo:"",
       categoriasJson:JSON.stringify(categoriasPadrao()) } };
@@ -983,10 +1001,21 @@ function permissoesVisitasPadrao(u){
   u.permissoes.visitas={ ver:spec.indexOf("v")>-1, criar:spec.indexOf("c")>-1,
     editar:spec.indexOf("e")>-1, excluir:spec.indexOf("x")>-1 };
 }
+function permissoesRecibosPadrao(u){
+  /* usuários criados antes do módulo Recibos ganham o acesso do cargo */
+  if(!u || u.cargo==="Administrador") return;
+  if(!u.permissoes || typeof u.permissoes!=="object") u.permissoes={};
+  if(u.permissoes.recibos) return;
+  var spec={ "Vendedor / Atendimento":"vce", "Técnico":"vce",
+    "Estoquista":"v", "Financeiro":"vce" }[u.cargo];
+  if(!spec) return;
+  u.permissoes.recibos={ ver:spec.indexOf("v")>-1, criar:spec.indexOf("c")>-1,
+    editar:spec.indexOf("e")>-1, excluir:spec.indexOf("x")>-1 };
+}
 function garantirColecoes(s){
   var d=defState();
   if(!s || typeof s!=="object" || Array.isArray(s)) return d;
-  ["clientes","produtos","servicos","orcamentos","materiais","ordens",
+  ["clientes","produtos","servicos","orcamentos","materiais","ordens","recibos",
    "agendamentos","usuarios","perfisPendentes","excluidos"].forEach(function(k){
     if(!Array.isArray(s[k])) s[k]=[];
     var vistos={};
@@ -1002,8 +1031,11 @@ function garantirColecoes(s){
   });
   (s.servicos||[]).forEach(limparServico);
   if(!s.seq || typeof s.seq!=="object") s.seq=d.seq;
-  ["orc","mat","os"].forEach(function(k){
+  ["orc","mat","os","rec"].forEach(function(k){
     if(!(Number(s.seq[k])>0)) s.seq[k]=1; else s.seq[k]=Math.floor(Number(s.seq[k])); });
+  /* numeração do recibo nunca repete um número já emitido neste aparelho */
+  (s.recibos||[]).forEach(function(r){
+    if(Number(r.numero)>=s.seq.rec) s.seq.rec=Math.floor(Number(r.numero))+1; });
   if(!s.config || typeof s.config!=="object" || Array.isArray(s.config)) s.config=d.config;
   for(var c in d.config){ if(s.config[c]===undefined || s.config[c]===null) s.config[c]=d.config[c];
     else if(typeof s.config[c]!=="string") s.config[c]=String(s.config[c]); }
@@ -1017,7 +1049,7 @@ function load(){
     var s = garantirColecoes(JSON.parse(raw));
     s.agendamentos.forEach(normalizarVisita);
     (s.usuarios||[]).forEach(function(u){ delete u.senha;
-      permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u); });
+      permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u); permissoesRecibosPadrao(u); });
     var imgOk=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
     if(s.config.logo && !imgOk.test(s.config.logo)) s.config.logo="";
     (s.produtos||[]).forEach(function(p){ if(p.foto && !imgOk.test(p.foto)) p.foto=""; });
@@ -1133,6 +1165,49 @@ function orcTotals(o){ var sub=itemsTotal(o.itens);
   var desc=sub*pct/100;
   return { sub:sub, desc:desc, total:sub-desc }; }
 function osTotal(o){ return itemsTotal(o.itens) + Math.max(0,Number(o.maoDeObra)||0); }
+var STATUS_REC = { pago:["Pago","green"], pendente:["Pendente","amber"], cancelado:["Cancelado","red"] };
+function reciboTotals(r){
+  var serv=itemsTotal(r.servicos), mat=itemsTotal(r.materiais), sub=serv+mat;
+  var desc=Math.min(sub, Math.max(0,Number(r.desconto)||0));
+  return { serv:serv, mat:mat, sub:sub, desc:desc, total:sub-desc };
+}
+function reciboClienteNome(r){
+  return (r && r.clienteNome) || clienteNome(r ? r.clienteId : "");
+}
+function valorPorExtenso(v){
+  var totalCentavos=Math.round(Math.max(0,Number(v)||0)*100);
+  var reais=Math.floor(totalCentavos/100), centavos=totalCentavos%100;
+  var uni=["","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez",
+    "onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"];
+  var dez=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+  var cem=["","cento","duzentos","trezentos","quatrocentos","quinhentos","seiscentos",
+    "setecentos","oitocentos","novecentos"];
+  function ate999(n){
+    if(n===100) return "cem";
+    var partes=[], c=Math.floor(n/100), resto=n%100;
+    if(c) partes.push(cem[c]);
+    if(resto>=20){ partes.push(dez[Math.floor(resto/10)]);
+      if(resto%10) partes.push(uni[resto%10]); }
+    else if(resto) partes.push(uni[resto]);
+    return partes.join(" e ");
+  }
+  function inteiro(n){
+    if(n===0) return "zero";
+    var milhoes=Math.floor(n/1000000), mil=Math.floor((n%1000000)/1000), resto=n%1000;
+    var partes=[];
+    if(milhoes) partes.push(milhoes===1 ? "um milhão" : ate999(milhoes)+" milhões");
+    if(mil) partes.push(mil===1 ? "mil" : ate999(mil)+" mil");
+    if(resto) partes.push(ate999(resto));
+    if(partes.length>1){
+      var ultimo=partes.pop();
+      return partes.join(", ")+(resto && resto<100 ? " e " : " e ")+ultimo;
+    }
+    return partes[0];
+  }
+  var texto=inteiro(reais)+(reais>=1000000 && reais%1000000===0 ? " de reais" : (reais===1 ? " real" : " reais"));
+  if(centavos) texto+=" e "+inteiro(centavos)+(centavos===1 ? " centavo" : " centavos");
+  return texto;
+}
 
 function emptyState(iconPath, title, text, btnAction, btnLabel){
   return '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+iconPath+'</svg>'+
@@ -1153,6 +1228,7 @@ function renderView(name){
   else if(name==="orcamentos") renderOrcamentos();
   else if(name==="materiais") renderMateriais();
   else if(name==="ordens") renderOrdens();
+  else if(name==="recibos") renderRecibos();
   else if(name==="visitas") renderVisitas();
   else if(name==="categorias") renderCategorias();
   else if(name==="usuarios") renderUsuarios();
@@ -1178,6 +1254,7 @@ function renderCounts(){
   $("cnt-clientes").textContent=S.clientes.length; $("cnt-produtos").textContent=S.produtos.length;
   $("cnt-servicos").textContent=S.servicos.length; $("cnt-orcamentos").textContent=S.orcamentos.length;
   $("cnt-materiais").textContent=S.materiais.length; $("cnt-ordens").textContent=S.ordens.length;
+  var cntR=$("cnt-recibos"); if(cntR) cntR.textContent=(S.recibos||[]).length;
   var pend=visitasPendentes().length, cntV=$("cnt-visitas");
   if(cntV){ cntV.textContent=pend; cntV.classList.toggle("alert", pend>0);
     cntV.title=pend ? pend+" visita(s) pendente(s) aguardando confirmação" : "Nenhuma visita pendente"; }
@@ -1206,7 +1283,8 @@ function renderDashboard(){
     file:'<svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
     clip:'<svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
     list:'<svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>',
-    cal:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>'};
+    cal:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>',
+    receipt:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>'};
   var pendentes=visitasPendentes();
   var stats=[
     ["visitas",stat("visitas",I.cal,pendentes.length,"Visitas pendentes",
@@ -1216,7 +1294,10 @@ function renderDashboard(){
     ["servicos",stat("servicos",I.wrench,S.servicos.length,"Serviços","")],
     ["orcamentos",stat("orcamentos",I.file,S.orcamentos.length,"Orçamentos","Aprovados: "+money(valorAprovado))],
     ["ordens",stat("ordens",I.clip,osAbertas.length,"Ordens abertas","de "+S.ordens.length+" no total")],
-    ["materiais",stat("materiais",I.list,S.materiais.length,"Listas de materiais","")]
+    ["materiais",stat("materiais",I.list,S.materiais.length,"Listas de materiais","")],
+    ["recibos",stat("recibos",I.receipt,(S.recibos||[]).length,"Recibos",
+      "Recebido: "+money((S.recibos||[]).filter(function(r){return r.status!=="cancelado"&&r.status!=="pendente";})
+        .reduce(function(a,r){return a+reciboTotals(r).total;},0)))]
   ].filter(function(x){ return podeVer(x[0]); }).map(function(x){ return x[1]; });
   $("dashStats").innerHTML=stats.join("");
   renderCharts();
@@ -1595,10 +1676,55 @@ function renderOrdens(){
       '<button class="btn small primary" data-action="pdf-send" data-kind="ordens" data-id="'+esc(o.id)+'">Enviar PDF ao cliente</button>'+
       '<button class="btn small" data-action="pdf-download" data-kind="ordens" data-id="'+esc(o.id)+'">Baixar PDF</button>'+
       '<button class="btn small" data-action="doc-os" data-id="'+esc(o.id)+'">'+ICON.eye+'Documento</button>'+
+      '<button class="btn small" data-action="os-to-recibo" data-id="'+esc(o.id)+'">Emitir recibo</button>'+
       '<span class="spacer"></span>'+
       '<select class="status-sel" data-status-kind="ordens" data-id="'+esc(o.id)+'" title="Status">'+statusOptions(STATUS_OS,o.status)+'</select>'+
       '<button class="icon-btn" title="Editar" data-action="edit-os" data-id="'+esc(o.id)+'">'+ICON.edit+'</button>'+
       '<button class="icon-btn del" title="Excluir" data-action="del-os" data-id="'+esc(o.id)+'">'+ICON.trash+'</button>'+
+      '</div></article>'; }).join("")+'</div>';
+}
+
+/* ================= recibos ================= */
+function renderRecibos(){
+  var qEl=$("q-recibos"), fEl=$("f-recibos"); if(!qEl || !fEl) return;
+  var q=normBusca(qEl.value), qDig=q.replace(/\D/g,""), st=fEl.value;
+  var todos=S.recibos||[];
+  var list=sorted(todos).filter(function(r){
+    if(st && r.status!==st) return false;
+    if(!q) return true;
+    var texto=normBusca("rec-"+pad(r.numero)+" "+reciboClienteNome(r)+" "+
+      (r.clienteDocumento||"")+" "+(r.referente||"")+" "+(r.formaPagamento||""));
+    if(texto.indexOf(q)>-1) return true;
+    return qDig.length>=3 &&
+      String(r.clienteDocumento||"").replace(/\D/g,"").indexOf(qDig)>-1;
+  });
+  if(!todos.length){ $("list-recibos").innerHTML=emptyState(
+    '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/>',
+    "Nenhum recibo ainda","Emita o primeiro recibo: busque o cliente cadastrado (nome e CPF/CNPJ preenchem sozinhos), adicione os serviços executados e os materiais utilizados e envie o PDF ao cliente.",
+    "new-recibo","Emitir recibo"); return; }
+  if(!list.length){ $("list-recibos").innerHTML=emptyState('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    "Nada encontrado","Nenhum recibo combina com a busca ou o filtro de status."); return; }
+  $("list-recibos").innerHTML='<div class="doc-list">'+list.map(function(r){
+    var t=reciboTotals(r);
+    return '<article class="doc-row"><div class="top"><span class="num">REC-'+pad(r.numero)+'</span>'+
+      '<h3>'+esc(r.referente||"Recibo")+'</h3>'+badge(STATUS_REC,r.status||"pago")+
+      '<span style="flex:1"></span><span class="total">'+money(t.total)+'</span></div>'+
+      '<div class="meta">'+esc(reciboClienteNome(r))+
+      (r.clienteDocumento?' · CPF/CNPJ: '+esc(r.clienteDocumento):'')+
+      ' · emitido em '+fmtDate(r.data||r.criadoEm)+
+      (r.formaPagamento?' · '+esc(r.formaPagamento):'')+
+      ' · '+(r.servicos||[]).length+' serviço(s) · '+(r.materiais||[]).length+' material(is)'+
+      (r.ordemNumero?' · origem: OS-'+pad(r.ordemNumero):'')+'</div>'+
+      '<div class="actions">'+
+      '<button class="btn small wa" data-action="wa-rec" data-id="'+esc(r.id)+'">'+ICON.wa+'Enviar no WhatsApp</button>'+
+      '<button class="btn small primary" data-action="pdf-send" data-kind="recibos" data-id="'+esc(r.id)+'">Enviar PDF ao cliente</button>'+
+      '<button class="btn small" data-action="pdf-download" data-kind="recibos" data-id="'+esc(r.id)+'">Baixar PDF</button>'+
+      '<button class="btn small" data-action="doc-rec" data-id="'+esc(r.id)+'">'+ICON.eye+'Documento</button>'+
+      '<button class="btn small" data-action="copy-rec" data-id="'+esc(r.id)+'">'+ICON.copy+'Copiar texto</button>'+
+      '<span class="spacer"></span>'+
+      '<select class="status-sel" data-status-kind="recibos" data-id="'+esc(r.id)+'" title="Status">'+statusOptions(STATUS_REC,r.status||"pago")+'</select>'+
+      '<button class="icon-btn" title="Editar" data-action="edit-rec" data-id="'+esc(r.id)+'">'+ICON.edit+'</button>'+
+      '<button class="icon-btn del" title="Excluir" data-action="del-rec" data-id="'+esc(r.id)+'">'+ICON.trash+'</button>'+
       '</div></article>'; }).join("")+'</div>';
 }
 
@@ -1663,6 +1789,7 @@ function renderBackupInfo(){
   $("backupInfo").textContent = "Hoje você tem "+S.clientes.length+" cliente(s), "+S.produtos.length+" produto(s), "+
     S.servicos.length+" serviço(s), "+S.orcamentos.length+" orçamento(s), "+S.materiais.length+
     " lista(s) de materiais, "+S.ordens.length+" ordem(ns) de serviço, "+
+    (S.recibos||[]).length+" recibo(s), "+
     (S.agendamentos||[]).length+" visita(s) agendada(s), "+
     (typeof categoriasLista==="function"?categoriasLista().length:0)+" categoria(s) e "+S.usuarios.length+
     " usuário(s) neste aparelho (configurações, logo e fotos incluídas)" +
@@ -1759,6 +1886,15 @@ function pickCliente(btn){
   sel.textContent="Cliente selecionado: "+c.nome+(c.telefone?" — "+c.telefone:"");
   sel.classList.add("ok");
   fecharClienteResults(picker);
+  var formRec=picker.closest('form[data-kind="recibo"]');
+  if(formRec){
+    if(formRec.elements.clienteNome) formRec.elements.clienteNome.value=c.nome||"";
+    if(formRec.elements.clienteDocumento) formRec.elements.clienteDocumento.value=c.documento||"";
+    if(formRec.elements.clienteTelefone) formRec.elements.clienteTelefone.value=c.telefone||"";
+    toast(c.documento
+      ? "Cliente selecionado: nome e CPF/CNPJ preenchidos no recibo."
+      : "Cliente selecionado. Ele não tem CPF/CNPJ no cadastro — preencha no campo abaixo, se quiser no recibo.", false, true);
+  }
   input.focus();
 }
 function requireCliente(kindLabel){
@@ -1906,10 +2042,10 @@ function addCatalogItem(btn){
   setTimeout(function(){ btn.classList.remove("added"); btn.textContent="Adicionar"; },1500);
   toast("✓ "+fmtQtd(qtd)+"× "+nomeCurto+" adicionado"+(somou?" (quantidade somada)":""), false, true);
 }
-function itemsEditorHTML(prefix, kind, itens, withPrice){
+function itemsEditorHTML(prefix, kind, itens, withPrice, titulo){
   var rows=(itens&&itens.length?itens:[{descricao:"",qtd:1,unidade:"un",preco:0}])
     .map(function(i){ return itemRowHTML(i,withPrice); }).join("");
-  return '<div class="items-head"><h3>Itens</h3>'+
+  return '<div class="items-head"><h3>'+esc(titulo||"Itens")+'</h3>'+
     '<button type="button" class="btn small" data-action="add-manual" data-prefix="'+prefix+'" data-price="'+(withPrice?1:0)+'">+ Item manual</button></div>'+
     catalogCardsHTML(prefix, kind, withPrice)+
     '<h4 class="added-head">Itens adicionados</h4>'+
@@ -1957,6 +2093,15 @@ function recalcFormTotals(){
         mao=Math.max(0,num(form.elements.maoDeObra?form.elements.maoDeObra.value:0));
     if($("os-sub")) $("os-sub").textContent=money(sub2);
     if($("os-total")) $("os-total").textContent=money(sub2+mao);
+  }else if(kind==="recibo"){
+    var serv=editorSubtotal("rec-serv"), mat=editorSubtotal("rec-mat");
+    var descR=Math.min(serv+mat, Math.max(0,num(form.elements.desconto?form.elements.desconto.value:0)));
+    var totalR=serv+mat-descR;
+    if($("rec-serv-total")) $("rec-serv-total").textContent=money(serv);
+    if($("rec-mat-total")) $("rec-mat-total").textContent=money(mat);
+    if($("rec-desc")) $("rec-desc").textContent="− "+money(descR);
+    if($("rec-total")) $("rec-total").textContent=money(totalR);
+    if($("rec-extenso")) $("rec-extenso").textContent="Valor por extenso no recibo: "+valorPorExtenso(totalR)+".";
   }
 }
 </script>
@@ -2294,6 +2439,45 @@ function openOrdemForm(id, preset){
   recalcFormTotals();
 }
 
+function openReciboForm(id, preset){
+  var r=id?byId(S.recibos,id):(preset||{});
+  if(!r){ toast("Este recibo não existe mais.", true); return; }
+  var cli=r.clienteId?byId(S.clientes,r.clienteId):null;
+  var nome=r.clienteNome||(cli?cli.nome:"");
+  var documento=r.clienteDocumento||(cli?cli.documento:"")||"";
+  var telefone=r.clienteTelefone||(cli?cli.telefone:"")||"";
+  openModal(id?'Editar <span>recibo</span>':'Emitir <span>recibo</span>',
+  '<form data-kind="recibo" data-id="'+(id||"")+'">'+
+    (r.ordemNumero?'<input type="hidden" name="ordemNumero" value="'+esc(r.ordemNumero)+'" />':'')+
+    '<div class="fgrid">'+
+    field("Cliente cadastrado (busca rápida)", clientePickerHTML(r.clienteId||""), true)+
+    field("Nome do cliente *", inp("clienteNome",nome,'required placeholder="Ex.: Maria Silva ou Condomínio Alphaville"'), true)+
+    field("CPF / CNPJ do cliente", inp("clienteDocumento",documento,'placeholder="000.000.000-00 ou 00.000.000/0001-00"'))+
+    field("WhatsApp do cliente", inp("clienteTelefone",telefone,'inputmode="tel" placeholder="(00) 00000-0000"'))+
+    field("Data de emissão", inp("data",r.data||todayISO(),'type="date"'))+
+    field("Forma de pagamento", sel("formaPagamento",
+      [["Pix","Pix"],["Dinheiro","Dinheiro"],["Cartão de crédito","Cartão de crédito"],
+       ["Cartão de débito","Cartão de débito"],["Transferência","Transferência"],
+       ["Boleto","Boleto"],["Outro","Outro"]], r.formaPagamento||"Pix"))+
+    field("Status", sel("status",Object.keys(STATUS_REC).map(function(k){return [k,STATUS_REC[k][0]];}),r.status||"pago"))+
+    field("Referente a", inp("referente",r.referente,'placeholder="Ex.: instalação de 4 câmeras IP e troca do quadro de distribuição"'), true)+
+  '</div>'+
+  '<p class="hint">Busque o cliente cadastrado para preencher nome, CPF/CNPJ e WhatsApp automaticamente. Se ele não estiver cadastrado, preencha os campos acima manualmente.</p>'+
+  itemsEditorHTML("rec-serv","servicos",r.servicos,true,"Serviços executados")+
+  itemsEditorHTML("rec-mat","produtos",r.materiais,true,"Materiais utilizados")+
+  '<div class="fgrid" style="margin-top:16px">'+
+    field("Desconto (R$)", inp("desconto",r.desconto||0,'type="number" min="0" step="0.01" placeholder="0,00"'))+
+    field("Observações / garantia", inp("obs",r.obs,'placeholder="Ex.: garantia de 90 dias do serviço e 1 ano dos equipamentos"'))+
+  '</div>'+
+  '<div class="totals-box"><div class="trow"><span>Serviços executados</span><b id="rec-serv-total">'+money(0)+'</b></div>'+
+  '<div class="trow"><span>Materiais utilizados</span><b id="rec-mat-total">'+money(0)+'</b></div>'+
+  '<div class="trow"><span>Desconto</span><b id="rec-desc">− '+money(0)+'</b></div>'+
+  '<div class="trow grand"><span>Total recebido</span><span id="rec-total">'+money(0)+'</span></div>'+
+  '<p class="hint" id="rec-extenso" style="margin:8px 0 0"></p></div>'+
+  formActions(id?"Salvar alterações":"Emitir recibo")+'</form>', true);
+  recalcFormTotals();
+}
+
 /* ================= WhatsApp ================= */
 function waNumber(phone){
   var d=String(phone||"").replace(/\D/g,"");
@@ -2362,6 +2546,46 @@ function msgOrdem(o){
   if(osTotal(o)>0) lines.push("*Valor:* "+money(osTotal(o)));
   if(o.descricao) lines.push("", o.descricao);
   lines.push("", "Qualquer imprevisto, avisamos por aqui. Obrigado!");
+  return lines.join("\n")+assinatura();
+}
+function reciboDeclaracao(r){
+  var t=reciboTotals(r), nome=reciboClienteNome(r);
+  var doc=r.clienteDocumento ? ", CPF/CNPJ "+r.clienteDocumento : "";
+  var referente=r.referente
+    ? " referente a "+r.referente
+    : " referente aos serviços executados e materiais utilizados descritos abaixo";
+  if(r.status==="cancelado")
+    return "Recibo cancelado — este documento não comprova pagamento de "+nome+doc+".";
+  if(r.status==="pendente")
+    return "Valor a receber de "+nome+doc+": "+money(t.total)+" ("+valorPorExtenso(t.total)+"),"+
+      referente+". Forma de pagamento combinada: "+(r.formaPagamento||"a combinar")+".";
+  return "Recebemos de "+nome+doc+" a importância de "+money(t.total)+
+    " ("+valorPorExtenso(t.total)+"),"+referente+", paga via "+
+    (r.formaPagamento||"pagamento")+" em "+fmtDate(r.data||r.criadoEm)+
+    ". E, por ser verdade, firmamos o presente recibo.";
+}
+function msgRecibo(r){
+  var t=reciboTotals(r);
+  var lines=["Olá, "+firstName(reciboClienteNome(r))+"! Segue o recibo *REC-"+pad(r.numero)+"* da ProTech:", ""];
+  if(r.referente) lines.push("*Referente a:* "+r.referente, "");
+  if((r.servicos||[]).length){
+    lines.push("*Serviços executados:*");
+    r.servicos.forEach(function(i){
+      lines.push("• "+i.qtd+" "+(i.unidade||"un")+" — "+i.descricao+" — "+money(i.qtd*i.preco)); });
+    lines.push("");
+  }
+  if((r.materiais||[]).length){
+    lines.push("*Materiais utilizados:*");
+    r.materiais.forEach(function(i){
+      lines.push("• "+i.qtd+" "+(i.unidade||"un")+" — "+i.descricao+" — "+money(i.qtd*i.preco)); });
+    lines.push("");
+  }
+  if(t.desc) lines.push("Desconto: − "+money(t.desc));
+  lines.push("*Total: "+money(t.total)+"* ("+valorPorExtenso(t.total)+")");
+  lines.push("Pagamento: "+(r.formaPagamento||"—")+" · "+(STATUS_REC[r.status]?STATUS_REC[r.status][0]:r.status)+
+    " · emitido em "+fmtDate(r.data||r.criadoEm));
+  if(r.obs) lines.push("", r.obs);
+  lines.push("", "Obrigado pela preferência!");
   return lines.join("\n")+assinatura();
 }
 function copyText(text){
@@ -2465,6 +2689,42 @@ function docOrdem(o){
     (o.obs?'<div class="doc-notes">'+esc(o.obs)+'</div>':'')+
     '<div class="doc-sign"><div class="line">Técnico responsável</div><div class="line">Cliente — serviço recebido e conferido</div></div>'+
     '<div class="doc-foot">ProTech Soluções Elétricas e Segurança Eletrônica — obrigado pela preferência.</div>', "ordens", o.id);
+}
+
+function docClienteBoxRecibo(r){
+  var lines=[esc(reciboClienteNome(r))];
+  if(r.clienteDocumento) lines.push("CPF/CNPJ: "+esc(r.clienteDocumento));
+  if(r.clienteTelefone) lines.push("Telefone: "+esc(r.clienteTelefone));
+  var addr=r.clienteEndereco;
+  if(!addr && r.clienteId){ var c=byId(S.clientes,r.clienteId);
+    if(c) addr=[c.endereco,c.cidade].filter(Boolean).join(" · "); }
+  if(addr) lines.push(esc(addr));
+  return '<div class="box"><b class="lbl">Cliente</b>'+lines.join("<br>")+'</div>';
+}
+function docRecibo(r){
+  var t=reciboTotals(r);
+  openDoc(docHeader()+
+    '<div class="doc-title"><h2>Recibo</h2><span class="dnum">REC-'+pad(r.numero)+'</span></div>'+
+    '<div class="doc-parties">'+docClienteBoxRecibo(r)+
+    '<div class="box"><b class="lbl">Detalhes</b>Emitido em '+fmtDate(r.data||r.criadoEm)+
+    '<br>Forma de pagamento: '+esc(r.formaPagamento||"—")+
+    '<br>Status: '+(STATUS_REC[r.status]?STATUS_REC[r.status][0]:r.status)+
+    (r.ordemNumero?'<br>Origem: ordem de serviço OS-'+pad(r.ordemNumero):'')+'</div></div>'+
+    '<p class="doc-decl">'+esc(reciboDeclaracao(r))+'</p>'+
+    ((r.servicos||[]).length?'<h3 class="doc-sec">Serviços executados</h3>'+docItemsTable(r.servicos,true):'')+
+    ((r.materiais||[]).length?'<h3 class="doc-sec">Materiais utilizados</h3>'+docItemsTable(r.materiais,true):'')+
+    '<div class="doc-totals">'+
+    ((r.servicos||[]).length?'<div class="trow"><span>Serviços executados</span><b>'+money(t.serv)+'</b></div>':'')+
+    ((r.materiais||[]).length?'<div class="trow"><span>Materiais utilizados</span><b>'+money(t.mat)+'</b></div>':'')+
+    (t.desc?'<div class="trow"><span>Desconto</span><b>− '+money(t.desc)+'</b></div>':'')+
+    '<div class="trow grand"><span>'+(r.status==="pendente"?"Total a receber":"Total recebido")+'</span><span>'+money(t.total)+'</span></div></div>'+
+    (r.obs?'<div class="doc-notes"><b>Observações / garantia:</b> '+esc(r.obs)+'</div>':'')+
+    '<div class="doc-sign"><div class="line">'+esc(S.config.empresa)+
+    (S.config.responsavel?'<br>'+esc(S.config.responsavel):'')+
+    (S.config.cnpj?'<br>CNPJ/CPF: '+esc(S.config.cnpj):'')+'</div>'+
+    '<div class="line">Cliente: '+esc(reciboClienteNome(r))+
+    (r.clienteDocumento?'<br>CPF/CNPJ: '+esc(r.clienteDocumento):'')+'</div></div>'+
+    '<div class="doc-foot">ProTech Soluções Elétricas e Segurança Eletrônica — obrigado pela preferência.</div>', "recibos", r.id);
 }
 
 /* ================= PDF (gerado no navegador, sem servidor) ================= */
@@ -2590,69 +2850,81 @@ function buildPDFBlob(d){
         text(b[0]+12,ly,wl,11,idx===0,DARK); ly-=15; });
     });
   });
-  y-=boxH+22;
+  y-=boxH+16;
   if(d.titulo){
     pdfWrap(d.titulo,CW,13.5,true).forEach(function(l){ ensure(20); text(M,y,l,13.5,true,DARK); y-=19; });
     y-=4;
   }
   (d.notesBefore||[]).forEach(function(p){
     pdfWrap(p,CW,11,false).forEach(function(l){ ensure(16); text(M,y,l,11,false,[0.27,0.27,0.29]); y-=15; });
-    y-=6;
+    y-=2;
   });
-  /* tabela de itens */
-  if(d.itens && d.itens.length){
-    var descW=d.withPrice?250:380, qtdR=d.withPrice?M+300:PW-M-10,
+  /* tabela(s) de itens — uma só, ou seções (recibo: serviços / materiais) */
+  function drawItemsTable(itens, withPrice){
+    if(!itens || !itens.length) return;
+    var descW=withPrice?250:380, qtdR=withPrice?M+300:PW-M-10,
         unitR=M+390, subR=PW-M-10;
     function tableHead(){
       ensure(30);
       rect(M,y-26,CW,26,DARK);
       text(M+10,y-17,"ITEM",10.5,true,WHITE);
       text(qtdR,y-17,"QTD.",10.5,true,WHITE,"right");
-      if(d.withPrice){
+      if(withPrice){
         text(unitR,y-17,"VALOR UNIT.",10.5,true,WHITE,"right");
         text(subR,y-17,"SUBTOTAL",10.5,true,WHITE,"right");
       }
       y-=26;
     }
     tableHead();
-    d.itens.forEach(function(item,idx){
+    itens.forEach(function(item,idx){
       var lines=pdfWrap(item.descricao,descW-16,11,false);
-      var rowH=Math.max(lines.length*14,14)+13;
+      var rowH=Math.max(lines.length*14,14)+11;
       if(y-rowH<84){ newPage(false); tableHead(); }
       if(idx%2===1) rect(M,y-rowH,CW,rowH,[0.98,0.98,0.985]);
       var ly=y-18;
       lines.forEach(function(l){ text(M+10,ly,l,11,false,DARK); ly-=14; });
       text(qtdR,y-18,item.qtd+" "+(item.unidade||"un"),11,false,DARK,"right");
-      if(d.withPrice){
+      if(withPrice){
         text(unitR,y-18,money(item.preco),11,false,DARK,"right");
         text(subR,y-18,money(item.qtd*item.preco),11,true,DARK,"right");
       }
       y-=rowH;
       hline(M,PW-M,y,LINE,0.7);
     });
-    y-=16;
+    y-=10;
+  }
+  if(d.secoes && d.secoes.length){
+    d.secoes.forEach(function(sec){
+      if(!sec.itens || !sec.itens.length) return;
+      ensure(48);
+      text(M,y,sec.titulo.toUpperCase(),12.5,true,[0.85,0.33,0]);
+      y-=16;
+      drawItemsTable(sec.itens, true);
+    });
+  }else{
+    drawItemsTable(d.itens, d.withPrice);
   }
   /* totais */
   (d.totals||[]).forEach(function(t){
     if(t.grand){
-      ensure(34); y-=2; hline(PW-M-200,PW-M,y+12,ORANGE,2);
-      text(PW-M-200,y-8,t.label,15,true,DARK);
+      ensure(34); y-=2; hline(PW-M-250,PW-M,y+12,ORANGE,2);
+      text(PW-M-250,y-8,t.label,15,true,DARK);
       text(PW-M,y-8,t.value,17,true,[0.85,0.33,0],"right");
       y-=34;
     }else{
       ensure(20);
-      text(PW-M-200,y,t.label,11.5,false,[0.27,0.27,0.29]);
+      text(PW-M-250,y,t.label,11.5,false,[0.27,0.27,0.29]);
       text(PW-M,y,t.value,11.5,true,DARK,"right");
       y-=18;
     }
   });
-  y-=8;
+  y-=4;
   (d.notes||[]).forEach(function(p){
     pdfWrap(p,CW,11,false).forEach(function(l){ ensure(16); text(M,y,l,11,false,[0.27,0.27,0.29]); y-=15; });
-    y-=6;
+    y-=2;
   });
   if(d.signatures){
-    ensure(70); y-=34;
+    ensure(52); y-=28;
     var sw=(CW-36)/2;
     d.signatures.forEach(function(label,i){
       var x=M+i*(sw+36);
@@ -2765,6 +3037,42 @@ function pdfData(kind, id){
         pad(os.numero)+" da ProTech"+(os.data?", agendada para "+fmtDate(os.data):"")+
         ". Qualquer dúvida, é só chamar!" };
   }
+  if(kind==="recibos"){
+    var r=byId(S.recibos,id); if(!r) return null;
+    var tr=reciboTotals(r), nomeR=reciboClienteNome(r);
+    var totalsR=[];
+    if((r.servicos||[]).length) totalsR.push({label:"Serviços executados",value:money(tr.serv)});
+    if((r.materiais||[]).length) totalsR.push({label:"Materiais utilizados",value:money(tr.mat)});
+    if(tr.desc) totalsR.push({label:"Desconto",value:"- "+money(tr.desc)});
+    totalsR.push({label:r.status==="pendente"?"Total a receber":"Total recebido",
+      value:money(tr.total),grand:true});
+    var clienteLinesR=[nomeR];
+    if(r.clienteDocumento) clienteLinesR.push("CPF/CNPJ: "+r.clienteDocumento);
+    if(r.clienteTelefone) clienteLinesR.push("Telefone: "+r.clienteTelefone);
+    var addrR=r.clienteEndereco;
+    if(!addrR && r.clienteId){ var cliR=byId(S.clientes,r.clienteId);
+      if(cliR) addrR=[cliR.endereco,cliR.cidade].filter(Boolean).join(" · "); }
+    if(addrR) clienteLinesR.push(addrR);
+    return { title:"Recibo", numeroLabel:"REC-"+pad(r.numero), clienteId:r.clienteId,
+      clienteTelefone:r.clienteTelefone||"",
+      clienteLines:clienteLinesR,
+      detalhesLines:["Emitido em "+fmtDate(r.data||r.criadoEm),
+        "Forma de pagamento: "+(r.formaPagamento||"—"),
+        "Status: "+(STATUS_REC[r.status]?STATUS_REC[r.status][0]:r.status)]
+        .concat(r.ordemNumero?["Origem: ordem de serviço OS-"+pad(r.ordemNumero)]:[]),
+      titulo:"", notesBefore:[reciboDeclaracao(r)],
+      secoes:[{titulo:"Serviços executados",itens:r.servicos||[]},
+              {titulo:"Materiais utilizados",itens:r.materiais||[]}],
+      totals:totalsR,
+      notes:r.obs?["Observações / garantia: "+r.obs]:[],
+      signatures:[S.config.empresa+(S.config.responsavel?" — "+S.config.responsavel:"")+
+          (S.config.cnpj?" · CNPJ/CPF: "+S.config.cnpj:""),
+        "Cliente: "+nomeR+(r.clienteDocumento?" · CPF/CNPJ: "+r.clienteDocumento:"")],
+      filename:"recibo-REC-"+pad(r.numero)+"-"+slugName(nomeR)+".pdf",
+      shareText:"Olá, "+firstName(nomeR)+"! Segue em anexo o recibo REC-"+pad(r.numero)+
+        " da ProTech, no valor de "+money(tr.total)+
+        (r.referente?", referente a "+r.referente:"")+". Obrigado pela preferência!" };
+  }
   return null;
 }
 function downloadPDF(kind, id){
@@ -2790,8 +3098,11 @@ function sendPDF(kind, id){
   }
   downloadBlob(blob, d.filename, "application/pdf");
   var c=byId(S.clientes,d.clienteId);
-  if(c && c.telefone){
-    sendWhatsApp(d.clienteId, d.shareText);
+  var telPDF=(c && c.telefone) || d.clienteTelefone || "";
+  if(telPDF){
+    if(c && c.telefone) sendWhatsApp(d.clienteId, d.shareText);
+    else { var numPDF=waNumber(telPDF);
+      if(numPDF) window.open("https://wa.me/"+numPDF+"?text="+encodeURIComponent(d.shareText),"_blank"); }
     toast("PDF baixado. Anexe o arquivo na conversa do WhatsApp que abriu.");
   }else{
     toast("PDF baixado. Este cliente não tem WhatsApp cadastrado para abrir a conversa.");
@@ -2806,11 +3117,12 @@ var MODULES = [
   ["painel","Painel"],["clientes","Clientes"],["produtos","Produtos"],["servicos","Serviços"],
   ["categorias","Categorias"],
   ["orcamentos","Orçamentos"],["materiais","Lista de materiais"],["ordens","Ordens de serviço"],
+  ["recibos","Recibos"],
   ["visitas","Visitas agendadas"],["configuracoes","Configurações"],["usuarios","Usuários"]
 ];
 var VIEW_MODULE = { dashboard:"painel", clientes:"clientes", produtos:"produtos", servicos:"servicos",
   categorias:"categorias",
-  orcamentos:"orcamentos", materiais:"materiais", ordens:"ordens", visitas:"visitas",
+  orcamentos:"orcamentos", materiais:"materiais", ordens:"ordens", recibos:"recibos", visitas:"visitas",
   configuracoes:"configuracoes", usuarios:"usuarios", backup:"configuracoes" };
 function permSet(spec){
   var out={};
@@ -2823,15 +3135,15 @@ function permSet(spec){
 }
 var CARGOS = {
   "Administrador": permSet({painel:"vcex",clientes:"vcex",produtos:"vcex",servicos:"vcex",categorias:"vcex",
-    orcamentos:"vcex",materiais:"vcex",ordens:"vcex",visitas:"vcex",configuracoes:"vcex",usuarios:"vcex"}),
+    orcamentos:"vcex",materiais:"vcex",ordens:"vcex",recibos:"vcex",visitas:"vcex",configuracoes:"vcex",usuarios:"vcex"}),
   "Vendedor / Atendimento": permSet({painel:"v",clientes:"vce",produtos:"v",servicos:"v",categorias:"v",
-    orcamentos:"vce",materiais:"vce",ordens:"vc",visitas:"vce"}),
+    orcamentos:"vce",materiais:"vce",ordens:"vc",recibos:"vce",visitas:"vce"}),
   "Técnico": permSet({painel:"v",clientes:"v",produtos:"v",servicos:"v",categorias:"v",
-    orcamentos:"v",materiais:"vce",ordens:"vce",visitas:"ve"}),
+    orcamentos:"v",materiais:"vce",ordens:"vce",recibos:"vce",visitas:"ve"}),
   "Estoquista": permSet({painel:"v",clientes:"v",produtos:"vce",servicos:"v",categorias:"vce",
-    orcamentos:"v",materiais:"vce",ordens:"v",visitas:"v"}),
+    orcamentos:"v",materiais:"vce",ordens:"v",recibos:"v",visitas:"v"}),
   "Financeiro": permSet({painel:"v",clientes:"v",produtos:"v",servicos:"v",categorias:"v",
-    orcamentos:"ve",materiais:"v",ordens:"v",visitas:"v"}),
+    orcamentos:"ve",materiais:"v",ordens:"v",recibos:"vce",visitas:"v"}),
   "Personalizado": permSet({painel:"v"})
 };
 var SESSION_KEY = "protech-sessao-v1";
@@ -2849,18 +3161,20 @@ function currentUser(){
 function setSession(id){
   try{ if(id) localStorage.setItem(SESSION_KEY,id); else localStorage.removeItem(SESSION_KEY); }catch(e){}
 }
-function can(mod, nivel){
-  if(typeof firebaseAtivo==="function" && firebaseAtivo()){
-    var uf=currentUser();
-    if(!uf) return false;
-    if(uf.cargo==="Administrador") return true;
-    return !!(uf.permissoes && uf.permissoes[mod] && uf.permissoes[mod][nivel]);
-  }
-  if(!S.usuarios.length) return true; /* primeiro uso: dono com acesso total */
-  var u=currentUser();
+function permDoUsuario(u, mod, nivel){
   if(!u) return false;
   if(u.cargo==="Administrador") return true;
-  return !!(u.permissoes && u.permissoes[mod] && u.permissoes[mod][nivel]);
+  var p=u.permissoes && u.permissoes[mod];
+  if(p) return !!p[nivel];
+  /* módulo novo (ex.: Recibos) ainda não gravado no perfil: vale o cargo */
+  var preset=CARGOS[u.cargo];
+  return !!(preset && preset[mod] && preset[mod][nivel]);
+}
+function can(mod, nivel){
+  if(typeof firebaseAtivo==="function" && firebaseAtivo())
+    return permDoUsuario(currentUser(), mod, nivel);
+  if(!S.usuarios.length) return true; /* primeiro uso: dono com acesso total */
+  return permDoUsuario(currentUser(), mod, nivel);
 }
 function hashSenha(s){
   var str="protech::"+String(s), h1=5381, h2=52711, i, c;
@@ -2885,6 +3199,10 @@ var ACTION_PERM = {
   "copy-mat":["materiais","ver"], "doc-mat":["materiais","ver"],
   "new-ordem":["ordens","criar"], "edit-os":["ordens","editar"],
   "del-os":["ordens","excluir"], "wa-os":["ordens","ver"], "doc-os":["ordens","ver"],
+  "os-to-recibo":["recibos","criar"],
+  "new-recibo":["recibos","criar"], "edit-rec":["recibos","editar"],
+  "del-rec":["recibos","excluir"], "wa-rec":["recibos","ver"],
+  "copy-rec":["recibos","ver"], "doc-rec":["recibos","ver"],
   "new-visita":["visitas","criar"], "edit-visita":["visitas","editar"],
   "del-visita":["visitas","excluir"], "wa-visita":["visitas","ver"],
   "visita-status":["visitas","editar"], "visita-to-cliente":["clientes","criar"],
@@ -2916,7 +3234,7 @@ function actionPerm(btn){
 }
 function firstAllowedView(){
   var order=["dashboard","clientes","produtos","servicos","categorias","orcamentos","materiais",
-    "ordens","visitas","configuracoes","usuarios","backup"];
+    "ordens","recibos","visitas","configuracoes","usuarios","backup"];
   for(var i=0;i<order.length;i++) if(can(VIEW_MODULE[order[i]],"ver")) return order[i];
   return "dashboard";
 }
@@ -3248,7 +3566,8 @@ function importBackup(file){
       confirmDialog("Importar backup?",
         "Isso substitui <b>todos</b> os dados atuais deste navegador pelos dados do arquivo ("+
         data.clientes.length+" cliente(s), "+data.produtos.length+" produto(s), "+
-        (data.orcamentos||[]).length+" orçamento(s), "+(data.ordens||[]).length+" ordem(ns))"+
+        (data.orcamentos||[]).length+" orçamento(s), "+(data.ordens||[]).length+" ordem(ns), "+
+        (data.recibos||[]).length+" recibo(s))"+
         ((typeof firebaseAtivo==="function" && firebaseAtivo())
           ? " <b>e também atualiza o Firestore</b>, pois a sincronização está ligada. Suas contas e perfis do Firebase são mantidos; usuários do arquivo viram pendentes de conta" : "")+".",
         "Sim, importar", function(){
@@ -3260,7 +3579,7 @@ function importBackup(file){
           (d.servicos||[]).forEach(function(sv){ if(sv.foto && !imgOk.test(sv.foto)) sv.foto=""; });
           d=garantirColecoes(d);
           (d.usuarios||[]).forEach(function(u){ delete u.senha;
-            permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u); });
+            permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u); permissoesRecibosPadrao(u); });
           d.agendamentos.forEach(normalizarVisita);
           if(typeof firebaseAtivo==="function" && firebaseAtivo()){
             var perfisAtuais=cloneObj(S.usuarios||[]);
@@ -3292,7 +3611,7 @@ function importBackup(file){
 function downloadSystemHTML(){
   closeModal();
   var clone=document.documentElement.cloneNode(true);
-  ["list-clientes","list-produtos","list-servicos","list-orcamentos","list-materiais","list-ordens",
+  ["list-clientes","list-produtos","list-servicos","list-orcamentos","list-materiais","list-ordens","list-recibos",
    "list-visitas","list-usuarios","list-categorias","dashStats","dashCharts","dashStock",
    "dashOrdens","dashOrc","dashClientes",
    "dashVisitas","modalCard","docSheet","backupInfo","syncStatusBox","syncChip"]
@@ -3327,6 +3646,14 @@ function exportCSV(kind){
   }else if(kind==="servicos"){
     rows.push(["Nome","Categoria","Cobrança","Preço base","Duração","Descrição","No catálogo público"]);
     S.servicos.forEach(function(s){ rows.push([s.nome,s.categoria,s.cobranca,s.preco,s.duracao,s.descricao,s.exibirCatalogo===false?"Não":"Sim"]); });
+  }else if(kind==="recibos"){
+    rows.push(["Número","Cliente","CPF/CNPJ","Emitido em","Forma de pagamento","Status","Referente a","Serviços (R$)","Materiais (R$)","Desconto (R$)","Total (R$)","Observações"]);
+    sorted(S.recibos||[]).forEach(function(r){ var t=reciboTotals(r);
+      rows.push(["REC-"+pad(r.numero),reciboClienteNome(r),r.clienteDocumento,
+        fmtDate(r.data||r.criadoEm),r.formaPagamento,
+        STATUS_REC[r.status]?STATUS_REC[r.status][0]:r.status,r.referente,
+        t.serv.toFixed(2).replace(".",","),t.mat.toFixed(2).replace(".",","),
+        t.desc.toFixed(2).replace(".",","),t.total.toFixed(2).replace(".",","),r.obs]); });
   }else if(kind==="agendamentos"){
     rows.push(["Nome","WhatsApp","Endereço","Interesse","Data","Horário/Período","Descrição","Status","Origem","Recebida em"]);
     visitasOrdenadas(S.agendamentos||[]).forEach(function(v){
@@ -3414,6 +3741,27 @@ document.addEventListener("click", function(ev){
     case "del-os": deleteItem("ordens",id,"a ordem de serviço"); break;
     case "wa-os": { var os=byId(S.ordens,id); if(os) sendWhatsApp(os.clienteId,msgOrdem(os)); break; }
     case "doc-os": { var os2=byId(S.ordens,id); if(os2) docOrdem(os2); break; }
+
+    case "new-recibo": openReciboForm(null); break;
+    case "edit-rec": openReciboForm(id); break;
+    case "del-rec": deleteItem("recibos",id,"o recibo"); break;
+    case "wa-rec": { var rc=byId(S.recibos,id); if(!rc) break;
+      if(rc.clienteId && byId(S.clientes,rc.clienteId)) sendWhatsApp(rc.clienteId,msgRecibo(rc));
+      else { var numRec=waNumber(rc.clienteTelefone);
+        if(numRec) window.open("https://wa.me/"+numRec+"?text="+encodeURIComponent(msgRecibo(rc)),"_blank");
+        else toast("Este recibo não tem um WhatsApp válido do cliente (com DDD). Edite o recibo e confira o número.", true); }
+      break; }
+    case "copy-rec": { var rc2=byId(S.recibos,id); if(rc2) copyText(msgRecibo(rc2)); break; }
+    case "doc-rec": { var rc3=byId(S.recibos,id); if(rc3) docRecibo(rc3); break; }
+    case "os-to-recibo": { var osr=byId(S.ordens,id); if(!osr) break;
+      openReciboForm(null,{ clienteId:osr.clienteId,
+        referente:(osr.titulo||"Serviço")+" (ordem de serviço OS-"+pad(osr.numero)+")",
+        ordemNumero:osr.numero, data:todayISO(), formaPagamento:"Pix", status:"pago",
+        servicos:[{ descricao:(Number(osr.maoDeObra)>0 ? "Mão de obra — " : "")+(osr.titulo||"Serviço executado"),
+          qtd:1, unidade:"un", preco:Math.max(0,Number(osr.maoDeObra)||0) }],
+        materiais:JSON.parse(JSON.stringify(osr.itens||[])) });
+      toast("Recibo pré-preenchido a partir da ordem OS-"+pad(osr.numero)+". Confira os valores e emita.");
+      break; }
 
     case "new-visita": openVisitaForm(null); break;
     case "edit-visita": openVisitaForm(id); break;
@@ -3670,7 +4018,7 @@ document.addEventListener("change", function(ev){
   if(selEl){
     var kindStatus=selEl.dataset.statusKind;
     var modStatus=kindStatus==="agendamentos"?"visitas":kindStatus;
-    var mapaStatus={ orcamentos:STATUS_ORC, ordens:STATUS_OS,
+    var mapaStatus={ orcamentos:STATUS_ORC, ordens:STATUS_OS, recibos:STATUS_REC,
       agendamentos:STATUS_VISITA }[kindStatus];
     var item=Array.isArray(S[kindStatus])?byId(S[kindStatus], selEl.dataset.id):null;
     if(!can(modStatus,"editar")){
@@ -3804,17 +4152,17 @@ document.addEventListener("keydown", function(ev){
 });
 var RENDER_LISTA = { clientes:renderClientes, produtos:renderProdutos,
   servicos:renderServicos, orcamentos:renderOrcamentos, materiais:renderMateriais,
-  ordens:renderOrdens, visitas:renderVisitas, usuarios:renderUsuarios };
+  ordens:renderOrdens, recibos:renderRecibos, visitas:renderVisitas, usuarios:renderUsuarios };
 function renderLista(k){
   if(RENDER_LISTA[k]) RENDER_LISTA[k]();
   applyPermissions();
 }
-["clientes","produtos","servicos","orcamentos","materiais","ordens","visitas","usuarios"].forEach(function(k){
+["clientes","produtos","servicos","orcamentos","materiais","ordens","recibos","visitas","usuarios"].forEach(function(k){
   var el=$("q-"+k); if(!el) return;
   el.addEventListener("input", debounce(function(){ renderLista(k); }, 160));
 });
 [["f-produtos","produtos"],["f-servicos","servicos"],["f-orcamentos","orcamentos"],
- ["f-ordens","ordens"],["f-visitas","visitas"]].forEach(function(par){
+ ["f-ordens","ordens"],["f-recibos","recibos"],["f-visitas","visitas"]].forEach(function(par){
   var el=$(par[0]); if(el) el.addEventListener("change", function(){ renderLista(par[1]); });
 });
 
@@ -3854,7 +4202,7 @@ document.addEventListener("submit", function(ev){
     return;
   }
   var KIND_MODULE={cliente:"clientes",produto:"produtos",servico:"servicos",
-    orcamento:"orcamentos",material:"materiais",ordem:"ordens",visita:"visitas",
+    orcamento:"orcamentos",material:"materiais",ordem:"ordens",recibo:"recibos",visita:"visitas",
     usuario:"usuarios",categoria:"categorias"};
   if(KIND_MODULE[kind] && !can(KIND_MODULE[kind], id?"editar":"criar")){
     toast("Seu cargo não tem permissão para isso.", true); return;
@@ -3960,6 +4308,42 @@ document.addEventListener("submit", function(ev){
           if(visitaOS.status==="pendente") visitaOS.status="confirmada"; } } }
     save(); closeModal(); renderAll(); showView("ordens");
     toast(id?"Ordem atualizada.":"Ordem OS-"+pad(os.numero)+" criada.");
+  }
+  else if(kind==="recibo"){
+    if(!v("clienteNome")){ toast("Informe o nome do cliente do recibo.", true); return; }
+    var docDigitos=v("clienteDocumento").replace(/\D/g,"");
+    if(v("clienteDocumento") && docDigitos.length!==11 && docDigitos.length!==14){
+      toast("CPF/CNPJ do cliente inválido — confira os números (CPF tem 11 dígitos, CNPJ tem 14).", true); return; }
+    if(v("clienteTelefone") && !telefoneValido(v("clienteTelefone"))){
+      toast("WhatsApp do cliente inválido — informe com DDD, ex.: (95) 99999-9999.", true); return; }
+    if(v("data") && !dataValidaISO(v("data"))){
+      toast("Data de emissão inválida.", true); return; }
+    var servicosR=collectItems("rec-serv"), materiaisR=collectItems("rec-mat");
+    if(!servicosR.length && !materiaisR.length){
+      toast("Adicione pelo menos um serviço executado ou material utilizado.", true); return; }
+    var cliRec=v("clienteId")?byId(S.clientes,v("clienteId")):null;
+    var rec={ clienteId:cliRec?cliRec.id:"",
+      clienteNome:v("clienteNome"), clienteDocumento:v("clienteDocumento"),
+      clienteTelefone:v("clienteTelefone"),
+      clienteEndereco:cliRec?[cliRec.endereco,cliRec.cidade].filter(Boolean).join(" · "):"",
+      referente:v("referente"), data:v("data")||todayISO(),
+      formaPagamento:v("formaPagamento")||"Pix",
+      status:STATUS_REC[v("status")]?v("status"):"pago",
+      desconto:Math.max(0,num(v("desconto"))), obs:v("obs"),
+      servicos:servicosR, materiais:materiaisR };
+    if(v("ordemNumero")) rec.ordemNumero=Number(v("ordemNumero"))||v("ordemNumero");
+    if(!(reciboTotals(rec).total>0)){
+      toast("Informe os valores dos serviços/materiais — o total do recibo precisa ser maior que zero.", true); return; }
+    var salvoRec;
+    if(id){ var alvoRec=byId(S.recibos,id);
+      if(!alvoRec){ toast("Este recibo não existe mais. Feche e tente de novo.", true); return; }
+      Object.assign(alvoRec, rec); salvoRec=alvoRec; }
+    else { rec.id=uid(); rec.numero=S.seq.rec++; rec.criadoEm=todayISO();
+      S.recibos.push(rec); salvoRec=rec; }
+    save(); closeModal(); renderAll(); showView("recibos");
+    docRecibo(salvoRec);
+    toast(id ? "Recibo REC-"+pad(salvoRec.numero)+" atualizado. Baixe ou envie o PDF ao cliente."
+             : "Recibo REC-"+pad(salvoRec.numero)+" emitido. Baixe ou envie o PDF ao cliente.", false, true);
   }
   else if(kind==="visita"){
     if(!v("nome")){ toast("Informe o nome do cliente da visita.", true); return; }
@@ -4072,7 +4456,7 @@ var FIREBASE_CONFIG_PADRAO = {
 };
 var CATALOGO_BASE = "https://protecheletricabv.github.io/protech-sistema/catalogo.html";
 var SISTEMA_BASE = "https://protecheletricabv.github.io/protech-sistema/";
-var FB_COLECOES_DADOS = ["clientes","produtos","servicos","orcamentos","materiais","ordens","agendamentos"];
+var FB_COLECOES_DADOS = ["clientes","produtos","servicos","orcamentos","materiais","ordens","recibos","agendamentos"];
 var FB_LIMITE_IMAGEM = 750000; /* caracteres do dataURL: bem abaixo de 1 MB por documento */
 var fbCfg = loadFbCfg();
 var syncStatus = { estado:"local", msg:"" };
@@ -4307,10 +4691,11 @@ service cloud.firestore {
     match /sistema/contadores {
       allow read: if ativo();
       allow create, update: if ativo() &&
-        request.resource.data.keys().hasOnly(['orc','mat','os','atualizadoEm']) &&
+        request.resource.data.keys().hasOnly(['orc','mat','os','rec','atualizadoEm']) &&
         request.resource.data.get('orc', 1) is number &&
         request.resource.data.get('mat', 1) is number &&
-        request.resource.data.get('os', 1) is number;
+        request.resource.data.get('os', 1) is number &&
+        request.resource.data.get('rec', 1) is number;
       allow delete: if admin();
     }
     match /sistema/{doc} {
@@ -4368,6 +4753,12 @@ service cloud.firestore {
       allow create: if pode('ordens', 'criar');
       allow update: if pode('ordens', 'editar');
       allow delete: if pode('ordens', 'excluir');
+    }
+    match /recibos/{id} {
+      allow read: if pode('recibos', 'ver');
+      allow create: if pode('recibos', 'criar');
+      allow update: if pode('recibos', 'editar');
+      allow delete: if pode('recibos', 'excluir');
     }
     match /agendamentos/{id} {
       allow read: if pode('visitas', 'ver');
@@ -4602,7 +4993,7 @@ function atualizarCaixaMigracao(){
   }
   if(fbBootstrapExiste === false){
     if(titulo) titulo.textContent = "Criar o administrador e migrar os dados";
-    if(texto) texto.innerHTML = "Ainda não há administrador neste projeto Firebase. Informe nome, <b>e-mail</b> e uma <b>senha com pelo menos 6 caracteres</b>: o sistema cria a conta no Firebase Authentication, o perfil de administrador no Firestore e envia os dados deste aparelho (clientes, produtos, serviços, categorias, orçamentos, materiais, ordens, visitas e configurações). Nada é apagado daqui.";
+    if(texto) texto.innerHTML = "Ainda não há administrador neste projeto Firebase. Informe nome, <b>e-mail</b> e uma <b>senha com pelo menos 6 caracteres</b>: o sistema cria a conta no Firebase Authentication, o perfil de administrador no Firestore e envia os dados deste aparelho (clientes, produtos, serviços, categorias, orçamentos, materiais, ordens, recibos, visitas e configurações). Nada é apagado daqui.";
   }else{
     if(titulo) titulo.textContent = "Entrar no Firebase e migrar os dados deste aparelho";
     if(texto) texto.innerHTML = "Este projeto já tem administrador (ou ainda não foi possível confirmar). Entre com o <b>e-mail e a senha do Firebase</b>: os dados deste aparelho são juntados aos do Firestore na primeira sincronização, sem apagar nada daqui. Se ainda não criou o administrador, use o botão <b>Criar administrador e migrar</b>.";
@@ -5013,6 +5404,8 @@ function registroParaFirestore(colecao, r){
   }
   if(colecao === "orcamentos" || colecao === "materiais" || colecao === "ordens")
     c.clienteNome = clienteNome(c.clienteId);
+  if(colecao === "recibos" && !c.clienteNome && c.clienteId)
+    c.clienteNome = clienteNome(c.clienteId);
   return c;
 }
 function perfilParaFirestore(u){
@@ -5185,7 +5578,7 @@ function prepararAlteracoesSync(){
   }
   if(seqMudou)
     ops.push(opSet("sistema", "contadores",
-      { orc:S.seq.orc, mat:S.seq.mat, os:S.seq.os, atualizadoEm:agora }));
+      { orc:S.seq.orc, mat:S.seq.mat, os:S.seq.os, rec:S.seq.rec, atualizadoEm:agora }));
   if(ops.length && syncConfigurado() && fbUser && perfilAtual)
     enfileirarOpsFirestore(ops);
   updateSyncUI();
@@ -5438,7 +5831,7 @@ function mesclarLocalRemoto(remoto){
   }
   if(mapaImagens.logo && !S.config.logo) S.config.logo = mapaImagens.logo;
   if(remoto.contadores){
-    ["orc","mat","os"].forEach(function(k){
+    ["orc","mat","os","rec"].forEach(function(k){
       S.seq[k] = Math.max(Number(S.seq[k]) || 1, Number(remoto.contadores[k]) || 1);
     });
   }
@@ -5495,7 +5888,7 @@ function mesclarLocalRemoto(remoto){
   (S.agendamentos || []).forEach(normalizarVisita);
   (S.servicos || []).forEach(limparServico);
   (S.usuarios || []).forEach(function(u){
-    permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u);
+    permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u); permissoesRecibosPadrao(u);
   });
   var meu = byId(S.usuarios, perfilAtual ? perfilAtual.id : "");
   if(meu) perfilAtual = meu;
@@ -5542,12 +5935,13 @@ function construirOpsContraRemoto(remoto, forcarTudo){
   if(forcarTudo || !remoto.config ||
      !mesmoObj(semAtualizado(remoto.config), semAtualizado(docConfig)))
     ops.push(opSet("configuracoes", "empresa", docConfig));
-  var docContadores = { orc:S.seq.orc, mat:S.seq.mat, os:S.seq.os,
+  var docContadores = { orc:S.seq.orc, mat:S.seq.mat, os:S.seq.os, rec:S.seq.rec,
     atualizadoEm:agoraISO() };
   if(forcarTudo || !remoto.contadores ||
      Number(remoto.contadores.orc) !== S.seq.orc ||
      Number(remoto.contadores.mat) !== S.seq.mat ||
-     Number(remoto.contadores.os) !== S.seq.os)
+     Number(remoto.contadores.os) !== S.seq.os ||
+     Number(remoto.contadores.rec || 1) !== S.seq.rec)
     ops.push(opSet("sistema", "contadores", docContadores));
   var imagens = imagensEsperadas();
   Object.keys(imagens).forEach(function(id){
@@ -5714,7 +6108,7 @@ function iniciarListenersFirestore(){
   fbListeners.push(fs.onSnapshot(fs.doc(fbDb, "sistema", "contadores"), function(snap){
     if(!snap || !snap.exists || !snap.exists()) return;
     var rc = snap.data() || {};
-    ["orc","mat","os"].forEach(function(k){
+    ["orc","mat","os","rec"].forEach(function(k){
       S.seq[k] = Math.max(Number(S.seq[k]) || 1, Number(rc[k]) || 1);
     });
     aplicarRemotoNaTela();
