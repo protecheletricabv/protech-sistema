@@ -237,7 +237,8 @@ select.status-sel{padding:7px 10px;border:1px solid var(--border);border-radius:
 .items-head h3{margin:0;font-size:22px;flex:1}
 .catalog-box{margin-bottom:6px}
 .catalog-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
-.catalog-tools .search{max-width:340px}
+.catalog-tools .search{flex:1 1 260px;max-width:460px}
+.catalog-cat-filter{padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--bg);min-height:44px;font-weight:600;max-width:100%}
 .catalog-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;
   max-height:392px;overflow-y:auto;padding:2px 2px 6px;margin-bottom:8px}
 .cat-card{background:var(--bg);border:1px solid var(--border);border-radius:13px;padding:12px;
@@ -260,6 +261,19 @@ select.status-sel{padding:7px 10px;border:1px solid var(--border);border-radius:
 .cat-add{flex:1;justify-content:center;min-height:44px}
 .cat-add.added,.cat-add.added:hover{background:var(--green);border-color:var(--green);color:#fff}
 .cat-none{color:var(--muted);font-size:14.5px;margin:4px 0 10px}
+.cliente-picker{position:relative;z-index:20}
+.cliente-results{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:var(--card);
+  border:1px solid var(--border-strong);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.28);
+  max-height:272px;overflow-y:auto;padding:6px}
+.cliente-results[hidden]{display:none}
+.cliente-option{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;
+  padding:10px 12px;min-height:48px;color:var(--text)}
+.cliente-option:hover,.cliente-option:focus-visible{background:var(--orange-soft);outline:none}
+.cliente-option .co-name{display:block;font-weight:700;line-height:1.25}
+.cliente-option .co-meta{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:1px}
+.cliente-empty{padding:12px;color:var(--muted);font-size:14px;line-height:1.45}
+.cliente-selected{font-size:13px;color:var(--muted);line-height:1.4}
+.cliente-selected.ok{color:var(--green-text);font-weight:700}
 .cat-empty{border:1.5px dashed var(--border);border-radius:13px;padding:20px;text-align:center;color:var(--muted);line-height:1.5;margin-bottom:12px}
 .added-head{margin:14px 0 8px;font-size:16px;font-weight:700}
 .item-row{border-radius:10px}
@@ -332,10 +346,11 @@ table.doc-table .r{text-align:right;white-space:nowrap}
 .bk-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .steps{margin:0;padding-left:22px;line-height:1.75;font-size:15.5px}
 .steps code{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:1px 7px;font-size:14px}
-#toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  transform:translate(-50%,80px);background:#26262a;color:#fff;border:1px solid var(--border);padding:13px 20px;border-radius:12px;font-weight:600;
-  box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:90;transition:transform .25s ease;max-width:min(92vw,480px);text-align:center}
-#toast.show{transform:translate(-50%,0)}
+#toast{position:fixed;top:16px;right:16px;
+  transform:translateY(-14px);opacity:0;visibility:hidden;pointer-events:none;background:#26262a;color:#fff;border:1px solid var(--border);padding:13px 18px;border-radius:12px;font-weight:600;
+  box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:120;transition:transform .25s ease,opacity .25s ease,visibility .25s;max-width:min(calc(100vw - 32px),420px);text-align:left;line-height:1.4}
+#toast.show{transform:translateY(0);opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
 #toast.err{background:var(--red)}
 #toast.ok{background:var(--green);border-color:var(--green);color:#fff;font-size:16px;padding:15px 22px}
 
@@ -526,7 +541,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
       <button data-action="nav" data-view="servicos"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Serviços<span class="count" id="cnt-servicos">0</span></button>
       <button data-action="nav" data-view="categorias"><svg class="ic" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>Categorias<span class="count" id="cnt-categorias">0</span></button>
       <button data-action="nav" data-view="orcamentos"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Orçamentos<span class="count" id="cnt-orcamentos">0</span></button>
-      <button data-action="nav" data-view="materiais"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Materiais<span class="count" id="cnt-materiais">0</span></button>
+      <button data-action="nav" data-view="materiais"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Lista de materiais<span class="count" id="cnt-materiais">0</span></button>
       <button data-action="nav" data-view="ordens"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Ordens de serviço<span class="count" id="cnt-ordens">0</span></button>
       <button data-action="nav" data-view="visitas"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>Visitas agendadas<span class="count" id="cnt-visitas" title="Visitas pendentes">0</span></button>
       <button data-action="nav" data-view="configuracoes"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="m4.9 4.9 2.1 2.1"/><path d="m17 17 2.1 2.1"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="m4.9 19.1 2.1-2.1"/><path d="m17 7 2.1-2.1"/></svg>Configurações</button>
@@ -589,7 +604,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
         <button class="btn ghost" data-action="csv" data-kind="produtos">Exportar CSV</button>
         <button class="btn primary" data-action="new-produto"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Novo produto</button></div>
       <div class="toolbar"><div class="search"><svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="q-produtos" type="search" placeholder="Buscar por nome, marca, categoria ou código…" /></div>
+        <input id="q-produtos" type="search" placeholder="Buscar por nome, descrição, código ou categoria…" /></div>
         <select class="filter" id="f-produtos"><option value="">Todas as categorias</option></select></div>
       <div id="list-produtos"></div>
     </section>
@@ -645,7 +660,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
 
     <!-- MATERIAIS -->
     <section class="view" id="view-materiais">
-      <div class="vhead"><div><h1>Lista de materiais</h1><p>Lista para o cliente comprar ou para você separar o material da obra. Envie pelo WhatsApp, em texto ou PDF.</p></div>
+      <div class="vhead"><div><h1>Lista de materiais</h1><p>Monte a lista para o cliente comprar em outro fornecedor: busque o cliente cadastrado, adicione os materiais pelos cards e envie pelo WhatsApp, em texto ou PDF.</p></div>
         <div class="spacer"></div>
         <button class="btn primary" data-action="new-material"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Nova lista</button></div>
       <div class="toolbar"><div class="search"><svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -1060,6 +1075,9 @@ function fmtDate(iso){ if(!iso || !dataValidaISO(iso)) return "—";
 function byId(list,id){ for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return null; }
 function clienteNome(id){ var c=byId(S.clientes,id); return c?c.nome:"Cliente removido"; }
 function sorted(list){ return list.slice().sort(function(a,b){ return String(b.criadoEm||"").localeCompare(String(a.criadoEm||"")); }); }
+function normBusca(v){
+  return String(v==null?"":v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
 
 var toastTimer=null;
 function toast(msg, isErr, isOk){ var t=$("toast"); t.textContent=msg; t.className="show"+(isErr?" err":(isOk?" ok":""));
@@ -1424,10 +1442,10 @@ function fillCategoryFilter(selId, list){
 }
 function renderProdutos(){
   fillCategoryFilter("f-produtos", S.produtos);
-  var q=($("q-produtos").value||"").toLowerCase(), cat=$("f-produtos").value;
+  var q=normBusca($("q-produtos").value), cat=$("f-produtos").value;
   var list=sorted(S.produtos).filter(function(p){
     return (!cat||p.categoria===cat) && (!q ||
-      (p.nome+" "+(p.marca||"")+" "+(p.categoria||"")+" "+(p.codigo||"")).toLowerCase().indexOf(q)>-1); });
+      normBusca(p.nome+" "+(p.descricao||"")+" "+(p.marca||"")+" "+(p.categoria||"")+" "+(p.codigo||"")).indexOf(q)>-1); });
   if(!S.produtos.length){ $("list-produtos").innerHTML=emptyState(
     '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
     "Nenhum produto ainda","Cadastre cabos, disjuntores, câmeras, alarmes e demais materiais com preço e estoque.",
@@ -1440,6 +1458,7 @@ function renderProdutos(){
       '<div style="display:flex;gap:8px;align-items:flex-start"><h3 style="flex:1">'+esc(p.nome)+'</h3>'+
       (p.categoria?'<span class="tag">'+esc(p.categoria)+'</span>':'')+'</div>'+
       '<div class="meta">'+[p.marca,p.codigo?("Cód. "+p.codigo):""].filter(Boolean).map(esc).join(" · ")+'</div>'+
+      (p.descricao?'<div class="meta">'+esc(p.descricao)+'</div>':'')+
       '<div style="display:flex;align-items:baseline;gap:10px;margin-top:10px"><span class="price">'+money(p.precoVenda)+'</span>'+
       '<span class="meta">/ '+esc(p.unidade||"un")+(Number(p.precoCusto)?' · custo '+money(p.precoCusto):'')+'</span></div>'+
       '<div class="actions"><span class="stock'+(low?" low":"")+'">Estoque: '+est+' '+esc(p.unidade||"un")+(low?" (baixo)":"")+'</span>'+
@@ -1522,7 +1541,7 @@ function renderMateriais(){
     return !q || ("lm-"+pad(m.numero)+" "+clienteNome(m.clienteId)+" "+(m.titulo||"")).toLowerCase().indexOf(q)>-1; });
   if(!S.materiais.length){ $("list-materiais").innerHTML=emptyState(
     '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
-    "Nenhuma lista ainda","Monte a lista de materiais da obra e envie para o cliente pelo WhatsApp, com ou sem preços.",
+    "Nenhuma lista ainda","Monte a lista de materiais para o cliente comprar em outro fornecedor e envie pelo WhatsApp, com ou sem preços.",
     "new-material","Criar lista de materiais"); return; }
   if(!list.length){ $("list-materiais").innerHTML=emptyState('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     "Nada encontrado","Nenhuma lista combina com a busca."); return; }
@@ -1682,6 +1701,60 @@ function clienteOptions(cur){
       return '<option value="'+esc(c.id)+'"'+(c.id===cur?" selected":"")+'>'+esc(c.nome)+
         (c.telefone?" — "+esc(c.telefone):"")+'</option>'; }).join("")+'</select>';
 }
+function clientePickerHTML(cur){
+  var c=cur?byId(S.clientes,cur):null;
+  return '<div class="cliente-picker" data-selected-name="'+esc(c?c.nome:"")+'">'+
+    '<input type="hidden" name="clienteId" value="'+esc(c?c.id:"")+'" />'+
+    '<input class="cliente-search" type="search" autocomplete="off" role="combobox" aria-expanded="false" '+
+      'placeholder="Buscar cliente por nome, telefone ou CPF/CNPJ…" value="'+esc(c?c.nome:"")+'" '+
+      'aria-label="Buscar cliente cadastrado" />'+
+    '<div class="cliente-results" role="listbox" hidden></div>'+
+    '<div class="cliente-selected'+(c?" ok":"")+'">'+
+      (c ? "Cliente selecionado: "+esc(c.nome)+(c.telefone?" — "+esc(c.telefone):"")
+         : "Busque e toque no nome do cliente cadastrado.")+'</div></div>';
+}
+function clienteMeta(c){
+  return [c.telefone,c.documento,c.cidade].filter(Boolean).join(" · ");
+}
+function renderClienteResults(picker, q){
+  var box=picker.querySelector(".cliente-results"); if(!box) return;
+  var termo=normBusca(q), digitos=String(q||"").replace(/\D/g,"");
+  var list=byNome(S.clientes).filter(function(c){
+    if(!termo) return true;
+    var texto=normBusca(c.nome+" "+(c.telefone||"")+" "+(c.documento||"")+" "+(c.email||"")+" "+(c.cidade||"")+" "+(c.endereco||""));
+    if(texto.indexOf(termo)>-1) return true;
+    return digitos.length>=3 &&
+      String((c.telefone||"")+(c.documento||"")).replace(/\D/g,"").indexOf(digitos)>-1;
+  });
+  box.innerHTML = list.length
+    ? list.slice(0,50).map(function(c){
+        return '<button type="button" class="cliente-option" role="option" data-action="cliente-pick" data-id="'+esc(c.id)+'">'+
+          '<span class="co-name">'+esc(c.nome)+'</span>'+
+          (clienteMeta(c)?'<span class="co-meta">'+esc(clienteMeta(c))+'</span>':'')+'</button>';
+      }).join("") + (list.length>50?'<div class="cliente-empty">Mostrando os 50 primeiros — refine a busca.</div>':"")
+    : '<div class="cliente-empty">Nenhum cliente encontrado para essa busca. Confira o nome ou cadastre o cliente em <b>Clientes</b>.</div>';
+  box.hidden=false;
+  var input=picker.querySelector(".cliente-search");
+  if(input) input.setAttribute("aria-expanded","true");
+}
+function fecharClienteResults(picker){
+  if(!picker) return;
+  var box=picker.querySelector(".cliente-results"); if(box) box.hidden=true;
+  var input=picker.querySelector(".cliente-search");
+  if(input) input.setAttribute("aria-expanded","false");
+}
+function pickCliente(btn){
+  var picker=btn.closest(".cliente-picker"), c=byId(S.clientes,btn.dataset.id);
+  if(!picker || !c) return;
+  picker.querySelector('input[name="clienteId"]').value=c.id;
+  picker.dataset.selectedName=c.nome;
+  var input=picker.querySelector(".cliente-search"); input.value=c.nome;
+  var sel=picker.querySelector(".cliente-selected");
+  sel.textContent="Cliente selecionado: "+c.nome+(c.telefone?" — "+c.telefone:"");
+  sel.classList.add("ok");
+  fecharClienteResults(picker);
+  input.focus();
+}
 function requireCliente(kindLabel){
   if(S.clientes.length) return true;
   toast("Cadastre um cliente antes de criar "+kindLabel+".", true);
@@ -1702,17 +1775,18 @@ function catalogCardHTML(prefix, tipo, x, withPrice, showKind){
     meta=[x.categoria,x.marca,x.codigo?("Cód. "+x.codigo):""].filter(Boolean).join(" · ");
     preco=money(x.precoVenda)+' <span class="cat-unit">/ '+esc(x.unidade||"un")+'</span>';
     var est=Number(x.estoque)||0, low=est<=(Number(x.estoqueMinimo)||0);
-    extra='<div class="cat-stock'+(low?" low":"")+'">Estoque: '+fmtQtd(est)+' '+esc(x.unidade||"un")+(low?" (baixo)":"")+'</div>';
-    busca=(nome+" "+(x.marca||"")+" "+(x.categoria||"")+" "+(x.codigo||"")).toLowerCase();
+    extra=(x.descricao?'<div class="cat-meta">'+esc(x.descricao)+'</div>':'')+
+      '<div class="cat-stock'+(low?" low":"")+'">Estoque: '+fmtQtd(est)+' '+esc(x.unidade||"un")+(low?" (baixo)":"")+'</div>';
+    busca=normBusca(nome+" "+(x.descricao||"")+" "+(x.marca||"")+" "+(x.categoria||"")+" "+(x.codigo||""));
   }else{
     meta=[x.categoria,x.duracao?("Duração: "+x.duracao):""].filter(Boolean).join(" · ");
     preco=Number(x.preco)
       ? money(x.preco)+' <span class="cat-unit">'+esc(x.cobranca||"preço fixo")+'</span>'
       : 'Sob consulta';
     if(x.descricao) extra='<div class="cat-meta">'+esc(x.descricao)+'</div>';
-    busca=(nome+" "+(x.categoria||"")+" "+(x.descricao||"")).toLowerCase();
+    busca=normBusca(nome+" "+(x.categoria||"")+" "+(x.descricao||""));
   }
-  return '<article class="cat-card" data-search="'+esc(busca)+'">'+
+  return '<article class="cat-card" data-search="'+esc(busca)+'" data-categoria="'+esc(normBusca(x.categoria||""))+'">'+
     (x.foto ? '<img class="cat-photo" loading="lazy" decoding="async" src="'+esc(x.foto)+'" alt="Foto de '+esc(nome)+'" />' : '')+
     '<div class="cat-top"><h4>'+esc(nome)+'</h4>'+
     (showKind?'<span class="tag">'+(isProd?"Produto":"Serviço")+'</span>':'')+'</div>'+
@@ -1740,21 +1814,42 @@ function catalogCardsHTML(prefix, kind, withPrice){
              : "Nenhum produto ou serviço cadastrado ainda. Cadastre em <b>Produtos</b> e <b>Serviços</b>";
     return '<div class="cat-empty">'+oQue+' para escolher pelos cards — ou use o botão <b>+ Item manual</b>.</div>';
   }
-  var placeholder = kind==="produtos" ? "Buscar produto…" : kind==="servicos" ? "Buscar serviço…" : "Buscar produto ou serviço…";
+  var placeholder = "Buscar por nome, descrição, código ou categoria…";
+  var cats=[], vistos={};
+  ((kind==="servicos"?[]:S.produtos).concat(kind==="produtos"?[]:S.servicos)).forEach(function(x){
+    var cat=String(x.categoria||"").trim();
+    if(cat && !vistos[normBusca(cat)]){ vistos[normBusca(cat)]=1; cats.push(cat); }
+  });
+  cats.sort(function(a,b){ return a.localeCompare(b,"pt-BR"); });
+  var catFilter = cats.length
+    ? '<select class="catalog-cat-filter" data-prefix="'+prefix+'" aria-label="Filtrar por categoria">'+
+        '<option value="">Todas as categorias</option>'+
+        cats.map(function(cat){ return '<option value="'+esc(normBusca(cat))+'">'+esc(cat)+'</option>'; }).join("")+
+      '</select>'
+    : "";
   return '<div class="catalog-box">'+
     '<div class="catalog-tools"><div class="search">'+
       '<svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'+
       '<input class="catalog-search" type="search" placeholder="'+placeholder+'" data-prefix="'+prefix+'" aria-label="'+placeholder+'" /></div>'+
+      catFilter+
       '<span class="hint">Escolha a quantidade no card e toque em <b>Adicionar</b>.</span></div>'+
     '<div class="catalog-cards" id="'+prefix+'-catalog-cards">'+cards.join("")+'</div>'+
     '<p class="cat-none" id="'+prefix+'-catalog-none" hidden>Nada encontrado para essa busca.</p></div>';
 }
 function filterCatalogCards(prefix, q){
   var box=$(prefix+"-catalog-cards"); if(!box) return;
-  q=String(q||"").toLowerCase().trim();
+  var tools=box.closest(".catalog-box");
+  if(q==null && tools){
+    var inp=tools.querySelector(".catalog-search"); q=inp?inp.value:"";
+  }
+  var catSel=tools?tools.querySelector(".catalog-cat-filter"):null;
+  var cat=catSel?catSel.value:"";
+  var termos=normBusca(q).split(/\s+/).filter(Boolean);
   var visible=0;
   box.querySelectorAll(".cat-card").forEach(function(card){
-    var show=!q || (card.dataset.search||"").indexOf(q)>-1;
+    var busca=card.dataset.search||"";
+    var show=(!cat || (card.dataset.categoria||"")===cat) &&
+      termos.every(function(termo){ return busca.indexOf(termo)>-1; });
     card.style.display=show?"":"none"; if(show) visible++;
   });
   var none=$(prefix+"-catalog-none"); if(none) none.hidden=visible>0;
@@ -2066,6 +2161,7 @@ function openProdutoForm(id){
     field("Preço de venda (R$) *", inp("precoVenda",p.precoVenda||"",'type="number" min="0" step="0.01" required placeholder="0,00"'))+
     field("Estoque atual", inp("estoque",p.estoque==null?0:p.estoque,'type="number" min="0" step="any" placeholder="0"'))+
     field("Estoque mínimo (alerta)", inp("estoqueMinimo",p.estoqueMinimo==null?1:p.estoqueMinimo,'type="number" min="0" step="any"'))+
+    field("Descrição", '<textarea name="descricao" placeholder="Ex.: cabo flexível antichama, rolo com 100 m, cor azul — ajuda na busca rápida da lista e do orçamento">'+esc(p.descricao||"")+'</textarea>', true)+
 '<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(p.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome, foto e preço de venda — nunca o custo nem o estoque exato)</span></label>'+
     field("Foto do produto",
       fotoPickerHTML("A foto é reduzida automaticamente antes de salvar e aparece no catálogo público."), true)+
@@ -2134,7 +2230,7 @@ function openOrcamentoForm(id, clientePreset){
   var o=id?byId(S.orcamentos,id):{ status:"rascunho", desconto:0, validade:addDaysISO(todayISO(),15), itens:[], clienteId:clientePreset||"" };
   openModal(id?'Editar <span>orçamento</span>':'Novo <span>orçamento</span>',
   '<form data-kind="orcamento" data-id="'+(id||"")+'"><div class="fgrid">'+
-    field("Cliente *", clienteOptions(o.clienteId))+
+    field("Cliente *", clientePickerHTML(o.clienteId))+
     field("Status", sel("status",Object.keys(STATUS_ORC).map(function(k){return [k,STATUS_ORC[k][0]];}),o.status))+
     field("Título do orçamento", inp("titulo",o.titulo,'placeholder="Ex.: Instalação de CFTV — 4 câmeras"'), true)+
     field("Válido até", inp("validade",o.validade,'type="date"'))+
@@ -2155,7 +2251,7 @@ function openMaterialForm(id, preset){
   var m=id?byId(S.materiais,id):(preset||{ mostrarPrecos:false, itens:[] });
   openModal(id?'Editar <span>lista de materiais</span>':'Nova <span>lista de materiais</span>',
   '<form data-kind="material" data-id="'+(id||"")+'"><div class="fgrid">'+
-    field("Cliente *", clienteOptions(m.clienteId))+
+    field("Cliente *", clientePickerHTML(m.clienteId))+
     field("Obra / Título", inp("titulo",m.titulo,'placeholder="Ex.: Reforma da cozinha — materiais elétricos"'))+
   '</div>'+
   itemsEditorHTML("mat","produtos",m.itens,true)+
@@ -3220,8 +3316,8 @@ function exportCSV(kind){
     rows.push(["Nome","Tipo","CPF/CNPJ","Telefone","E-mail","Endereço","Cidade","Observações"]);
     S.clientes.forEach(function(c){ rows.push([c.nome,c.tipo==="pj"?"Empresa":"Pessoa física",c.documento,c.telefone,c.email,c.endereco,c.cidade,c.obs]); });
   }else if(kind==="produtos"){
-    rows.push(["Nome","Categoria","Marca","Código","Unidade","Custo","Venda","Estoque","Estoque mínimo","No catálogo público"]);
-    S.produtos.forEach(function(p){ rows.push([p.nome,p.categoria,p.marca,p.codigo,p.unidade,p.precoCusto,p.precoVenda,p.estoque,p.estoqueMinimo,p.exibirCatalogo===false?"Não":"Sim"]); });
+    rows.push(["Nome","Categoria","Marca","Código","Descrição","Unidade","Custo","Venda","Estoque","Estoque mínimo","No catálogo público"]);
+    S.produtos.forEach(function(p){ rows.push([p.nome,p.categoria,p.marca,p.codigo,p.descricao||"",p.unidade,p.precoCusto,p.precoVenda,p.estoque,p.estoqueMinimo,p.exibirCatalogo===false?"Não":"Sim"]); });
   }else if(kind==="servicos"){
     rows.push(["Nome","Categoria","Cobrança","Preço base","Duração","Descrição","No catálogo público"]);
     S.servicos.forEach(function(s){ rows.push([s.nome,s.categoria,s.cobranca,s.preco,s.duracao,s.descricao,s.exibirCatalogo===false?"Não":"Sim"]); });
@@ -3357,6 +3453,7 @@ document.addEventListener("click", function(ev){
         inpQ.value=novaQ; }
       break; }
     case "cat-add": addCatalogItem(btn); break;
+    case "cliente-pick": pickCliente(btn); break;
     case "remove-item": { var row=btn.closest(".item-row");
       var parent=row.parentElement;
       if(parent.querySelectorAll(".item-row").length>1) row.remove();
@@ -3628,17 +3725,69 @@ document.addEventListener("input", function(ev){
   var t=ev.target;
   if(t.classList && t.classList.contains("catalog-search"))
     filtrarCatalogoDebounced(t.dataset.prefix, t.value);
+  if(t.classList && t.classList.contains("cliente-search")){
+    var picker=t.closest(".cliente-picker");
+    if(picker){
+      if(t.value!==picker.dataset.selectedName){
+        picker.querySelector('input[name="clienteId"]').value="";
+        var selC=picker.querySelector(".cliente-selected");
+        selC.textContent="Selecione um cliente da lista para continuar.";
+        selC.classList.remove("ok");
+      }
+      renderClienteResults(picker, t.value);
+    }
+  }
   if(t.closest && t.closest("#modalCard") && t.classList &&
      (t.classList.contains("it-qtd") || t.classList.contains("it-price") ||
       t.name==="desconto" || t.name==="maoDeObra"))
     recalcFormTotals();
 });
+document.addEventListener("change", function(ev){
+  var t=ev.target;
+  if(t.classList && t.classList.contains("catalog-cat-filter"))
+    filterCatalogCards(t.dataset.prefix, null);
+});
+document.addEventListener("focusin", function(ev){
+  var t=ev.target;
+  if(t.classList && t.classList.contains("cliente-search")){
+    var picker=t.closest(".cliente-picker");
+    if(picker){
+      renderClienteResults(picker, t.value===picker.dataset.selectedName ? "" : t.value);
+      if(t.value) setTimeout(function(){ try{ t.select(); }catch(e){} }, 0);
+    }
+  }
+});
+document.addEventListener("focusout", function(ev){
+  var t=ev.target;
+  if(t.classList && t.classList.contains("cliente-search")){
+    var picker=t.closest(".cliente-picker");
+    if(picker && !(ev.relatedTarget && picker.contains(ev.relatedTarget)))
+      fecharClienteResults(picker);
+  }
+});
+document.addEventListener("click", function(ev){
+  document.querySelectorAll(".cliente-picker").forEach(function(picker){
+    if(!picker.contains(ev.target)) fecharClienteResults(picker);
+  });
+});
 $("modalOverlay").addEventListener("click", function(ev){ if(ev.target===this) closeModal(); });
 $("docOverlay").addEventListener("click", function(ev){ if(ev.target===this) this.classList.remove("open"); });
 document.addEventListener("keydown", function(ev){
+  if(ev.key==="Escape" && ev.target.classList && ev.target.classList.contains("cliente-search")){
+    var pickerEsc=ev.target.closest(".cliente-picker");
+    var boxEsc=pickerEsc?pickerEsc.querySelector(".cliente-results"):null;
+    if(boxEsc && !boxEsc.hidden){ fecharClienteResults(pickerEsc); return; }
+  }
   if(ev.key==="Escape"){ closeModal(); $("docOverlay").classList.remove("open"); }
   if(ev.key==="Enter" && ev.target.classList){
-    if(ev.target.classList.contains("catalog-search")) ev.preventDefault();
+    if(ev.target.classList.contains("cliente-search")){
+      ev.preventDefault();
+      var pickerEnter=ev.target.closest(".cliente-picker");
+      var primeira=pickerEnter?pickerEnter.querySelector(".cliente-option"):null;
+      if(primeira) pickCliente(primeira);
+      else toast("Nenhum cliente encontrado para essa busca.", true);
+    }
+    else if(ev.target.classList.contains("catalog-search")) ev.preventDefault();
     else if(ev.target.classList.contains("cat-qty-input")){
       ev.preventDefault();
       var cardK=ev.target.closest(".cat-card");
@@ -3746,6 +3895,7 @@ document.addEventListener("submit", function(ev){
   else if(kind==="produto"){
     if(!v("nome")){ toast("Informe o nome do produto.", true); return; }
     var p={ nome:v("nome"), categoria:v("categoria"), marca:v("marca"), codigo:v("codigo"),
+      descricao:v("descricao"),
       unidade:v("unidade")||"un",
       precoCusto:Math.max(0,num(v("precoCusto"))),
       precoVenda:Math.max(0,num(v("precoVenda"))),
@@ -3771,7 +3921,8 @@ document.addEventListener("submit", function(ev){
     save(); closeModal(); renderAll(); toast(id?"Serviço atualizado.":"Serviço cadastrado.");
   }
   else if(kind==="orcamento"){
-    if(!byId(S.clientes,v("clienteId"))){ toast("Selecione um cliente válido.", true); return; }
+    if(!byId(S.clientes,v("clienteId"))){ toast("Busque e selecione um cliente cadastrado.", true);
+      var buscaOrc=form.querySelector(".cliente-search"); if(buscaOrc) buscaOrc.focus(); return; }
     if(v("validade") && !dataValidaISO(v("validade"))){
       toast("Data de validade inválida.", true); return; }
     var itens=collectItems("orc");
@@ -3789,7 +3940,8 @@ document.addEventListener("submit", function(ev){
     toast(id?"Orçamento atualizado.":"Orçamento ORC-"+pad(o.numero)+" criado. Envie pelo WhatsApp quando quiser.");
   }
   else if(kind==="material"){
-    if(!byId(S.clientes,v("clienteId"))){ toast("Selecione um cliente válido.", true); return; }
+    if(!byId(S.clientes,v("clienteId"))){ toast("Busque e selecione um cliente cadastrado.", true);
+      var buscaMat=form.querySelector(".cliente-search"); if(buscaMat) buscaMat.focus(); return; }
     var itensM=collectItems("mat");
     if(!itensM.length){ toast("Adicione pelo menos um item à lista.", true); return; }
     var m={ clienteId:v("clienteId"), titulo:v("titulo"), mostrarPrecos:!!fd.get("mostrarPrecos"),
