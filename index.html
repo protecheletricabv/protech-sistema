@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta name="protech-versao" content="web-seguranca-2026-12-16" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
+<script type="importmap">{"integrity":{"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js":"sha384-cB901C0jnWultb8ZAaei2mehR8EQfJQfMBokc5Z5dc56nSWK3DgeQCJsIkE7DJg8","https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js":"sha384-nAwz6HvSTJ343VaB9sqZFItIinAPkFyiRV2sk7FSMgfcNPSltnISTMD7RQz8yEBf","https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js":"sha384-D9sv3kF5iLMmc0vLazG8S4gM2bVmmBw+lb+7Cn0pIpfdMOpWTVrLBLrweEmES+YZ"}}</script>
 <script>
 (function(){var t=null;try{t=localStorage.getItem("protech-tema");}catch(e){}
 if(t!=="claro"&&t!=="escuro"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"escuro":"claro";}
@@ -899,6 +903,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
               <input type="file" id="importFile" accept="application/json,.json" hidden />
             </div>
             <p class="hint" id="backupInfo"></p>
+            <p class="hint"><b>Backup automático e alertas (uma vez, no console do Firebase):</b> este backup em JSON é manual e <b>não leva senhas</b>. Para proteção de verdade, o administrador ativa no console do projeto <b>protech-sistema</b>: Firestore Database → <b>Backups</b> (backup diário/PITR, pode pedir o plano Blaze) e <b>Uso e faturamento → alertas de orçamento/cota</b>. Sem isso, exclusão ou perda da conta pode ser definitiva — exporte o JSON com frequência e guarde fora do aparelho.</p>
           </div>
           <div class="panel">
             <h2><svg class="ic" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Zona de perigo</h2>
@@ -1074,10 +1079,10 @@ function load(){
     s.agendamentos.forEach(normalizarVisita);
     (s.usuarios||[]).forEach(function(u){ delete u.senha;
       permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u); permissoesRecibosPadrao(u); });
-    var imgOk=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-    if(s.config.logo && !imgOk.test(s.config.logo)) s.config.logo="";
-    (s.produtos||[]).forEach(function(p){ if(p.foto && !imgOk.test(p.foto)) p.foto=""; });
-    (s.servicos||[]).forEach(function(sv){ if(sv.foto && !imgOk.test(sv.foto)) sv.foto=""; });
+    /* fotoSegura: data:image ou https; http descartado */
+    s.config.logo=fotoSegura(s.config.logo);
+    (s.produtos||[]).forEach(function(p){ p.foto=fotoSegura(p.foto); });
+    (s.servicos||[]).forEach(function(sv){ sv.foto=fotoSegura(sv.foto); });
     return s;
   }catch(e){ return defState(); }
 }
@@ -1094,6 +1099,15 @@ function save(){
 }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function $(id){ return document.getElementById(id); }
+/* Foto vinda do banco/backup so entra se for data:image (jpeg/png/webp,
+   formato que o proprio sistema grava) ou URL https. http:// e esquemas
+   estranhos (javascript:, data:text/html...) sao descartados. */
+function fotoSegura(u){
+  u = String(u == null ? "" : u).trim();
+  if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)) return u;
+  if(/^https:\/\/[^\s"'<>]+$/i.test(u)) return u;
+  return "";
+}
 function esc(v){ return String(v==null?"":v).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function money(v){ return (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
@@ -1565,7 +1579,7 @@ function renderProdutos(){
     "Nada encontrado","Nenhum produto combina com a busca ou filtro."); return; }
   $("list-produtos").innerHTML='<div class="grid">'+list.map(function(p){
     var est=Number(p.estoque)||0, low=est<=(Number(p.estoqueMinimo)||0);
-    return '<article class="card">'+(p.foto?'<img class="prod-photo" loading="lazy" decoding="async" src="'+esc(p.foto)+'" alt="Foto de '+esc(p.nome)+'" />':'')+
+    return '<article class="card">'+(p.foto?'<img class="prod-photo" loading="lazy" decoding="async" src="'+esc(fotoSegura(p.foto))+'" alt="Foto de '+esc(p.nome)+'" />':'')+
       '<div style="display:flex;gap:8px;align-items:flex-start"><h3 style="flex:1">'+esc(p.nome)+'</h3>'+
       (p.categoria?'<span class="tag">'+esc(p.categoria)+'</span>':'')+'</div>'+
       '<div class="meta">'+[p.marca,p.codigo?("Cód. "+p.codigo):""].filter(Boolean).map(esc).join(" · ")+'</div>'+
@@ -1595,7 +1609,7 @@ function renderServicos(){
   if(!list.length){ $("list-servicos").innerHTML=emptyState('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     "Nada encontrado","Nenhum serviço combina com a busca ou filtro."); return; }
   $("list-servicos").innerHTML='<div class="grid">'+list.map(function(s){
-    return '<article class="card">'+(s.foto?'<img class="prod-photo" loading="lazy" decoding="async" src="'+esc(s.foto)+'" alt="Foto de '+esc(s.nome)+'" />':'')+
+    return '<article class="card">'+(s.foto?'<img class="prod-photo" loading="lazy" decoding="async" src="'+esc(fotoSegura(s.foto))+'" alt="Foto de '+esc(s.nome)+'" />':'')+
       '<div style="display:flex;gap:8px;align-items:flex-start"><h3 style="flex:1">'+esc(s.nome)+'</h3>'+
       (s.categoria?'<span class="tag">'+esc(s.categoria)+'</span>':'')+'</div>'+
       (s.descricao?'<div class="meta">'+esc(s.descricao)+'</div>':'')+
@@ -1954,7 +1968,7 @@ function catalogCardHTML(prefix, tipo, x, withPrice, showKind){
     busca=normBusca(nome+" "+(x.categoria||"")+" "+(x.descricao||""));
   }
   return '<article class="cat-card" data-search="'+esc(busca)+'" data-categoria="'+esc(normBusca(x.categoria||""))+'">'+
-    (x.foto ? '<img class="cat-photo" loading="lazy" decoding="async" src="'+esc(x.foto)+'" alt="Foto de '+esc(nome)+'" />' : '')+
+    (x.foto ? '<img class="cat-photo" loading="lazy" decoding="async" src="'+esc(fotoSegura(x.foto))+'" alt="Foto de '+esc(nome)+'" />' : '')+
     '<div class="cat-top"><h4>'+esc(nome)+'</h4>'+
     (showKind?'<span class="tag">'+(isProd?"Produto":"Serviço")+'</span>':'')+'</div>'+
     (meta?'<div class="cat-meta">'+esc(meta)+'</div>':'')+
@@ -2531,7 +2545,7 @@ function sendWhatsApp(clienteId, text){
   var c=byId(S.clientes,clienteId);
   var numero=c?waNumber(c.telefone):"";
   if(!numero){ toast("Este cliente não tem um WhatsApp válido cadastrado (com DDD). Edite o cadastro e confira o número.", true); return; }
-  window.open("https://wa.me/"+numero+"?text="+encodeURIComponent(text), "_blank");
+  window.open("https://wa.me/"+numero+"?text="+encodeURIComponent(text), "_blank","noopener");
 }
 function firstName(nome){ return String(nome||"").trim().split(/\s+/)[0]||""; }
 function msgVisita(v){
@@ -2652,7 +2666,7 @@ function docHeader(){
   var cfg=S.config;
   var contact=[cfg.telefone?("WhatsApp: "+cfg.telefone):"", cfg.email, cfg.site, cfg.instagram,
     cfg.endereco, cfg.cnpj?("CNPJ/CPF: "+cfg.cnpj):""].filter(Boolean).join(" · ");
-  return '<div class="doc-head"><img src="'+esc(LOGO)+'" alt="Logo ProTech" /><div>'+
+  return '<div class="doc-head"><img src="'+esc(fotoSegura(LOGO) || DEFAULT_LOGO)+'" alt="Logo ProTech" /><div>'+
     '<div class="co">PRO<span>TECH</span></div>'+
     '<div class="co-sub">Soluções Elétricas e Segurança Eletrônica</div>'+
     (contact?'<div class="co-contact">'+esc(contact)+'</div>':'')+'</div></div>';
@@ -3144,7 +3158,7 @@ function sendPDF(kind, id){
   if(telPDF){
     if(c && c.telefone) sendWhatsApp(d.clienteId, d.shareText);
     else { var numPDF=waNumber(telPDF);
-      if(numPDF) window.open("https://wa.me/"+numPDF+"?text="+encodeURIComponent(d.shareText),"_blank"); }
+      if(numPDF) window.open("https://wa.me/"+numPDF+"?text="+encodeURIComponent(d.shareText),"_blank","noopener"); }
     toast("PDF baixado. Anexe o arquivo na conversa do WhatsApp que abriu.");
   }else{
     toast("PDF baixado. Este cliente não tem WhatsApp cadastrado para abrir a conversa.");
@@ -3189,11 +3203,29 @@ var CARGOS = {
   "Personalizado": permSet({painel:"v"})
 };
 var SESSION_KEY = "protech-sessao-v1";
+var SESSION_EXP_KEY = "protech-sessao-expira-v1";
+var SESSAO_LOCAL_MS = 12*60*60*1000; /* login local expira em 12h */
+function sessaoLocalValida(){
+  try{
+    var exp=Number(localStorage.getItem(SESSION_EXP_KEY)||0);
+    if(exp && Date.now()>exp){
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_EXP_KEY);
+      return false;
+    }
+    /* sessao antiga sem carimbo: ganha o prazo a partir de agora,
+       sem deslogar quem ja estava dentro */
+    if(!exp && localStorage.getItem(SESSION_KEY))
+      localStorage.setItem(SESSION_EXP_KEY, String(Date.now()+SESSAO_LOCAL_MS));
+  }catch(e){}
+  return true;
+}
 function currentUser(){
   if(typeof firebaseAtivo==="function" && firebaseAtivo()){
     return (typeof perfilAtual!=="undefined" && perfilAtual &&
       perfilAtual.ativo!==false) ? perfilAtual : null;
   }
+  if(!sessaoLocalValida()) return null;
   var id=null;
   try{ id=localStorage.getItem(SESSION_KEY); }catch(e){}
   if(!id) return null;
@@ -3201,7 +3233,15 @@ function currentUser(){
   return (u && u.ativo!==false) ? u : null;
 }
 function setSession(id){
-  try{ if(id) localStorage.setItem(SESSION_KEY,id); else localStorage.removeItem(SESSION_KEY); }catch(e){}
+  try{
+    if(id){
+      localStorage.setItem(SESSION_KEY,id);
+      localStorage.setItem(SESSION_EXP_KEY, String(Date.now()+SESSAO_LOCAL_MS));
+    }else{
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_EXP_KEY);
+    }
+  }catch(e){}
 }
 function permDoUsuario(u, mod, nivel){
   if(!u) return false;
@@ -3218,11 +3258,74 @@ function can(mod, nivel){
   if(!S.usuarios.length) return true; /* primeiro uso: dono com acesso total */
   return permDoUsuario(currentUser(), mod, nivel);
 }
-function hashSenha(s){
+/* Hash da senha do LOGIN LOCAL (sem Firestore). O login de verdade e o
+   Firebase Authentication; este hash protege so o acesso neste aparelho.
+   Formato novo: pbkdf2$iteracoes$salBase64$hashBase64 (PBKDF2-SHA256,
+   sal aleatorio por usuario, via WebCrypto). Contas antigas com o hash
+   caseiro fraco continuam entrando e sao migradas no primeiro login
+   certo (sem invalidar ninguem). Sem WebCrypto (contexto inseguro),
+   cai para o hash antigo em vez de travar o acesso. */
+function hashSenhaLegado(s){
   var str="protech::"+String(s), h1=5381, h2=52711, i, c;
   for(i=0;i<str.length;i++){ c=str.charCodeAt(i);
     h1=((h1*33)^c)>>>0; h2=((h2*31)+c)>>>0; }
   return h1.toString(16)+"-"+h2.toString(16);
+}
+var PBKDF2_ITERACOES = 210000;
+function bytesParaBase64(bytes){
+  var bin=""; bytes.forEach(function(b){ bin+=String.fromCharCode(b); });
+  return btoa(bin);
+}
+function base64ParaBytes(b64){
+  var bin=atob(String(b64||"")), out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function hashSenhaForte(senha){
+  if(!(window.crypto && crypto.subtle && crypto.getRandomValues))
+    return Promise.resolve(hashSenhaLegado(senha));
+  var sal=new Uint8Array(16); crypto.getRandomValues(sal);
+  return crypto.subtle.importKey("raw",
+      new TextEncoder().encode(String(senha)), "PBKDF2", false, ["deriveBits"])
+    .then(function(chave){
+      return crypto.subtle.deriveBits(
+        { name:"PBKDF2", salt:sal, iterations:PBKDF2_ITERACOES, hash:"SHA-256" },
+        chave, 256);
+    }).then(function(bits){
+      return "pbkdf2$"+PBKDF2_ITERACOES+"$"+bytesParaBase64(sal)+"$"+
+        bytesParaBase64(new Uint8Array(bits));
+    }).catch(function(){ return hashSenhaLegado(senha); });
+}
+function conferirSenhaLocal(u, senha){
+  /* resolve true/false; hash antigo confere e sinaliza migracao */
+  var guardado=String((u && u.senhaHash) || "");
+  if(guardado.indexOf("pbkdf2$")!==0)
+    return Promise.resolve(guardado!=="" && guardado===hashSenhaLegado(senha));
+  var partes=guardado.split("$");
+  var iter=parseInt(partes[1],10);
+  if(!(window.crypto && crypto.subtle) || !(iter>=10000) || iter>2000000 ||
+     !partes[2] || !partes[3]) return Promise.resolve(false);
+  var sal, esperado;
+  try{ sal=base64ParaBytes(partes[2]); esperado=base64ParaBytes(partes[3]); }
+  catch(e){ return Promise.resolve(false); }
+  return crypto.subtle.importKey("raw",
+      new TextEncoder().encode(String(senha)), "PBKDF2", false, ["deriveBits"])
+    .then(function(chave){
+      return crypto.subtle.deriveBits(
+        { name:"PBKDF2", salt:sal, iterations:iter, hash:"SHA-256" },
+        chave, esperado.length*8);
+    }).then(function(bits){
+      var obtido=new Uint8Array(bits), diff=obtido.length^esperado.length;
+      for(var i=0;i<Math.min(obtido.length,esperado.length);i++)
+        diff|=obtido[i]^esperado[i];
+      return diff===0;
+    }).catch(function(){ return false; });
+}
+function migrarHashLocalSePreciso(u, senha){
+  if(!u || String(u.senhaHash||"").indexOf("pbkdf2$")===0) return;
+  hashSenhaForte(senha).then(function(novo){
+    if(novo && novo!==u.senhaHash){ u.senhaHash=novo; saveLocalOnly(); }
+  }).catch(function(){});
 }
 var ACTION_PERM = {
   "new-cliente":["clientes","criar"], "edit-cliente":["clientes","editar"],
@@ -3334,15 +3437,25 @@ function checkLogin(){
     setTimeout(function(){ f.elements.login.focus(); },80);
   }
 }
+var loginLocalFalhas = { n:0, ate:0 };
 function doLogin(login, senha){
   if(!S.usuarios.length){
     mostrarErroLogin("Ainda não há usuário cadastrado neste aparelho. Toque em \u201CConectar ao Firestore\u201D e entre com seu e-mail e senha — novos usuários são criados pelo administrador em Usuários.");
     return false;
   }
+  if(Date.now() < loginLocalFalhas.ate){
+    mostrarErroLogin("Muitas tentativas seguidas neste aparelho. Aguarde um minuto e tente de novo.");
+    return false;
+  }
   var u=null;
   S.usuarios.forEach(function(x){
     if(String(x.login).toLowerCase()===String(login).trim().toLowerCase()) u=x; });
-  if(!u || u.ativo===false || u.senhaHash!==hashSenha(senha)){
+  function negar(){
+    loginLocalFalhas.n++;
+    if(loginLocalFalhas.n>=5){
+      loginLocalFalhas.n=0;
+      loginLocalFalhas.ate=Date.now()+60000;
+    }
     var err=$("loginError");
     err.textContent = (u && u.ativo===false)
       ? "Este usuário está inativo. Fale com o administrador."
@@ -3350,9 +3463,15 @@ function doLogin(login, senha){
     err.style.display="block";
     return false;
   }
-  setSession(u.id);
-  checkLogin(); renderAll(); showView(firstAllowedView());
-  toast("Bem-vindo(a), "+firstName(u.nome)+"!");
+  if(!u || u.ativo===false) return negar();
+  conferirSenhaLocal(u, senha).then(function(ok){
+    if(!ok){ negar(); return; }
+    loginLocalFalhas.n=0;
+    migrarHashLocalSePreciso(u, senha);
+    setSession(u.id);
+    checkLogin(); renderAll(); showView(firstAllowedView());
+    toast("Bem-vindo(a), "+firstName(u.nome)+"!");
+  }).catch(function(){ negar(); });
   return true;
 }
 function doLogout(){
@@ -3377,7 +3496,7 @@ function doLogout(){
 /* ---------- logo e imagens ---------- */
 var DEFAULT_LOGO = LOGO;
 function applyLogo(){
-  var src = S.config.logo || DEFAULT_LOGO;
+  var src = fotoSegura(S.config.logo) || DEFAULT_LOGO;
   LOGO = src;
   document.querySelectorAll(".brand-logo").forEach(function(img){
     if(img.getAttribute("src")!==src) img.src=src; });
@@ -3420,7 +3539,7 @@ function processImage(file, maxSize, square, cb){
 var tempFoto="";
 function fotoPreviewHTML(){
   return tempFoto
-    ? '<img src="'+esc(tempFoto)+'" alt="Foto selecionada" />'
+    ? '<img src="'+esc(fotoSegura(tempFoto))+'" alt="Foto selecionada" />'
     : ICON.image;
 }
 function fotoPickerHTML(hint){
@@ -3595,8 +3714,18 @@ function downloadBlob(content, filename, type){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
 }
 function exportBackup(){
-  downloadBlob(JSON.stringify(S,null,2), "protech-backup-"+todayISO()+".json", "application/json");
-  toast("Backup exportado. Guarde esse arquivo em local seguro.");
+  /* O backup NAO leva hash de senha de login local: quem tiver o arquivo
+     nao ganha material para tentar adivinhar senha. Ao importar em outro
+     aparelho, o administrador redefine a senha local em Usuarios (o login
+     do Firebase nao e afetado). Os demais dados vao legiveis: guarde o
+     arquivo como documento da empresa. */
+  var copia=JSON.parse(JSON.stringify(S));
+  (copia.usuarios||[]).forEach(function(u){
+    delete u.senha; delete u.senhaHash; });
+  copia._backup={ sistema:"ProTech", exportadoEm:new Date().toISOString(),
+    semSenhas:true };
+  downloadBlob(JSON.stringify(copia,null,2), "protech-backup-"+todayISO()+".json", "application/json");
+  toast("Backup exportado sem senhas. Ele tem dados de clientes: guarde em local seguro.");
 }
 function importBackup(file){
   var reader=new FileReader();
@@ -3615,10 +3744,11 @@ function importBackup(file){
         "Sim, importar", function(){
           var d=defState();
           for(var k in d){ if(data[k]!==undefined) d[k]=data[k]; }
-          var imgOk=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-          if(d.config && d.config.logo && !imgOk.test(d.config.logo)) d.config.logo="";
-          (d.produtos||[]).forEach(function(p){ if(p.foto && !imgOk.test(p.foto)) p.foto=""; });
-          (d.servicos||[]).forEach(function(sv){ if(sv.foto && !imgOk.test(sv.foto)) sv.foto=""; });
+          delete d._backup;
+          /* fotoSegura: data:image ou https; http descartado */
+          if(d.config) d.config.logo=fotoSegura(d.config.logo);
+          (d.produtos||[]).forEach(function(p){ p.foto=fotoSegura(p.foto); });
+          (d.servicos||[]).forEach(function(sv){ sv.foto=fotoSegura(sv.foto); });
           d=garantirColecoes(d);
           (d.usuarios||[]).forEach(function(u){ delete u.senha;
             permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u); permissoesRecibosPadrao(u); });
@@ -3790,7 +3920,7 @@ document.addEventListener("click", function(ev){
     case "wa-rec": { var rc=byId(S.recibos,id); if(!rc) break;
       if(rc.clienteId && byId(S.clientes,rc.clienteId)) sendWhatsApp(rc.clienteId,msgRecibo(rc));
       else { var numRec=waNumber(rc.clienteTelefone);
-        if(numRec) window.open("https://wa.me/"+numRec+"?text="+encodeURIComponent(msgRecibo(rc)),"_blank");
+        if(numRec) window.open("https://wa.me/"+numRec+"?text="+encodeURIComponent(msgRecibo(rc)),"_blank","noopener");
         else toast("Este recibo não tem um WhatsApp válido do cliente (com DDD). Edite o recibo e confira o número.", true); }
       break; }
     case "copy-rec": { var rc2=byId(S.recibos,id); if(rc2) copyText(msgRecibo(rc2)); break; }
@@ -3811,7 +3941,7 @@ document.addEventListener("click", function(ev){
     case "wa-visita": { var vv=byId(S.agendamentos,id);
       var numeroVisita=vv?waNumber(vv.telefone):"";
       if(numeroVisita)
-        window.open("https://wa.me/"+numeroVisita+"?text="+encodeURIComponent(msgVisita(vv)),"_blank");
+        window.open("https://wa.me/"+numeroVisita+"?text="+encodeURIComponent(msgVisita(vv)),"_blank","noopener");
       else toast("Esta visita não tem um WhatsApp válido do cliente (com DDD).", true);
       break; }
     case "visita-status": { var vs=byId(S.agendamentos,id);
@@ -4005,7 +4135,7 @@ document.addEventListener("click", function(ev){
           firstName(perfilAtual?perfilAtual.nome:nomeAdmin)+"!", false, true);
         renderAll(); fillSyncSettings();
       }).catch(function(err){
-        toast(err.message||traduzErroFirebase(err,"auth"), true);
+        toast(traduzErroFirebase(err,"auth"), true);
       });
       break; }
     case "fb-entrar-migrar": {
@@ -4019,7 +4149,7 @@ document.addEventListener("click", function(ev){
         toast("Conectado ao Firestore. Dados deste aparelho juntados e sincronizando.", false, true);
         renderAll(); fillSyncSettings();
       }).catch(function(err){
-        toast(err.message||traduzErroFirebase(err,"auth"), true);
+        toast(traduzErroFirebase(err,"auth"), true);
       });
       break; }
     case "usuario-reset-senha": enviarResetSenhaUsuario(id); break;
@@ -4220,7 +4350,7 @@ document.addEventListener("submit", function(ev){
       loginFirebase(v("login"), String(fd.get("senha")||"")).then(function(){
         toast("Bem-vindo(a), "+firstName(perfilAtual?perfilAtual.nome:"")+"!", false, true);
       }).catch(function(err){
-        mostrarErroLogin(err.message||traduzErroFirebase(err,"auth"));
+        mostrarErroLogin(traduzErroFirebase(err,"auth"));
       });
       return;
     }
@@ -4428,8 +4558,8 @@ document.addEventListener("submit", function(ev){
   var dup=S.usuarios.some(function(u){
     return u.id!==id && String(u.login).toLowerCase()===login.toLowerCase(); });
   if(dup){ toast("Já existe um usuário com esse login. Escolha outro.", true); return; }
-  if(!id && senha.length<4){ toast("Defina uma senha/PIN com pelo menos 4 caracteres.", true); return; }
-  if(id && senha && senha.length<4){ toast("A nova senha precisa ter pelo menos 4 caracteres.", true); return; }
+  if(!id && senha.length<6){ toast("Defina uma senha com pelo menos 6 caracteres para o login local.", true); return; }
+  if(id && senha && senha.length<6){ toast("A nova senha precisa ter pelo menos 6 caracteres.", true); return; }
   var cargo=CARGOS[v("cargo")]?v("cargo"):"Personalizado";
   var permissoes = cargo==="Administrador"
     ? JSON.parse(JSON.stringify(CARGOS["Administrador"])) : readPermMatrix(fd);
@@ -4444,17 +4574,22 @@ document.addEventListener("submit", function(ev){
       return;
     }
     u.nome=v("nome"); u.login=login; u.cargo=cargo; u.ativo=novoAtivo; u.permissoes=permissoes;
-    if(senha) u.senhaHash=hashSenha(senha);
-    save(); closeModal(); renderAll(); toast("Usuário atualizado.");
+    var concluirEdicao=function(){
+      save(); closeModal(); renderAll(); toast("Usuário atualizado."); };
+    if(senha) hashSenhaForte(senha).then(function(h){
+      u.senhaHash=h; concluirEdicao(); });
+    else concluirEdicao();
   }else{
-    var novo={ id:uid(), nome:v("nome"), login:login, senhaHash:hashSenha(senha),
-      cargo:cargo, ativo:!!fd.get("ativo"), permissoes:permissoes, criadoEm:todayISO() };
-    S.usuarios.push(novo);
-    if(wasEmpty) setSession(novo.id);
-    save(); closeModal(); renderAll(); checkLogin(); showView("usuarios");
-    toast(wasEmpty
-      ? "Administrador criado e logado. Agora cadastre o restante da equipe."
-      : "Usuário cadastrado.");
+    hashSenhaForte(senha).then(function(h){
+      var novo={ id:uid(), nome:v("nome"), login:login, senhaHash:h,
+        cargo:cargo, ativo:!!fd.get("ativo"), permissoes:permissoes, criadoEm:todayISO() };
+      S.usuarios.push(novo);
+      if(wasEmpty) setSession(novo.id);
+      save(); closeModal(); renderAll(); checkLogin(); showView("usuarios");
+      toast(wasEmpty
+        ? "Administrador criado e logado. Agora cadastre o restante da equipe."
+        : "Usuário cadastrado.");
+    });
   }
 });
 
@@ -4665,12 +4800,18 @@ function sistemaLink(){
 
 /* ---------- regras de segurança prontas para colar ---------- */
 var FIRESTORE_RULES = `rules_version = '2';
-// ProTech — regras de segurança do Firestore
+// ProTech — regras de segurança do Firestore (revisão de segurança 2026-12-16)
 // Cole em: console.firebase.google.com -> Firestore Database -> Regras -> Publicar
 // Dados internos: só usuário logado (Firebase Authentication) com perfil
-// ativo. Catálogo público: lê apenas a coleção catalogoPublico (sem custo
-// e sem estoque exato) e só pode CRIAR um agendamento de visita válido,
-// sem ler as visitas dos outros.
+// ativo, respeitando o cargo, E com documento em formato válido (schema:
+// campos conhecidos nos documentos de espelho/configuração, tipos e
+// tamanhos nos registros, foto só data:image ou https com limite).
+// Catálogo público: lê apenas catalogoPublico e imagens públicas, e só
+// pode CRIAR um agendamento de visita válido, sem ler visitas dos outros.
+// Quem só CRIA produto/serviço não apaga catálogo nem imagens; contadores
+// só sobem (nunca voltam) e só por quem emite orçamento/lista/OS/recibo;
+// tombstones (excluidos) só por quem pode excluir naquele módulo; o
+// bootstrap não expõe mais o UID do administrador para quem está de fora.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -4705,6 +4846,195 @@ service cloud.firestore {
         request.resource.data.get('cargo', '') == 'Administrador' &&
         request.resource.data.get('ativo', false) == true;
     }
+
+    // ---------- schema (tipos e tamanhos) ----------
+    function textoOk(v, max) { return v is string && v.size() <= max; }
+    function textoOpcional(d, campo, max) {
+      return !(campo in d) || textoOk(d[campo], max);
+    }
+    function numeroOpcional(d, campo) {
+      return !(campo in d) || d[campo] is number;
+    }
+    function boolOpcional(d, campo) {
+      return !(campo in d) || d[campo] is bool;
+    }
+    function semSenha(d) {
+      return !('senha' in d) && !('senhaHash' in d);
+    }
+    // Registro interno (cliente, produto, orçamento...): sem senha,
+    // campos de texto/número/booleano conhecidos com tipo e tamanho
+    // certos, lista de itens limitada. Campos novos do sistema entram
+    // sem quebrar, mas o que já existe não pode vir adulterado.
+    function registroValido(d) {
+      return d.keys().size() <= 80 && semSenha(d) &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'nome', 300) &&
+        textoOpcional(d, 'clienteNome', 300) &&
+        textoOpcional(d, 'titulo', 300) &&
+        textoOpcional(d, 'descricao', 5000) &&
+        textoOpcional(d, 'obs', 5000) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'documento', 40) &&
+        textoOpcional(d, 'clienteDocumento', 40) &&
+        textoOpcional(d, 'clienteId', 160) &&
+        textoOpcional(d, 'categoria', 160) &&
+        textoOpcional(d, 'codigo', 80) &&
+        textoOpcional(d, 'marca', 160) &&
+        textoOpcional(d, 'unidade', 40) &&
+        textoOpcional(d, 'status', 60) &&
+        textoOpcional(d, 'tipo', 60) &&
+        textoOpcional(d, 'origem', 60) &&
+        textoOpcional(d, 'data', 40) &&
+        textoOpcional(d, 'horario', 60) &&
+        textoOpcional(d, 'validade', 40) &&
+        textoOpcional(d, 'pagamento', 200) &&
+        textoOpcional(d, 'formaPagamento', 80) &&
+        textoOpcional(d, 'referente', 500) &&
+        textoOpcional(d, 'cobranca', 80) &&
+        textoOpcional(d, 'duracao', 80) &&
+        textoOpcional(d, 'fotoId', 200) &&
+        textoOpcional(d, 'interesse', 200) &&
+        textoOpcional(d, 'cidade', 160) &&
+        textoOpcional(d, 'criadoEm', 40) &&
+        textoOpcional(d, 'atualizadoEm', 40) &&
+        numeroOpcional(d, 'preco') &&
+        numeroOpcional(d, 'precoVenda') &&
+        numeroOpcional(d, 'precoCusto') &&
+        numeroOpcional(d, 'estoque') &&
+        numeroOpcional(d, 'estoqueMinimo') &&
+        numeroOpcional(d, 'desconto') &&
+        numeroOpcional(d, 'numero') &&
+        numeroOpcional(d, 'total') &&
+        boolOpcional(d, 'exibirCatalogo') &&
+        boolOpcional(d, 'ativo') &&
+        (!('itens' in d) || (d.itens is list && d.itens.size() <= 500)) &&
+        (!('permissoes' in d) || d.permissoes is map);
+    }
+    function perfilValido(d) {
+      return d.keys().hasOnly(['id', 'nome', 'login', 'email', 'cargo',
+          'ativo', 'permissoes', 'criadoEm', 'atualizadoEm']) &&
+        semSenha(d) &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'nome', 300) &&
+        textoOpcional(d, 'login', 200) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'cargo', 80) &&
+        boolOpcional(d, 'ativo') &&
+        (!('permissoes' in d) || d.permissoes is map) &&
+        textoOpcional(d, 'criadoEm', 40) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    function categoriaValida(d) {
+      return d.keys().hasOnly(['id', 'nome', 'tipo', 'ordem', 'atualizadoEm']) &&
+        d.get('nome', '') is string && d.get('nome', '').size() >= 1 &&
+        d.get('nome', '').size() <= 160 &&
+        d.get('tipo', '') in ['produto', 'servico', 'ambos'] &&
+        numeroOpcional(d, 'ordem') &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    function configValida(d) {
+      return d.keys().hasOnly(['id', 'empresa', 'cnpj', 'telefone', 'email',
+          'responsavel', 'site', 'instagram', 'pix', 'endereco', 'logo',
+          'categoriasJson', 'atualizadoEm']) &&
+        semSenha(d) &&
+        textoOpcional(d, 'empresa', 300) &&
+        textoOpcional(d, 'cnpj', 40) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'responsavel', 200) &&
+        textoOpcional(d, 'site', 300) &&
+        textoOpcional(d, 'instagram', 200) &&
+        textoOpcional(d, 'pix', 200) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'logo', 800000) &&
+        textoOpcional(d, 'categoriasJson', 20000) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    // Foto: só data:image (jpeg/png/webp, formato que o sistema grava)
+    // ou URL https, com limite de tamanho. http:// e outros esquemas
+    // não entram nem chamando o banco direto.
+    function imagemValida(d) {
+      return d.keys().hasOnly(['id', 'tipo', 'produtoId', 'servicoId',
+          'dados', 'publico', 'atualizadoEm']) &&
+        d.get('tipo', '') in ['produto', 'servico', 'logo'] &&
+        d.get('dados', '') is string &&
+        d.get('dados', '').size() >= 1 &&
+        d.get('dados', '').size() <= 800000 &&
+        (d.get('dados', '').matches(
+           'data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+') ||
+         d.get('dados', '').matches('https://[^ ]+')) &&
+        boolOpcional(d, 'publico') &&
+        textoOpcional(d, 'produtoId', 160) &&
+        textoOpcional(d, 'servicoId', 160) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    function catalogoValido(d) {
+      return d.keys().hasOnly(['id', 'tipo', 'refId', 'nome', 'categoria',
+          'preco', 'unidade', 'marca', 'disponivel', 'fotoId', 'empresa',
+          'telefone', 'whatsapp', 'email', 'endereco', 'instagram', 'site',
+          'logoId', 'cobranca', 'duracao', 'descricao', 'atualizadoEm']) &&
+        d.get('tipo', '') in ['empresa', 'produto', 'servico'] &&
+        textoOpcional(d, 'refId', 160) &&
+        textoOpcional(d, 'nome', 300) &&
+        textoOpcional(d, 'categoria', 160) &&
+        textoOpcional(d, 'unidade', 40) &&
+        textoOpcional(d, 'marca', 160) &&
+        textoOpcional(d, 'fotoId', 200) &&
+        textoOpcional(d, 'empresa', 300) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'whatsapp', 40) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'instagram', 200) &&
+        textoOpcional(d, 'site', 300) &&
+        textoOpcional(d, 'logoId', 200) &&
+        textoOpcional(d, 'cobranca', 80) &&
+        textoOpcional(d, 'duracao', 80) &&
+        textoOpcional(d, 'descricao', 5000) &&
+        textoOpcional(d, 'atualizadoEm', 40) &&
+        (!('preco' in d) || (d.preco is number && d.preco >= 0)) &&
+        boolOpcional(d, 'disponivel');
+    }
+    function moduloDaColecao(colecao) {
+      return colecao == 'agendamentos' ? 'visitas' : colecao;
+    }
+    function tombstoneValido(d) {
+      return d.keys().hasOnly(['id', 'colecao', 'refId', 'em']) &&
+        d.get('colecao', '') in ['clientes', 'produtos', 'servicos',
+          'categorias', 'orcamentos', 'materiais', 'ordens', 'recibos',
+          'agendamentos', 'usuarios', 'perfisPendentes'] &&
+        d.get('refId', '') is string &&
+        d.get('refId', '').size() >= 1 && d.get('refId', '').size() <= 160 &&
+        textoOpcional(d, 'em', 40);
+    }
+    function emissor() {
+      return pode('orcamentos', 'criar') || pode('orcamentos', 'editar') ||
+        pode('materiais', 'criar') || pode('materiais', 'editar') ||
+        pode('ordens', 'criar') || pode('ordens', 'editar') ||
+        pode('recibos', 'criar') || pode('recibos', 'editar');
+    }
+    function contadorOk(v) {
+      return v is number && v >= 1 && v <= 10000000;
+    }
+    function contadoresValidos(d) {
+      return d.keys().hasOnly(['id', 'orc', 'mat', 'os', 'rec', 'atualizadoEm']) &&
+        (!('orc' in d) || contadorOk(d.orc)) &&
+        (!('mat' in d) || contadorOk(d.mat)) &&
+        (!('os' in d) || contadorOk(d.os)) &&
+        (!('rec' in d) || contadorOk(d.rec)) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    // Contador nunca volta (número de orçamento/recibo não repete) e
+    // não pula longe de uma vez; campo existente não pode sumir.
+    function contadorSoSobe(campo) {
+      return request.resource.data.get(campo, resource.data.get(campo, 1)) >=
+          resource.data.get(campo, 1) &&
+        request.resource.data.get(campo, resource.data.get(campo, 1)) <=
+          resource.data.get(campo, 1) + 1000;
+    }
     function visitaPublicaValida() {
       let d = request.resource.data;
       return d.keys().hasOnly(['nome','telefone','endereco','interesse',
@@ -4723,21 +5053,29 @@ service cloud.firestore {
     }
 
     match /sistema/bootstrap {
-      allow get: if true;
+      // Sem expor o UID do administrador: de fora, só dá para saber se
+      // o primeiro acesso ainda está aberto (documento não existe).
+      allow get: if admin() || !exists(bootstrapPath());
       allow create: if logado() && !exists(bootstrapPath()) &&
+        request.resource.data.keys().hasOnly(
+          ['adminUid', 'criadoEm', 'atualizadoEm']) &&
         request.resource.data.get('adminUid', '') == request.auth.uid &&
         getAfter(/databases/$(database)/documents/perfis/$(request.auth.uid))
           .data.get('cargo', '') == 'Administrador';
-      allow update, delete: if admin();
+      allow update: if admin() &&
+        request.resource.data.keys().hasOnly(
+          ['adminUid', 'criadoEm', 'atualizadoEm']) &&
+        request.resource.data.get('adminUid', '') ==
+          resource.data.get('adminUid', '');
+      allow delete: if admin();
     }
     match /sistema/contadores {
       allow read: if ativo();
-      allow create, update: if ativo() &&
-        request.resource.data.keys().hasOnly(['orc','mat','os','rec','atualizadoEm']) &&
-        request.resource.data.get('orc', 1) is number &&
-        request.resource.data.get('mat', 1) is number &&
-        request.resource.data.get('os', 1) is number &&
-        request.resource.data.get('rec', 1) is number;
+      allow create: if emissor() && contadoresValidos(request.resource.data);
+      allow update: if emissor() && contadoresValidos(request.resource.data) &&
+        request.resource.data.keys().hasAll(resource.data.keys()) &&
+        contadorSoSobe('orc') && contadorSoSobe('mat') &&
+        contadorSoSobe('os') && contadorSoSobe('rec');
       allow delete: if admin();
     }
     match /sistema/{doc} {
@@ -4747,104 +5085,147 @@ service cloud.firestore {
     match /perfis/{uid} {
       allow get: if logado() && (request.auth.uid == uid || admin());
       allow list: if admin();
-      allow create: if criandoPrimeiroAdmin(uid) || admin();
-      allow update, delete: if admin();
+      allow create: if (criandoPrimeiroAdmin(uid) || admin()) &&
+        perfilValido(request.resource.data);
+      // Administrador não se rebaixa nem se desativa pelas regras.
+      allow update: if admin() && perfilValido(request.resource.data) &&
+        !(request.auth.uid == uid &&
+          (request.resource.data.get('cargo', '') != 'Administrador' ||
+           request.resource.data.get('ativo', true) == false));
+      allow delete: if admin() && request.auth.uid != uid;
     }
     match /perfisPendentes/{id} {
-      allow read, write: if admin();
+      allow read: if admin();
+      allow create, update: if admin() && perfilValido(request.resource.data);
+      allow delete: if admin();
     }
 
     match /clientes/{id} {
       allow read: if pode('clientes', 'ver');
-      allow create: if pode('clientes', 'criar');
-      allow update: if pode('clientes', 'editar');
+      allow create: if pode('clientes', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('clientes', 'editar') &&
+        registroValido(request.resource.data);
       allow delete: if pode('clientes', 'excluir');
     }
     match /produtos/{id} {
       allow read: if pode('produtos', 'ver');
-      allow create: if pode('produtos', 'criar');
-      allow update: if pode('produtos', 'editar');
+      allow create: if pode('produtos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('produtos', 'editar') &&
+        registroValido(request.resource.data);
       allow delete: if pode('produtos', 'excluir');
     }
     match /servicos/{id} {
       allow read: if pode('servicos', 'ver');
-      allow create: if pode('servicos', 'criar');
-      allow update: if pode('servicos', 'editar');
+      allow create: if pode('servicos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('servicos', 'editar') &&
+        registroValido(request.resource.data);
       allow delete: if pode('servicos', 'excluir');
     }
     match /categorias/{id} {
       allow read: if pode('categorias', 'ver');
-      allow create: if pode('categorias', 'criar');
-      allow update: if pode('categorias', 'editar');
+      allow create: if pode('categorias', 'criar') &&
+        categoriaValida(request.resource.data);
+      allow update: if pode('categorias', 'editar') &&
+        categoriaValida(request.resource.data);
       allow delete: if pode('categorias', 'excluir');
     }
     match /orcamentos/{id} {
       allow read: if pode('orcamentos', 'ver');
-      allow create: if pode('orcamentos', 'criar');
-      allow update: if pode('orcamentos', 'editar');
+      allow create: if pode('orcamentos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('orcamentos', 'editar') &&
+        registroValido(request.resource.data);
       allow delete: if pode('orcamentos', 'excluir');
     }
     match /materiais/{id} {
       allow read: if pode('materiais', 'ver');
-      allow create: if pode('materiais', 'criar');
-      allow update: if pode('materiais', 'editar');
+      allow create: if pode('materiais', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('materiais', 'editar') &&
+        registroValido(request.resource.data);
       allow delete: if pode('materiais', 'excluir');
     }
     match /ordens/{id} {
       allow read: if pode('ordens', 'ver');
-      allow create: if pode('ordens', 'criar');
-      allow update: if pode('ordens', 'editar');
+      allow create: if pode('ordens', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('ordens', 'editar') &&
+        registroValido(request.resource.data);
       allow delete: if pode('ordens', 'excluir');
     }
     match /recibos/{id} {
       allow read: if pode('recibos', 'ver');
-      allow create: if pode('recibos', 'criar');
-      allow update: if pode('recibos', 'editar');
+      allow create: if pode('recibos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('recibos', 'editar') &&
+        registroValido(request.resource.data);
       allow delete: if pode('recibos', 'excluir');
     }
     match /agendamentos/{id} {
       allow read: if pode('visitas', 'ver');
-      allow create: if visitaPublicaValida() || pode('visitas', 'criar');
-      allow update: if pode('visitas', 'editar');
+      allow create: if visitaPublicaValida() ||
+        (pode('visitas', 'criar') && registroValido(request.resource.data));
+      allow update: if pode('visitas', 'editar') &&
+        registroValido(request.resource.data);
       allow delete: if pode('visitas', 'excluir');
     }
     match /configuracoes/{id} {
       allow read: if pode('configuracoes', 'ver');
-      allow create, update: if pode('configuracoes', 'editar');
+      allow create, update: if pode('configuracoes', 'editar') &&
+        configValida(request.resource.data);
       allow delete: if admin();
     }
     match /imagens/{id} {
       // Foto de produto/serviço do catálogo e logo são públicas uma a uma;
-      // listar todas as imagens exige login.
+      // listar todas as imagens exige login. Quem só cria não apaga:
+      // apagar foto é de quem edita/exclui o cadastro (ou a configuração).
       allow get: if resource.data.get('publico', false) == true || ativo();
       allow list: if ativo();
-      allow create, update: if pode('produtos', 'criar') ||
-        pode('produtos', 'editar') || pode('servicos', 'criar') ||
-        pode('servicos', 'editar') || pode('configuracoes', 'editar');
-      allow delete: if pode('produtos', 'excluir') ||
+      allow create: if (pode('produtos', 'criar') ||
+          pode('servicos', 'criar') || pode('configuracoes', 'editar')) &&
+        imagemValida(request.resource.data);
+      allow update: if (pode('produtos', 'editar') ||
+          pode('servicos', 'editar') || pode('configuracoes', 'editar')) &&
+        imagemValida(request.resource.data);
+      allow delete: if pode('produtos', 'editar') ||
+        pode('produtos', 'excluir') || pode('servicos', 'editar') ||
         pode('servicos', 'excluir') || pode('configuracoes', 'editar');
     }
     match /catalogoPublico/{id} {
       allow read: if true;
-      allow create, update, delete: if pode('produtos', 'criar') ||
-        pode('produtos', 'editar') || pode('produtos', 'excluir') ||
-        pode('servicos', 'criar') || pode('servicos', 'editar') ||
+      allow create: if (pode('produtos', 'criar') ||
+          pode('servicos', 'criar') || pode('configuracoes', 'editar')) &&
+        catalogoValido(request.resource.data);
+      allow update: if (pode('produtos', 'editar') ||
+          pode('servicos', 'editar') || pode('configuracoes', 'editar')) &&
+        catalogoValido(request.resource.data);
+      allow delete: if pode('produtos', 'editar') ||
+        pode('produtos', 'excluir') || pode('servicos', 'editar') ||
         pode('servicos', 'excluir') || pode('configuracoes', 'editar');
     }
     match /excluidos/{id} {
       allow read: if ativo();
-      allow create, update, delete: if ativo();
+      // Tombstone só nasce de quem pode excluir naquele módulo...
+      allow create, update: if tombstoneValido(request.resource.data) &&
+        pode(moduloDaColecao(request.resource.data.get('colecao', '')), 'excluir');
+      // ...e só some quando quem cria/edita/exclui recria o registro.
+      allow delete: if ativo() &&
+        (pode(moduloDaColecao(resource.data.get('colecao', '')), 'criar') ||
+         pode(moduloDaColecao(resource.data.get('colecao', '')), 'editar') ||
+         pode(moduloDaColecao(resource.data.get('colecao', '')), 'excluir'));
     }
 
     match /{document=**} {
       allow read, write: if false;
     }
   }
-}
-`;
+}`;
 
 /* ---------- erros do Firebase em português ---------- */
-function traduzErroFirebase(err, contexto){
+function traduzErroFirebaseDetalhado(err, contexto){
   var code = (err && (err.code || err.message)) ? String(err.code || err.message) : "";
   var msg = String((err && err.message) || err || "");
   if(/permission-denied|PERMISSION_DENIED/.test(code + msg))
@@ -4879,6 +5260,46 @@ function traduzErroFirebase(err, contexto){
     return "Por segurança, o Firebase pede um login recente para isso. Saia, entre de novo e repita a ação — ou use o e-mail de redefinição de senha.";
   return "Erro do Firebase" + (code ? " (" + code + ")" : "") + ": " + (msg || "tente de novo") +
     " Confira a configuração em Configurações, as regras publicadas e a internet.";
+}
+
+/* Mensagem para a pessoa: detalhe de console/codigo cru so para
+   administrador (ou login local, que e o dono no aparelho). Para os
+   demais cargos e para quem esta na tela de entrada, mensagem simples
+   em portugues, sem instrucao de console e sem erro bruto. */
+function detalheErroPermitido(){
+  try{
+    if(typeof forcarLoginLocal !== "undefined" && forcarLoginLocal) return true;
+    if(perfilAtual && perfilAtual.cargo === "Administrador") return true;
+    var u = (typeof currentUser === "function") ? currentUser() : null;
+    return !!(u && u.cargo === "Administrador");
+  }catch(e){ return false; }
+}
+function traduzErroFirebase(err, contexto){
+  var msg = String((err && err.message) || err || "");
+  /* mensagens nossas, ja em portugues simples, passam como estao */
+  if(/^(Sua conta existe|Este usuário está inativo|Informe |Muitas tentativas|Não foi possível baixar o SDK|Sem configuração do Firebase)/.test(msg))
+    return msg;
+  if(detalheErroPermitido()) return traduzErroFirebaseDetalhado(err, contexto);
+  var code = String((err && err.code) || "") + " " + msg;
+  if(/user-not-found|wrong-password|invalid-credential|invalid-login-credentials|INVALID_LOGIN_CREDENTIALS/.test(code))
+    return "E-mail ou senha incorretos. Confira e tente de novo.";
+  if(/user-disabled|USER_DISABLED/.test(code))
+    return "Esta conta foi desativada. Fale com o administrador.";
+  if(/too-many-requests|TOO_MANY_ATTEMPTS/.test(code))
+    return "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.";
+  if(/permission-denied|PERMISSION_DENIED/.test(code))
+    return "Seu cargo não tem permissão para isso, ou o banco recusou o acesso. Se precisar, fale com o administrador.";
+  if(/network-request-failed|unavailable|deadline-exceeded|Failed to fetch|NetworkError/.test(code))
+    return "Sem conexão agora. Confira a internet — os dados deste aparelho continuam aqui e sincronizam quando a conexão voltar.";
+  if(/resource-exhausted|quota/.test(code))
+    return "O limite gratuito do banco de hoje foi atingido. Tente de novo mais tarde ou fale com o administrador.";
+  if(/email-already-in-use/.test(code))
+    return "Já existe uma conta com esse e-mail.";
+  if(/invalid-email/.test(code))
+    return "Esse e-mail não parece válido. Confira o endereço digitado.";
+  if(/weak-password/.test(code))
+    return "Senha fraca demais: use pelo menos 6 caracteres.";
+  return "Não foi possível concluir agora. Confira a internet e tente de novo; se continuar, fale com o administrador.";
 }
 
 /* ---------- status da sincronização ---------- */
@@ -5102,16 +5523,34 @@ function carregarSdkFirebase(){
     return fbSdk;
   }).catch(function(err){
     fbSdkPromise = null;
-    throw new Error("Não foi possível baixar o SDK do Firebase (gstatic.com). " +
-      "Confira a internet deste aparelho e tente de novo — sem internet, o sistema continua local. " +
-      "(" + ((err && err.message) || err) + ")");
+    throw new Error("Não foi possível baixar o SDK do Firebase. " +
+      "Confira a internet deste aparelho e tente de novo — sem internet, o sistema continua local.");
   });
   return fbSdkPromise;
+}
+/* App Check (freio anti-spam/custo): preparado mas DESLIGADO.
+   So liga se uma chave de site reCAPTCHA v3 for definida em
+   window.PROTECH_APP_CHECK_SITE_KEY (passo do Jackson no console:
+   App Check -> registrar o app web -> depois ativar enforcement).
+   Sem a chave, nada muda; com enforcement sem a chave, o banco
+   recusaria todo mundo — por isso nunca ligar sozinho. */
+function inicializarAppCheckSeConfigurado(app){
+  var chave = (typeof window !== "undefined" &&
+    window.PROTECH_APP_CHECK_SITE_KEY) || "";
+  if(!chave) return Promise.resolve(false);
+  return import(FIREBASE_CDN + "firebase-app-check.js").then(function(mod){
+    mod.initializeAppCheck(app, {
+      provider: new mod.ReCaptchaV3Provider(String(chave)),
+      isTokenAutoRefreshEnabled: true
+    });
+    return true;
+  }).catch(function(){ return false; });
 }
 function inicializarFirebase(config, nomeApp, comPersistencia){
   return carregarSdkFirebase().then(function(sdk){
     var app = nomeApp ? sdk.app.initializeApp(config, nomeApp)
                       : sdk.app.initializeApp(config);
+    inicializarAppCheckSeConfigurado(app);
     var auth = sdk.auth.getAuth(app);
     var db;
     if(comPersistencia && sdk.firestore.initializeFirestore &&
@@ -5172,7 +5611,21 @@ function verificarBootstrap(){
   if(!syncConfigurado()) return Promise.resolve(null);
   return garantirFirebase().then(function(ctx){
     return ctx.sdk.firestore.getDoc(
-      ctx.sdk.firestore.doc(ctx.db, "sistema", "bootstrap"));
+      ctx.sdk.firestore.doc(ctx.db, "sistema", "bootstrap"))
+    .catch(function(err){
+      /* Regras novas: bootstrap existente nao e legivel de fora (nao
+         expoe o UID do admin) e a leitura volta negada. Se o catalogo
+         publico responde, as regras estao publicadas e o administrador
+         ja existe — nao e erro de conexao nem LED vermelho. */
+      var negado = /permission-denied|PERMISSION_DENIED/.test(
+        String((err && (err.code || err.message)) || err || ""));
+      if(!negado) throw err;
+      return ctx.sdk.firestore.getDocs(ctx.sdk.firestore.query(
+          ctx.sdk.firestore.collection(ctx.db, "catalogoPublico"),
+          ctx.sdk.firestore.limit(1)))
+        .then(function(){ return { exists:function(){ return true; } }; },
+              function(){ throw err; });
+    });
   }).then(function(snap){
     fbConexaoOk = true;
     fbBootstrapExiste = !!(snap && snap.exists && snap.exists());
@@ -5287,7 +5740,16 @@ function carregarPerfil(uid){
 }
 function completarBootstrapSeNecessario(user){
   var fs = fbSdk.firestore;
-  return fs.getDoc(fs.doc(fbDb, "sistema", "bootstrap")).then(function(snap){
+  return fs.getDoc(fs.doc(fbDb, "sistema", "bootstrap"))
+  .catch(function(err){
+    /* bootstrap existente e ilegivel para quem nao e admin (regras
+       novas): trata como "ja existe" e segue para a mensagem de
+       conta sem perfil, sem vazar UID nem erro de regras. */
+    if(/permission-denied|PERMISSION_DENIED/.test(
+        String((err && (err.code || err.message)) || err || "")))
+      return { exists:function(){ return true; } };
+    throw err;
+  }).then(function(snap){
     if(snap && snap.exists && snap.exists()) return null;
     var adminLocal = (S.usuarios || []).filter(function(u){
       return u.cargo === "Administrador"; })[0];
@@ -5626,7 +6088,60 @@ function prepararAlteracoesSync(){
     enfileirarOpsFirestore(ops);
   updateSyncUI();
 }
+/* So enfileira o que o cargo atual pode gravar nas regras novas:
+   a reconciliacao completa (config, contadores, catalogo, imagens,
+   tombstones) nao pode gerar erro de sincronizacao para quem so
+   visualiza/cria — quem tem permissao (ex.: administrador) publica
+   o restante quando entrar. */
+function opPermitidaParaMim(op){
+  if(perfilAtual && perfilAtual.cargo === "Administrador") return true;
+  var col = op.colecao, apagar = op.tipo === "delete";
+  function algum(pares){
+    return pares.some(function(p){ return can(p[0], p[1]); });
+  }
+  if(col === "perfis" || col === "perfisPendentes") return false;
+  if(col === "sistema")
+    return op.id === "contadores" && !apagar && algum([
+      ["orcamentos","criar"],["orcamentos","editar"],
+      ["materiais","criar"],["materiais","editar"],
+      ["ordens","criar"],["ordens","editar"],
+      ["recibos","criar"],["recibos","editar"]]);
+  if(col === "configuracoes")
+    return !apagar && can("configuracoes", "editar");
+  if(col === "imagens")
+    return apagar
+      ? algum([["produtos","editar"],["produtos","excluir"],
+               ["servicos","editar"],["servicos","excluir"],
+               ["configuracoes","editar"]])
+      : algum([["produtos","criar"],["produtos","editar"],
+               ["servicos","criar"],["servicos","editar"],
+               ["configuracoes","editar"]]);
+  if(col === "catalogoPublico"){
+    if(op.id === "empresa") return !apagar && can("configuracoes", "editar");
+    return apagar
+      ? algum([["produtos","editar"],["produtos","excluir"],
+               ["servicos","editar"],["servicos","excluir"],
+               ["configuracoes","editar"]])
+      : algum([["produtos","criar"],["produtos","editar"],
+               ["servicos","criar"],["servicos","editar"],
+               ["configuracoes","editar"]]);
+  }
+  if(col === "excluidos"){
+    var colecao = apagar
+      ? String(op.id || "").split("__")[0]
+      : String((op.dados && op.dados.colecao) || "");
+    var mod = colecao === "agendamentos" ? "visitas" : colecao;
+    return apagar
+      ? algum([[mod,"criar"],[mod,"editar"],[mod,"excluir"]])
+      : can(mod, "excluir");
+  }
+  var modulo = col === "agendamentos" ? "visitas" : col;
+  return apagar ? can(modulo, "excluir")
+                : (can(modulo, "criar") || can(modulo, "editar"));
+}
 function enfileirarOpsFirestore(ops){
+  ops = (ops || []).filter(opPermitidaParaMim);
+  if(!ops.length){ updateSyncUI(); return; }
   var mapa = {};
   fbOpsPendentes.forEach(function(op){ mapa[op.colecao + "/" + op.id] = op; });
   (ops || []).forEach(function(op){ mapa[op.colecao + "/" + op.id] = op; });
@@ -5798,13 +6313,14 @@ function mesclarLocalRemoto(remoto){
   mapaImagens = { produtos:{}, servicos:{}, logo:"" };
   Object.keys(remoto.imagens || {}).forEach(function(id){
     var img = remoto.imagens[id];
-    if(img.tipo === "logo") mapaImagens.logo = img.dados || "";
-    else if(img.produtoId) mapaImagens.produtos[img.produtoId] = img.dados || "";
-    else if(img.servicoId) mapaImagens.servicos[img.servicoId] = img.dados || "";
+    var dadosImg = fotoSegura(img.dados);
+    if(img.tipo === "logo") mapaImagens.logo = dadosImg;
+    else if(img.produtoId) mapaImagens.produtos[img.produtoId] = dadosImg;
+    else if(img.servicoId) mapaImagens.servicos[img.servicoId] = dadosImg;
     else if(id.indexOf("produto-") === 0)
-      mapaImagens.produtos[id.slice(8)] = img.dados || "";
+      mapaImagens.produtos[id.slice(8)] = dadosImg;
     else if(id.indexOf("servico-") === 0)
-      mapaImagens.servicos[id.slice(8)] = img.dados || "";
+      mapaImagens.servicos[id.slice(8)] = dadosImg;
   });
   FB_COLECOES_DADOS.forEach(function(col){
     var remotoCol = remoto.colecoes[col];
@@ -7143,13 +7659,14 @@ function iniciarListenersFirestore(){
     mapaImagens = { produtos:{}, servicos:{}, logo:"" };
     Object.keys(remotoImgs).forEach(function(id){
       var img = remotoImgs[id];
-      if(img.tipo === "logo") mapaImagens.logo = img.dados || "";
-      else if(img.produtoId) mapaImagens.produtos[img.produtoId] = img.dados || "";
-      else if(img.servicoId) mapaImagens.servicos[img.servicoId] = img.dados || "";
+      var dadosImg = fotoSegura(img.dados);
+    if(img.tipo === "logo") mapaImagens.logo = dadosImg;
+      else if(img.produtoId) mapaImagens.produtos[img.produtoId] = dadosImg;
+      else if(img.servicoId) mapaImagens.servicos[img.servicoId] = dadosImg;
       else if(id.indexOf("produto-") === 0)
-        mapaImagens.produtos[id.slice(8)] = img.dados || "";
+        mapaImagens.produtos[id.slice(8)] = dadosImg;
       else if(id.indexOf("servico-") === 0)
-        mapaImagens.servicos[id.slice(8)] = img.dados || "";
+        mapaImagens.servicos[id.slice(8)] = dadosImg;
     });
     (S.produtos || []).forEach(function(p){
       if(mapaImagens.produtos[p.id]) p.foto = mapaImagens.produtos[p.id];
@@ -7464,7 +7981,7 @@ function salvarUsuarioFirebase(form, fd, id){
       : "Usuário criado no Firebase. Ele entra com o e-mail e a senha que você definiu — você continua logado como administrador.",
       false, true);
   }).catch(function(err){
-    toast(err.message || traduzErroFirebase(err, "auth"), true);
+    toast(traduzErroFirebase(err,"auth"), true);
   });
 }
 function enviarResetSenhaUsuario(id){

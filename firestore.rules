@@ -1,0 +1,424 @@
+rules_version = '2';
+// ProTech — regras de segurança do Firestore (revisão de segurança 2026-12-16)
+// Cole em: console.firebase.google.com -> Firestore Database -> Regras -> Publicar
+// Dados internos: só usuário logado (Firebase Authentication) com perfil
+// ativo, respeitando o cargo, E com documento em formato válido (schema:
+// campos conhecidos nos documentos de espelho/configuração, tipos e
+// tamanhos nos registros, foto só data:image ou https com limite).
+// Catálogo público: lê apenas catalogoPublico e imagens públicas, e só
+// pode CRIAR um agendamento de visita válido, sem ler visitas dos outros.
+// Quem só CRIA produto/serviço não apaga catálogo nem imagens; contadores
+// só sobem (nunca voltam) e só por quem emite orçamento/lista/OS/recibo;
+// tombstones (excluidos) só por quem pode excluir naquele módulo; o
+// bootstrap não expõe mais o UID do administrador para quem está de fora.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function perfilPath() {
+      return /databases/$(database)/documents/perfis/$(request.auth.uid);
+    }
+    function temPerfil() { return logado() && exists(perfilPath()); }
+    function perfil() { return get(perfilPath()).data; }
+    function ativo() {
+      return temPerfil() && perfil().get('ativo', true) == true;
+    }
+    function admin() {
+      return ativo() && perfil().get('cargo', '') == 'Administrador';
+    }
+    function pode(modulo, nivel) {
+      return ativo() && (
+        perfil().get('cargo', '') == 'Administrador' ||
+        perfil().get('permissoes', {}).get(modulo, {}).get(nivel, false) == true
+      );
+    }
+    function bootstrapPath() {
+      return /databases/$(database)/documents/sistema/bootstrap;
+    }
+    // Primeiro administrador: só nasce junto com o documento
+    // sistema/bootstrap, na mesma gravação. Depois que o bootstrap
+    // existe, ninguém mais se promove a administrador sozinho.
+    function criandoPrimeiroAdmin(uid) {
+      return logado() && request.auth.uid == uid &&
+        !exists(bootstrapPath()) &&
+        getAfter(bootstrapPath()).data.get('adminUid', '') == request.auth.uid &&
+        request.resource.data.get('cargo', '') == 'Administrador' &&
+        request.resource.data.get('ativo', false) == true;
+    }
+
+    // ---------- schema (tipos e tamanhos) ----------
+    function textoOk(v, max) { return v is string && v.size() <= max; }
+    function textoOpcional(d, campo, max) {
+      return !(campo in d) || textoOk(d[campo], max);
+    }
+    function numeroOpcional(d, campo) {
+      return !(campo in d) || d[campo] is number;
+    }
+    function boolOpcional(d, campo) {
+      return !(campo in d) || d[campo] is bool;
+    }
+    function semSenha(d) {
+      return !('senha' in d) && !('senhaHash' in d);
+    }
+    // Registro interno (cliente, produto, orçamento...): sem senha,
+    // campos de texto/número/booleano conhecidos com tipo e tamanho
+    // certos, lista de itens limitada. Campos novos do sistema entram
+    // sem quebrar, mas o que já existe não pode vir adulterado.
+    function registroValido(d) {
+      return d.keys().size() <= 80 && semSenha(d) &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'nome', 300) &&
+        textoOpcional(d, 'clienteNome', 300) &&
+        textoOpcional(d, 'titulo', 300) &&
+        textoOpcional(d, 'descricao', 5000) &&
+        textoOpcional(d, 'obs', 5000) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'documento', 40) &&
+        textoOpcional(d, 'clienteDocumento', 40) &&
+        textoOpcional(d, 'clienteId', 160) &&
+        textoOpcional(d, 'categoria', 160) &&
+        textoOpcional(d, 'codigo', 80) &&
+        textoOpcional(d, 'marca', 160) &&
+        textoOpcional(d, 'unidade', 40) &&
+        textoOpcional(d, 'status', 60) &&
+        textoOpcional(d, 'tipo', 60) &&
+        textoOpcional(d, 'origem', 60) &&
+        textoOpcional(d, 'data', 40) &&
+        textoOpcional(d, 'horario', 60) &&
+        textoOpcional(d, 'validade', 40) &&
+        textoOpcional(d, 'pagamento', 200) &&
+        textoOpcional(d, 'formaPagamento', 80) &&
+        textoOpcional(d, 'referente', 500) &&
+        textoOpcional(d, 'cobranca', 80) &&
+        textoOpcional(d, 'duracao', 80) &&
+        textoOpcional(d, 'fotoId', 200) &&
+        textoOpcional(d, 'interesse', 200) &&
+        textoOpcional(d, 'cidade', 160) &&
+        textoOpcional(d, 'criadoEm', 40) &&
+        textoOpcional(d, 'atualizadoEm', 40) &&
+        numeroOpcional(d, 'preco') &&
+        numeroOpcional(d, 'precoVenda') &&
+        numeroOpcional(d, 'precoCusto') &&
+        numeroOpcional(d, 'estoque') &&
+        numeroOpcional(d, 'estoqueMinimo') &&
+        numeroOpcional(d, 'desconto') &&
+        numeroOpcional(d, 'numero') &&
+        numeroOpcional(d, 'total') &&
+        boolOpcional(d, 'exibirCatalogo') &&
+        boolOpcional(d, 'ativo') &&
+        (!('itens' in d) || (d.itens is list && d.itens.size() <= 500)) &&
+        (!('permissoes' in d) || d.permissoes is map);
+    }
+    function perfilValido(d) {
+      return d.keys().hasOnly(['id', 'nome', 'login', 'email', 'cargo',
+          'ativo', 'permissoes', 'criadoEm', 'atualizadoEm']) &&
+        semSenha(d) &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'nome', 300) &&
+        textoOpcional(d, 'login', 200) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'cargo', 80) &&
+        boolOpcional(d, 'ativo') &&
+        (!('permissoes' in d) || d.permissoes is map) &&
+        textoOpcional(d, 'criadoEm', 40) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    function categoriaValida(d) {
+      return d.keys().hasOnly(['id', 'nome', 'tipo', 'ordem', 'atualizadoEm']) &&
+        d.get('nome', '') is string && d.get('nome', '').size() >= 1 &&
+        d.get('nome', '').size() <= 160 &&
+        d.get('tipo', '') in ['produto', 'servico', 'ambos'] &&
+        numeroOpcional(d, 'ordem') &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    function configValida(d) {
+      return d.keys().hasOnly(['id', 'empresa', 'cnpj', 'telefone', 'email',
+          'responsavel', 'site', 'instagram', 'pix', 'endereco', 'logo',
+          'categoriasJson', 'atualizadoEm']) &&
+        semSenha(d) &&
+        textoOpcional(d, 'empresa', 300) &&
+        textoOpcional(d, 'cnpj', 40) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'responsavel', 200) &&
+        textoOpcional(d, 'site', 300) &&
+        textoOpcional(d, 'instagram', 200) &&
+        textoOpcional(d, 'pix', 200) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'logo', 800000) &&
+        textoOpcional(d, 'categoriasJson', 20000) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    // Foto: só data:image (jpeg/png/webp, formato que o sistema grava)
+    // ou URL https, com limite de tamanho. http:// e outros esquemas
+    // não entram nem chamando o banco direto.
+    function imagemValida(d) {
+      return d.keys().hasOnly(['id', 'tipo', 'produtoId', 'servicoId',
+          'dados', 'publico', 'atualizadoEm']) &&
+        d.get('tipo', '') in ['produto', 'servico', 'logo'] &&
+        d.get('dados', '') is string &&
+        d.get('dados', '').size() >= 1 &&
+        d.get('dados', '').size() <= 800000 &&
+        (d.get('dados', '').matches(
+           'data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+') ||
+         d.get('dados', '').matches('https://[^ ]+')) &&
+        boolOpcional(d, 'publico') &&
+        textoOpcional(d, 'produtoId', 160) &&
+        textoOpcional(d, 'servicoId', 160) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    function catalogoValido(d) {
+      return d.keys().hasOnly(['id', 'tipo', 'refId', 'nome', 'categoria',
+          'preco', 'unidade', 'marca', 'disponivel', 'fotoId', 'empresa',
+          'telefone', 'whatsapp', 'email', 'endereco', 'instagram', 'site',
+          'logoId', 'cobranca', 'duracao', 'descricao', 'atualizadoEm']) &&
+        d.get('tipo', '') in ['empresa', 'produto', 'servico'] &&
+        textoOpcional(d, 'refId', 160) &&
+        textoOpcional(d, 'nome', 300) &&
+        textoOpcional(d, 'categoria', 160) &&
+        textoOpcional(d, 'unidade', 40) &&
+        textoOpcional(d, 'marca', 160) &&
+        textoOpcional(d, 'fotoId', 200) &&
+        textoOpcional(d, 'empresa', 300) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'whatsapp', 40) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'instagram', 200) &&
+        textoOpcional(d, 'site', 300) &&
+        textoOpcional(d, 'logoId', 200) &&
+        textoOpcional(d, 'cobranca', 80) &&
+        textoOpcional(d, 'duracao', 80) &&
+        textoOpcional(d, 'descricao', 5000) &&
+        textoOpcional(d, 'atualizadoEm', 40) &&
+        (!('preco' in d) || (d.preco is number && d.preco >= 0)) &&
+        boolOpcional(d, 'disponivel');
+    }
+    function moduloDaColecao(colecao) {
+      return colecao == 'agendamentos' ? 'visitas' : colecao;
+    }
+    function tombstoneValido(d) {
+      return d.keys().hasOnly(['id', 'colecao', 'refId', 'em']) &&
+        d.get('colecao', '') in ['clientes', 'produtos', 'servicos',
+          'categorias', 'orcamentos', 'materiais', 'ordens', 'recibos',
+          'agendamentos', 'usuarios', 'perfisPendentes'] &&
+        d.get('refId', '') is string &&
+        d.get('refId', '').size() >= 1 && d.get('refId', '').size() <= 160 &&
+        textoOpcional(d, 'em', 40);
+    }
+    function emissor() {
+      return pode('orcamentos', 'criar') || pode('orcamentos', 'editar') ||
+        pode('materiais', 'criar') || pode('materiais', 'editar') ||
+        pode('ordens', 'criar') || pode('ordens', 'editar') ||
+        pode('recibos', 'criar') || pode('recibos', 'editar');
+    }
+    function contadorOk(v) {
+      return v is number && v >= 1 && v <= 10000000;
+    }
+    function contadoresValidos(d) {
+      return d.keys().hasOnly(['id', 'orc', 'mat', 'os', 'rec', 'atualizadoEm']) &&
+        (!('orc' in d) || contadorOk(d.orc)) &&
+        (!('mat' in d) || contadorOk(d.mat)) &&
+        (!('os' in d) || contadorOk(d.os)) &&
+        (!('rec' in d) || contadorOk(d.rec)) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    // Contador nunca volta (número de orçamento/recibo não repete) e
+    // não pula longe de uma vez; campo existente não pode sumir.
+    function contadorSoSobe(campo) {
+      return request.resource.data.get(campo, resource.data.get(campo, 1)) >=
+          resource.data.get(campo, 1) &&
+        request.resource.data.get(campo, resource.data.get(campo, 1)) <=
+          resource.data.get(campo, 1) + 1000;
+    }
+    function visitaPublicaValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nome','telefone','endereco','interesse',
+          'data','horario','descricao','status','origem','criadoEm','atualizadoEm']) &&
+        d.keys().hasAll(['nome','telefone','status','origem']) &&
+        d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 120 &&
+        d.telefone is string && d.telefone.size() >= 8 && d.telefone.size() <= 20 &&
+        d.get('endereco', '') is string && d.get('endereco', '').size() <= 300 &&
+        d.get('interesse', '') is string && d.get('interesse', '').size() <= 160 &&
+        d.get('data', '') is string && d.get('data', '').size() <= 10 &&
+        d.get('horario', '') is string && d.get('horario', '').size() <= 40 &&
+        d.get('descricao', '') is string && d.get('descricao', '').size() <= 1000 &&
+        d.get('criadoEm', '') is string && d.get('criadoEm', '').size() <= 40 &&
+        d.get('atualizadoEm', '') is string && d.get('atualizadoEm', '').size() <= 40 &&
+        d.status == 'pendente' && d.origem == 'catalogo';
+    }
+
+    match /sistema/bootstrap {
+      // Sem expor o UID do administrador: de fora, só dá para saber se
+      // o primeiro acesso ainda está aberto (documento não existe).
+      allow get: if admin() || !exists(bootstrapPath());
+      allow create: if logado() && !exists(bootstrapPath()) &&
+        request.resource.data.keys().hasOnly(
+          ['adminUid', 'criadoEm', 'atualizadoEm']) &&
+        request.resource.data.get('adminUid', '') == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/perfis/$(request.auth.uid))
+          .data.get('cargo', '') == 'Administrador';
+      allow update: if admin() &&
+        request.resource.data.keys().hasOnly(
+          ['adminUid', 'criadoEm', 'atualizadoEm']) &&
+        request.resource.data.get('adminUid', '') ==
+          resource.data.get('adminUid', '');
+      allow delete: if admin();
+    }
+    match /sistema/contadores {
+      allow read: if ativo();
+      allow create: if emissor() && contadoresValidos(request.resource.data);
+      allow update: if emissor() && contadoresValidos(request.resource.data) &&
+        request.resource.data.keys().hasAll(resource.data.keys()) &&
+        contadorSoSobe('orc') && contadorSoSobe('mat') &&
+        contadorSoSobe('os') && contadorSoSobe('rec');
+      allow delete: if admin();
+    }
+    match /sistema/{doc} {
+      allow read, write: if admin();
+    }
+
+    match /perfis/{uid} {
+      allow get: if logado() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create: if (criandoPrimeiroAdmin(uid) || admin()) &&
+        perfilValido(request.resource.data);
+      // Administrador não se rebaixa nem se desativa pelas regras.
+      allow update: if admin() && perfilValido(request.resource.data) &&
+        !(request.auth.uid == uid &&
+          (request.resource.data.get('cargo', '') != 'Administrador' ||
+           request.resource.data.get('ativo', true) == false));
+      allow delete: if admin() && request.auth.uid != uid;
+    }
+    match /perfisPendentes/{id} {
+      allow read: if admin();
+      allow create, update: if admin() && perfilValido(request.resource.data);
+      allow delete: if admin();
+    }
+
+    match /clientes/{id} {
+      allow read: if pode('clientes', 'ver');
+      allow create: if pode('clientes', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('clientes', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('clientes', 'excluir');
+    }
+    match /produtos/{id} {
+      allow read: if pode('produtos', 'ver');
+      allow create: if pode('produtos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('produtos', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('produtos', 'excluir');
+    }
+    match /servicos/{id} {
+      allow read: if pode('servicos', 'ver');
+      allow create: if pode('servicos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('servicos', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('servicos', 'excluir');
+    }
+    match /categorias/{id} {
+      allow read: if pode('categorias', 'ver');
+      allow create: if pode('categorias', 'criar') &&
+        categoriaValida(request.resource.data);
+      allow update: if pode('categorias', 'editar') &&
+        categoriaValida(request.resource.data);
+      allow delete: if pode('categorias', 'excluir');
+    }
+    match /orcamentos/{id} {
+      allow read: if pode('orcamentos', 'ver');
+      allow create: if pode('orcamentos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('orcamentos', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('orcamentos', 'excluir');
+    }
+    match /materiais/{id} {
+      allow read: if pode('materiais', 'ver');
+      allow create: if pode('materiais', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('materiais', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('materiais', 'excluir');
+    }
+    match /ordens/{id} {
+      allow read: if pode('ordens', 'ver');
+      allow create: if pode('ordens', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('ordens', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('ordens', 'excluir');
+    }
+    match /recibos/{id} {
+      allow read: if pode('recibos', 'ver');
+      allow create: if pode('recibos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('recibos', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('recibos', 'excluir');
+    }
+    match /agendamentos/{id} {
+      allow read: if pode('visitas', 'ver');
+      allow create: if visitaPublicaValida() ||
+        (pode('visitas', 'criar') && registroValido(request.resource.data));
+      allow update: if pode('visitas', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('visitas', 'excluir');
+    }
+    match /configuracoes/{id} {
+      allow read: if pode('configuracoes', 'ver');
+      allow create, update: if pode('configuracoes', 'editar') &&
+        configValida(request.resource.data);
+      allow delete: if admin();
+    }
+    match /imagens/{id} {
+      // Foto de produto/serviço do catálogo e logo são públicas uma a uma;
+      // listar todas as imagens exige login. Quem só cria não apaga:
+      // apagar foto é de quem edita/exclui o cadastro (ou a configuração).
+      allow get: if resource.data.get('publico', false) == true || ativo();
+      allow list: if ativo();
+      allow create: if (pode('produtos', 'criar') ||
+          pode('servicos', 'criar') || pode('configuracoes', 'editar')) &&
+        imagemValida(request.resource.data);
+      allow update: if (pode('produtos', 'editar') ||
+          pode('servicos', 'editar') || pode('configuracoes', 'editar')) &&
+        imagemValida(request.resource.data);
+      allow delete: if pode('produtos', 'editar') ||
+        pode('produtos', 'excluir') || pode('servicos', 'editar') ||
+        pode('servicos', 'excluir') || pode('configuracoes', 'editar');
+    }
+    match /catalogoPublico/{id} {
+      allow read: if true;
+      allow create: if (pode('produtos', 'criar') ||
+          pode('servicos', 'criar') || pode('configuracoes', 'editar')) &&
+        catalogoValido(request.resource.data);
+      allow update: if (pode('produtos', 'editar') ||
+          pode('servicos', 'editar') || pode('configuracoes', 'editar')) &&
+        catalogoValido(request.resource.data);
+      allow delete: if pode('produtos', 'editar') ||
+        pode('produtos', 'excluir') || pode('servicos', 'editar') ||
+        pode('servicos', 'excluir') || pode('configuracoes', 'editar');
+    }
+    match /excluidos/{id} {
+      allow read: if ativo();
+      // Tombstone só nasce de quem pode excluir naquele módulo...
+      allow create, update: if tombstoneValido(request.resource.data) &&
+        pode(moduloDaColecao(request.resource.data.get('colecao', '')), 'excluir');
+      // ...e só some quando quem cria/edita/exclui recria o registro.
+      allow delete: if ativo() &&
+        (pode(moduloDaColecao(resource.data.get('colecao', '')), 'criar') ||
+         pode(moduloDaColecao(resource.data.get('colecao', '')), 'editar') ||
+         pode(moduloDaColecao(resource.data.get('colecao', '')), 'excluir'));
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

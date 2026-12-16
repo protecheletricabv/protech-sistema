@@ -4,6 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta name="protech-versao" content="catalogo-seguranca-2026-12-16" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" href="data:," />
 <title>Catálogo ProTech — Soluções Elétricas e Segurança Eletrônica</title>
 <meta name="description" content="Compre produtos da ProTech pelo carrinho, pague no Pix, cartão ou dinheiro, e agende visita técnica para serviços." />
@@ -503,6 +506,10 @@
       </div>
 
       <form id="bookForm" novalidate>
+        <!-- campo isca anti-robo: humano nao ve nem preenche -->
+        <div style="position:absolute;left:-9999px;top:-9999px" aria-hidden="true">
+          <label>Não preencha <input id="fIsca" name="empresa_site" type="text" tabindex="-1" autocomplete="off" /></label>
+        </div>
         <div class="field">
           <label for="fNome">Seu nome <span class="req">*</span></label>
           <input id="fNome" name="nome" type="text" autocomplete="name" placeholder="Ex.: Maria Silva" />
@@ -830,7 +837,9 @@
   }
   function fotoValida(u){
     u = String(u || "").trim();
-    return /^(https?:\/\/|data:image\/)/i.test(u) ? u : "";
+    if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(u)) return u;
+    if (/^https:\/\/[^\s"'<>]+$/i.test(u)) return u;
+    return "";
   }
   function semAcento(s){
     return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -1358,6 +1367,18 @@
   form.addEventListener("submit", function(e){
     e.preventDefault();
     if (enviando) return;
+    /* Freio anti-spam neste aparelho (o freio de verdade e o App Check
+       no console): robo que preenche o campo isca e envio repetido em
+       menos de 1 minuto nao gravam visita nova. */
+    var isca = $("fIsca");
+    if (isca && isca.value){ toast("Pedido recebido! Confirmaremos pelo WhatsApp."); return; }
+    try{
+      var ultimo = Number(localStorage.getItem("protech-visita-ultimo") || 0);
+      if (ultimo && Date.now() - ultimo < 60000){
+        toast("Você acabou de enviar um pedido. Aguarde um minutinho para enviar outro, ou chame no WhatsApp.", true);
+        return;
+      }
+    }catch(err){}
     var d = coletar();
     var okNome = marcarErro(fNome, "eNome", d.nome.length < 2);
     var digitos = d.telefone.replace(/\D/g,"");
@@ -1396,6 +1417,7 @@
     submitBtn.disabled = true;
     submitBtn.textContent = "Enviando…";
     gravarAgendamento(d).then(function(){
+      try{ localStorage.setItem("protech-visita-ultimo", String(Date.now())); }catch(err){}
       mostrarConfirmacao(d, false);
       toast("✓ Visita solicitada! Confirmaremos pelo WhatsApp.");
     }).catch(function(e){
@@ -1443,6 +1465,17 @@
       return "O banco de dados não foi encontrado (configuração incompleta).";
     return "Não foi possível concluir agora.";
   }
+  /* SRI: o navegador so executa o script do CDN se o conteudo for
+     exatamente o esperado (hash conferido na revisao de 2026-12-16).
+     Ao trocar a versao da biblioteca, atualizar o hash junto. */
+  var SRI_CDN = {
+    "firebase-app-compat.js":
+      "sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9",
+    "firebase-firestore-compat.js":
+      "sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC",
+    "qrcode.min.js":
+      "sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"
+  };
   function carregarScript(src){
     return new Promise(function(resolve, reject){
       var el = document.createElement("script");
@@ -1452,6 +1485,11 @@
       }, 20000);
       el.src = src;
       el.async = true;
+      var nomeArq = String(src).split("/").pop();
+      if (SRI_CDN[nomeArq]){
+        el.integrity = SRI_CDN[nomeArq];
+        el.crossOrigin = "anonymous";
+      }
       el.onload = function(){ clearTimeout(timer); resolve(); };
       el.onerror = function(){
         clearTimeout(timer);
