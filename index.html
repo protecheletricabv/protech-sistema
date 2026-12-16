@@ -5339,7 +5339,7 @@ function aoAutenticar(user){
       var ops = construirOpsContraRemoto(remoto, false);
       if(ops.length) enfileirarOpsFirestore(ops);
       iniciarListenersFirestore();
-      cadastrarProdutosEletricosSeed(remoto);
+      cadastrarProdutosIniciaisSeed(remoto);
       fbCfg.lastSync = agoraISO();
       if(!fbCfg.migradoEm) fbCfg.migradoEm = fbCfg.lastSync;
       saveFbCfg();
@@ -6051,7 +6051,11 @@ function construirOpsContraRemoto(remoto, forcarTudo){
    (botão de WhatsApp, fora do carrinho Pix) até Jackson editar
    preço/estoque. A imagem é uma ilustração JPEG gerada em canvas
    (compatível com o app Android e o catálogo), substituível por
-   foto real na edição normal do produto. */
+   foto real na edição normal do produto.
+   Em 2026-12-15 Jackson pediu "Faça o mesmo agora para cftv": o
+   mesmo mecanismo cadastra também 56 produtos de CFTV
+   (CFTV-001..056) em 6 categorias próprias, com as mesmas travas
+   e um único save()/aviso quando os dois cadastros entram juntos. */
 var CATEGORIAS_ELETRICAS_SEED = [
   ["Cabos e Fios", "cat-cabos-e-fios"],
   ["Dispositivo de Proteção", "cat-dispositivo-de-protecao"],
@@ -6122,6 +6126,75 @@ var PRODUTOS_ELETRICOS_SEED = [
   ["Parafuso com bucha S8", 5, "un", "parafuso", "S8", ""],
   ["Passa fio de nylon 15m", 5, "un", "passafio", "15 m", "Guia passa fio para conduíte e eletroduto."]
 ];
+/* PRODUTOS-CFTV-SEED-INICIO: categorias e produtos de CFTV pedidos
+   por Jackson em 2026-12-15, no mesmo padrão dos elétricos. */
+var CATEGORIAS_CFTV_SEED = [
+  ["Câmeras de Segurança", "cat-cameras-de-seguranca"],
+  ["Gravadores DVR e NVR", "cat-gravadores-dvr-nvr"],
+  ["Armazenamento", "cat-armazenamento"],
+  ["Fontes e Alimentação", "cat-fontes-e-alimentacao"],
+  ["Cabos, Conectores e Baluns", "cat-cabos-conectores-baluns"],
+  ["Rede e Acessórios CFTV", "cat-rede-acessorios-cftv"]
+];
+/* [nome, índice da categoria, unidade, desenho, especificação, descrição] */
+var PRODUTOS_CFTV_SEED = [
+  ["Câmera bullet HD 720p infravermelho 20m", 0, "un", "bullet", "720p", "Câmera bullet HD com infravermelho para visão noturna até 20m."],
+  ["Câmera bullet Full HD 1080p infravermelho 30m", 0, "un", "bullet", "1080p", "Câmera bullet Full HD com infravermelho para visão noturna até 30m."],
+  ["Câmera bullet 2MP Full Color (colorida à noite)", 0, "un", "bulletCor", "Full Color", "Imagem colorida também à noite, com luz auxiliar."],
+  ["Câmera bullet 5MP infravermelho 40m", 0, "un", "bullet", "5MP", "Câmera bullet 5MP com infravermelho para visão noturna até 40m."],
+  ["Câmera dome interna HD 720p", 0, "un", "dome", "720p", "Câmera dome para ambiente interno."],
+  ["Câmera dome Full HD 1080p infravermelho 20m", 0, "un", "dome", "1080p", "Câmera dome Full HD com infravermelho para visão noturna até 20m."],
+  ["Câmera dome antivandalismo 2MP", 0, "un", "domeVandal", "2MP", "Cúpula reforçada contra vandalismo."],
+  ["Câmera IP Wi-Fi Full HD com áudio", 0, "un", "ipWifi", "Wi-Fi", "Câmera IP sem fio Full HD, com áudio; veja pelo celular."],
+  ["Câmera IP Wi-Fi lente dupla", 0, "un", "ipDupla", "2 lentes", "Duas lentes para enxergar dois ângulos ao mesmo tempo."],
+  ["Câmera IP PoE 2MP externa", 0, "un", "ipPoe", "PoE · 2MP", "Alimentação e imagem pelo mesmo cabo de rede (PoE)."],
+  ["Câmera IP PoE 4MP externa", 0, "un", "ipPoe", "PoE · 4MP", "Alimentação e imagem pelo mesmo cabo de rede (PoE)."],
+  ["Câmera speed dome PTZ IP Wi-Fi", 0, "un", "ptz", "PTZ", "Gira e inclina pelo celular (PTZ), conexão Wi-Fi."],
+  ["DVR 4 canais Full HD", 1, "un", "dvr", "4 canais", "Gravador para até 4 câmeras Full HD."],
+  ["DVR 8 canais Full HD", 1, "un", "dvr", "8 canais", "Gravador para até 8 câmeras Full HD."],
+  ["DVR 16 canais Full HD", 1, "un", "dvr", "16 canais", "Gravador para até 16 câmeras Full HD."],
+  ["DVR 32 canais Full HD", 1, "un", "dvr", "32 canais", "Gravador para até 32 câmeras Full HD."],
+  ["NVR 4 canais PoE", 1, "un", "nvr", "4 canais PoE", "Gravador de rede para até 4 câmeras IP, com alimentação PoE."],
+  ["NVR 8 canais PoE", 1, "un", "nvr", "8 canais PoE", "Gravador de rede para até 8 câmeras IP, com alimentação PoE."],
+  ["NVR 16 canais", 1, "un", "nvr", "16 canais", "Gravador de rede para até 16 câmeras IP."],
+  ["NVR 32 canais", 1, "un", "nvr", "32 canais", "Gravador de rede para até 32 câmeras IP."],
+  ["HD 500GB para CFTV", 2, "un", "hd", "500GB", "Disco rígido para gravação contínua em DVR/NVR."],
+  ["HD 1TB para CFTV", 2, "un", "hd", "1TB", "Disco rígido para gravação contínua em DVR/NVR."],
+  ["HD 2TB para CFTV", 2, "un", "hd", "2TB", "Disco rígido para gravação contínua em DVR/NVR."],
+  ["HD 4TB para CFTV", 2, "un", "hd", "4TB", "Disco rígido para gravação contínua em DVR/NVR."],
+  ["Cartão microSD 64GB", 2, "un", "microsd", "64GB", "Para gravação na própria câmera IP."],
+  ["Cartão microSD 128GB", 2, "un", "microsd", "128GB", "Para gravação na própria câmera IP."],
+  ["Fonte 12V 1A para câmera", 3, "un", "fonte", "12V 1A", "Fonte para uma câmera 12V."],
+  ["Fonte 12V 5A para CFTV", 3, "un", "fonte", "12V 5A", "Fonte para várias câmeras 12V (use com splitter)."],
+  ["Fonte 12V 10A para CFTV", 3, "un", "fonte", "12V 10A", "Fonte para várias câmeras 12V (use com splitter)."],
+  ["Fonte colmeia 12V 10A", 3, "un", "colmeia", "12V 10A", "Fonte colmeia para quadro/caixa de CFTV."],
+  ["Fonte colmeia 12V 20A", 3, "un", "colmeia", "12V 20A", "Fonte colmeia para quadro/caixa de CFTV."],
+  ["Fonte chaveada 12V 3A", 3, "un", "fonteChaveada", "12V 3A", "Fonte chaveada 12V para câmera e acessórios."],
+  ["Nobreak 600VA", 3, "un", "nobreak", "600VA", "Mantém DVR e câmeras ligados na falta de energia."],
+  ["Bateria selada 12V 7Ah", 3, "un", "bateria", "12V 7Ah", "Bateria selada para nobreak e alarme."],
+  ["Cabo coaxial RG59 com alimentação", 4, "m", "caboCftv", "RG59", "Vídeo e alimentação no mesmo cabo, vendido por metro."],
+  ["Cabo de alimentação 2x0,75mm²", 4, "m", "caboCftv", "2×0,75 mm²", "Cabo para alimentação das câmeras, vendido por metro."],
+  ["Balun passivo HD", 4, "un", "balun", "Passivo", "Leva o vídeo da câmera pelo cabo de rede (par trançado)."],
+  ["Balun passivo com alimentação", 4, "un", "balunAlim", "Passivo + alim.", "Vídeo e alimentação pelo cabo de rede (par trançado)."],
+  ["Balun ativo para CFTV", 4, "un", "balunAtivo", "Ativo", "Para distâncias maiores pelo cabo de rede (par trançado)."],
+  ["Conector BNC mola", 4, "un", "bnc", "BNC", "Conector BNC de mola para cabo coaxial."],
+  ["Conector BNC crimpável", 4, "un", "bncCrimp", "BNC", "Conector BNC para crimpar no cabo coaxial."],
+  ["Conector P4 macho com borne", 4, "un", "p4m", "P4 macho", "Plugue de alimentação da câmera, com borne de parafuso."],
+  ["Conector P4 fêmea com borne", 4, "un", "p4f", "P4 fêmea", "Tomada de alimentação com borne de parafuso."],
+  ["Emenda BNC fêmea-fêmea", 4, "un", "emendaBnc", "BNC F/F", "Para emendar dois cabos com conector BNC."],
+  ["Splitter de alimentação 1 para 4", 4, "un", "splitter", "1 para 4", "Divide uma fonte 12V para até 4 câmeras."],
+  ["Splitter de alimentação 1 para 8", 4, "un", "splitter", "1 para 8", "Divide uma fonte 12V para até 8 câmeras."],
+  ["Switch PoE 4 portas", 5, "un", "switch", "PoE · 4 portas", "Alimenta e conecta até 4 câmeras IP pelo cabo de rede."],
+  ["Switch PoE 8 portas", 5, "un", "switch", "PoE · 8 portas", "Alimenta e conecta até 8 câmeras IP pelo cabo de rede."],
+  ["Switch gigabit 8 portas", 5, "un", "switchGiga", "Gigabit · 8 portas", "Switch de rede gigabit com 8 portas."],
+  ["Injetor PoE", 5, "un", "injetor", "PoE", "Coloca alimentação PoE no cabo de rede da câmera IP."],
+  ["Extensor PoE", 5, "un", "extensor", "PoE", "Estende a distância do cabo de rede com PoE."],
+  ["Suporte para câmera bullet", 5, "un", "suporte", "Suporte", "Suporte de parede/teto para câmera bullet."],
+  ["Caixa de passagem para câmera", 5, "un", "caixaCamera", "Caixa", "Caixa para acomodar fonte e conectores junto à câmera."],
+  ["Mini rack de parede 5U", 5, "un", "rack", "5U", "Rack de parede para DVR/NVR, switch e nobreak."],
+  ["Monitor LED 19 polegadas para CFTV", 5, "un", "monitor", "19\"", "Monitor para acompanhar as câmeras no local."],
+  ["Mouse sem fio para DVR", 5, "un", "mouse", "Sem fio", "Mouse sem fio para operar o DVR/NVR."]
+];
 function seedImgRR(ctx, x, y, w, h, r){
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -6153,14 +6226,14 @@ function seedImgRaio(ctx, x, y, escala, cor){
   ctx.lineTo(x + 2 * escala, y - 8 * escala);
   ctx.closePath(); ctx.fill();
 }
-function imagemProdutoEletrico(item){
+function imagemProdutoSeed(item, categoriasSeed){
   try{
     if(typeof document === "undefined" || !document.createElement) return "";
     var canvas = document.createElement("canvas");
     canvas.width = 512; canvas.height = 320;
     var ctx = canvas.getContext("2d");
     if(!ctx) return "";
-    var nome = item[0], categoria = CATEGORIAS_ELETRICAS_SEED[item[1]][0],
+    var nome = item[0], categoria = categoriasSeed[item[1]][0],
         desenho = item[3], spec = item[4];
     var laranja = "#f26a0a", claro = "#f4f5f7", cinza = "#c9ced6",
         grafite = "#2b2f36", cobre = "#ffb25e";
@@ -6175,8 +6248,27 @@ function imagemProdutoEletrico(item){
     ctx.globalAlpha = 1;
     var cx = 256, cy = 150;
     ctx.lineJoin = "round";
+    var lenteEm = function(x, y, r){
+      seedImgCirculo(ctx, x, y, r, grafite);
+      seedImgCirculo(ctx, x, y, r * 0.62, "#1d4ed8");
+      seedImgCirculo(ctx, x, y, r * 0.34, "#0b1220");
+      seedImgCirculo(ctx, x - r * 0.28, y - r * 0.28, r * 0.16, "#ffffff");
+    };
+    var wifiEm = function(x, y){
+      ctx.strokeStyle = laranja; ctx.lineCap = "round";
+      [16, 29, 42].forEach(function(r){
+        ctx.lineWidth = 7; ctx.beginPath();
+        ctx.arc(x, y, r, -2.35, -0.79); ctx.stroke();
+      });
+      seedImgCirculo(ctx, x, y, 6, laranja);
+    };
+    var ledsEm = function(x, y, n){
+      for(var li = 0; li < n; li++)
+        seedImgCirculo(ctx, x + li * 22, y, 6, li === 0 ? "#22c55e" : laranja);
+    };
     if(desenho === "cabo" || desenho === "rede" || desenho === "coaxial" ||
-       desenho === "fita" || desenho === "fita2" || desenho === "passafio"){
+       desenho === "fita" || desenho === "fita2" || desenho === "passafio" ||
+       desenho === "caboCftv"){
       var corRolo = desenho === "rede" ? "#3b82f6" :
         (desenho === "fita" ? "#4a5261" :
         (desenho === "fita2" ? "#4b5563" :
@@ -6414,6 +6506,352 @@ function imagemProdutoEletrico(item){
       seedImgRR(ctx, cx - 84, cy - 80, 52, 24, 8);
       ctx.fillStyle = cinza; ctx.fill();
       seedImgLinha(ctx, cx - 72, cy - 68, cx - 44, cy - 68, grafite, 7);
+    }else if(desenho === "bullet" || desenho === "bulletCor" ||
+             desenho === "ipPoe"){
+      seedImgLinha(ctx, cx - 34, cy + 36, cx - 34, cy + 76, cinza, 15);
+      seedImgRR(ctx, cx - 72, cy + 72, 76, 16, 7);
+      ctx.fillStyle = cinza; ctx.fill();
+      seedImgRR(ctx, cx - 96, cy - 40, 158, 80, 34);
+      ctx.fillStyle = claro; ctx.fill();
+      seedImgRR(ctx, cx + 34, cy - 46, 44, 92, 16);
+      ctx.fillStyle = grafite; ctx.fill();
+      if(desenho === "bulletCor"){
+        seedImgAnel(ctx, cx + 56, cy, 31, "#ffd166", 8);
+        seedImgCirculo(ctx, cx + 22, cy - 24, 7, "#ffd166");
+        seedImgCirculo(ctx, cx + 22, cy + 24, 7, "#ffd166");
+      }
+      lenteEm(cx + 56, cy, 25);
+      seedImgLinha(ctx, cx - 88, cy - 52, cx + 62, cy - 52, laranja, 10);
+      if(desenho === "ipPoe"){
+        ctx.strokeStyle = "#3b82f6"; ctx.lineWidth = 9; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(cx - 96, cy + 22);
+        ctx.quadraticCurveTo(cx - 132, cy + 44, cx - 122, cy + 82); ctx.stroke();
+      }
+    }else if(desenho === "dome" || desenho === "domeVandal"){
+      seedImgRR(ctx, cx - 82, cy - 66, 164, 36, 12);
+      ctx.fillStyle = claro; ctx.fill();
+      ctx.fillStyle = desenho === "domeVandal" ? "#9aa3b2" : "#dfe3e9";
+      ctx.beginPath(); ctx.arc(cx, cy - 28, 72, 0, Math.PI); ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 5; ctx.stroke();
+      lenteEm(cx, cy + 12, 29);
+      seedImgCirculo(ctx, cx - 52, cy - 48, 6, grafite);
+      seedImgCirculo(ctx, cx + 52, cy - 48, 6, grafite);
+      if(desenho === "domeVandal"){
+        seedImgAnel(ctx, cx, cy + 12, 44, grafite, 7);
+        seedImgLinha(ctx, cx - 82, cy + 52, cx + 82, cy + 52, laranja, 9);
+      }
+    }else if(desenho === "ipWifi" || desenho === "ipDupla"){
+      seedImgLinha(ctx, cx, cy + 52, cx, cy + 80, cinza, 15);
+      seedImgRR(ctx, cx - 46, cy + 78, 92, 15, 7);
+      ctx.fillStyle = cinza; ctx.fill();
+      seedImgRR(ctx, cx - 64, cy - 62, 128, 118, 26);
+      ctx.fillStyle = claro; ctx.fill();
+      if(desenho === "ipDupla"){
+        lenteEm(cx - 30, cy - 6, 25);
+        lenteEm(cx + 32, cy - 6, 25);
+      }else lenteEm(cx, cy - 10, 34);
+      seedImgCirculo(ctx, cx, cy + 38, 6, "#22c55e");
+      wifiEm(cx + 82, cy - 34);
+    }else if(desenho === "ptz"){
+      seedImgRR(ctx, cx - 70, cy - 84, 140, 30, 10);
+      ctx.fillStyle = cinza; ctx.fill();
+      seedImgLinha(ctx, cx - 62, cy - 56, cx - 62, cy + 6, cinza, 15);
+      seedImgLinha(ctx, cx + 62, cy - 56, cx + 62, cy + 6, cinza, 15);
+      seedImgCirculo(ctx, cx, cy + 10, 64, claro);
+      ctx.strokeStyle = cinza; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(cx, cy + 10, 64, 0, Math.PI * 2); ctx.stroke();
+      seedImgRR(ctx, cx - 64, cy - 8, 128, 20, 9);
+      ctx.fillStyle = grafite; ctx.fill();
+      lenteEm(cx, cy + 34, 27);
+      wifiEm(cx + 92, cy - 52);
+    }else if(desenho === "dvr" || desenho === "nvr"){
+      seedImgRR(ctx, cx - 112, cy - 54, 224, 108, 13);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 4; ctx.stroke();
+      seedImgLinha(ctx, cx - 112, cy - 18, cx + 112, cy - 18, "#4a5261", 5);
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.font = "800 30px Barlow, Arial, sans-serif";
+      ctx.fillText(desenho === "dvr" ? "DVR" : "NVR", cx - 94, cy - 36);
+      ledsEm(cx + 34, cy - 36, 3);
+      var pi;
+      for(pi = 0; pi < 6; pi++){
+        seedImgRR(ctx, cx - 94 + pi * 32, cy + 4, 24, 24, 4);
+        ctx.fillStyle = desenho === "nvr" && pi < 4 ? laranja : "#111827";
+        ctx.fill();
+        ctx.strokeStyle = cinza; ctx.lineWidth = 2; ctx.stroke();
+      }
+      seedImgCirculo(ctx, cx + 92, cy + 40, 8, "#22c55e");
+    }else if(desenho === "hd"){
+      seedImgRR(ctx, cx - 72, cy - 76, 144, 152, 15);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 4; ctx.stroke();
+      seedImgCirculo(ctx, cx - 8, cy - 14, 48, "#9aa3b2");
+      seedImgAnel(ctx, cx - 8, cy - 14, 34, "#6b7280", 7);
+      seedImgCirculo(ctx, cx - 8, cy - 14, 12, claro);
+      seedImgLinha(ctx, cx + 44, cy + 52, cx + 8, cy + 8, claro, 11);
+      seedImgCirculo(ctx, cx + 46, cy + 54, 11, laranja);
+      seedImgRR(ctx, cx - 56, cy + 52, 74, 15, 7);
+      ctx.fillStyle = laranja; ctx.fill();
+    }else if(desenho === "microsd"){
+      seedImgRR(ctx, cx - 48, cy - 80, 96, 160, 13);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = "#343943";
+      ctx.beginPath(); ctx.moveTo(cx + 48, cy - 80);
+      ctx.lineTo(cx + 48, cy - 42); ctx.lineTo(cx + 16, cy - 80);
+      ctx.closePath(); ctx.fill();
+      var mi;
+      for(mi = 0; mi < 4; mi++){
+        seedImgRR(ctx, cx - 34 + mi * 19, cy - 64, 13, 34, 3);
+        ctx.fillStyle = cobre; ctx.fill();
+      }
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "800 21px Barlow, Arial, sans-serif";
+      ctx.fillText("micro", cx, cy + 8);
+      ctx.fillText("SD", cx, cy + 36);
+      seedImgLinha(ctx, cx - 30, cy + 60, cx + 30, cy + 60, laranja, 8);
+    }else if(desenho === "fonte" || desenho === "fonteChaveada"){
+      seedImgLinha(ctx, cx - 20, cy - 52, cx - 20, cy - 82, cobre, 10);
+      seedImgLinha(ctx, cx + 20, cy - 52, cx + 20, cy - 82, cobre, 10);
+      seedImgRR(ctx, cx - 60, cy - 54, 120, 104, 17);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 4; ctx.stroke();
+      seedImgRaio(ctx, cx, cy - 4, 0.72, laranja);
+      seedImgCirculo(ctx, cx + 40, cy + 34, 7, "#22c55e");
+      ctx.strokeStyle = grafite; ctx.lineWidth = 10; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cx + 42, cy + 50);
+      ctx.quadraticCurveTo(cx + 104, cy + 70, cx + 104, cy + 26); ctx.stroke();
+      seedImgCirculo(ctx, cx + 104, cy + 18, 13, claro);
+      seedImgCirculo(ctx, cx + 104, cy + 18, 6, grafite);
+    }else if(desenho === "colmeia"){
+      seedImgRR(ctx, cx - 102, cy - 64, 204, 128, 11);
+      ctx.fillStyle = "#9aa3b2"; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 4; ctx.stroke();
+      seedImgAnel(ctx, cx - 56, cy - 14, 34, grafite, 8);
+      seedImgAnel(ctx, cx - 56, cy - 14, 19, grafite, 6);
+      seedImgCirculo(ctx, cx - 56, cy - 14, 8, grafite);
+      var vi;
+      for(vi = 0; vi < 4; vi++)
+        seedImgLinha(ctx, cx + 8, cy - 44 + vi * 20, cx + 82, cy - 44 + vi * 20, grafite, 8);
+      var ti2, coresTerm = ["#22c55e", "#ef4444", "#111827", "#ef4444", "#111827"];
+      for(ti2 = 0; ti2 < 5; ti2++){
+        seedImgRR(ctx, cx - 84 + ti2 * 38, cy + 38, 28, 20, 4);
+        ctx.fillStyle = coresTerm[ti2]; ctx.fill();
+      }
+    }else if(desenho === "nobreak"){
+      seedImgRR(ctx, cx - 60, cy - 82, 120, 164, 15);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 4; ctx.stroke();
+      seedImgRR(ctx, cx - 40, cy - 62, 80, 42, 8);
+      ctx.fillStyle = "#7c2d12"; ctx.fill();
+      seedImgRaio(ctx, cx, cy - 41, 0.5, "#ffd166");
+      seedImgCirculo(ctx, cx, cy + 2, 13, laranja);
+      seedImgCirculo(ctx, cx - 26, cy + 44, 13, "#111827");
+      seedImgCirculo(ctx, cx + 26, cy + 44, 13, "#111827");
+      seedImgCirculo(ctx, cx - 26, cy + 44, 5, cinza);
+      seedImgCirculo(ctx, cx + 26, cy + 44, 5, cinza);
+    }else if(desenho === "bateria"){
+      seedImgRR(ctx, cx - 34, cy - 76, 30, 26, 5);
+      ctx.fillStyle = "#ef4444"; ctx.fill();
+      seedImgRR(ctx, cx + 6, cy - 76, 30, 26, 5);
+      ctx.fillStyle = "#111827"; ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "800 20px Barlow, Arial, sans-serif";
+      ctx.fillText("+", cx - 19, cy - 62);
+      ctx.fillText("−", cx + 21, cy - 62);
+      seedImgRR(ctx, cx - 92, cy - 52, 184, 122, 13);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 4; ctx.stroke();
+      seedImgRR(ctx, cx - 70, cy - 28, 140, 58, 9);
+      ctx.fillStyle = laranja; ctx.fill();
+      seedImgRaio(ctx, cx, cy + 1, 0.68, "#ffffff");
+      seedImgLinha(ctx, cx - 56, cy + 50, cx + 56, cy + 50, cinza, 7);
+    }else if(desenho === "balun" || desenho === "balunAlim" ||
+             desenho === "balunAtivo"){
+      seedImgCirculo(ctx, cx - 78, cy, 27, cinza);
+      seedImgCirculo(ctx, cx - 78, cy, 18, grafite);
+      seedImgCirculo(ctx, cx - 78, cy, 7, cobre);
+      seedImgLinha(ctx, cx - 52, cy, cx - 34, cy, grafite, 13);
+      var balW = desenho === "balunAtivo" ? 118 : 92;
+      seedImgRR(ctx, cx - 36, cy - 36, balW, 72, 11);
+      ctx.fillStyle = desenho === "balunAtivo" ? grafite : claro; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 3; ctx.stroke();
+      if(desenho === "balunAtivo"){
+        seedImgCirculo(ctx, cx + 58, cy - 16, 7, "#22c55e");
+        seedImgLinha(ctx, cx - 18, cy + 14, cx + 58, cy + 14, laranja, 8);
+      }
+      var bx = cx - 36 + balW;
+      seedImgLinha(ctx, bx, cy - 16, bx + 46, cy - 34, "#ef4444", 9);
+      seedImgLinha(ctx, bx, cy + 2, bx + 46, cy + 2, "#111827", 9);
+      if(desenho === "balunAlim"){
+        seedImgLinha(ctx, bx, cy + 20, bx + 40, cy + 42, "#facc15", 9);
+        seedImgCirculo(ctx, bx + 46, cy + 46, 11, claro);
+        seedImgCirculo(ctx, bx + 46, cy + 46, 5, grafite);
+      }
+    }else if(desenho === "bnc" || desenho === "bncCrimp" ||
+             desenho === "emendaBnc"){
+      seedImgLinha(ctx, cx - 112, cy, cx - 62, cy, grafite, 17);
+      seedImgRR(ctx, cx - 66, cy - 27, 76, 54, 10);
+      ctx.fillStyle = cinza; ctx.fill();
+      seedImgLinha(ctx, cx - 46, cy - 27, cx - 46, cy + 27, grafite, 7);
+      seedImgLinha(ctx, cx - 24, cy - 27, cx - 24, cy + 27, grafite, 7);
+      if(desenho === "emendaBnc"){
+        seedImgRR(ctx, cx + 10, cy - 27, 76, 54, 10);
+        ctx.fillStyle = cinza; ctx.fill();
+        seedImgLinha(ctx, cx + 34, cy - 27, cx + 34, cy + 27, grafite, 7);
+        seedImgLinha(ctx, cx + 58, cy - 27, cx + 58, cy + 27, grafite, 7);
+        seedImgLinha(ctx, cx + 86, cy, cx + 114, cy, grafite, 17);
+      }else{
+        seedImgRR(ctx, cx + 10, cy - 34, 52, 68, 10);
+        ctx.fillStyle = "#9aa3b2"; ctx.fill();
+        seedImgCirculo(ctx, cx + 74, cy, 25, grafite);
+        seedImgCirculo(ctx, cx + 74, cy, 10, cobre);
+        if(desenho === "bncCrimp"){
+          seedImgLinha(ctx, cx - 96, cy - 15, cx - 96, cy + 15, cobre, 9);
+          seedImgLinha(ctx, cx - 80, cy - 15, cx - 80, cy + 15, cobre, 9);
+        }else{
+          ctx.strokeStyle = cobre; ctx.lineWidth = 8; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(cx - 100, cy - 26);
+          ctx.quadraticCurveTo(cx - 124, cy, cx - 100, cy + 26); ctx.stroke();
+        }
+      }
+    }else if(desenho === "p4m" || desenho === "p4f"){
+      seedImgLinha(ctx, cx - 108, cy + 34, cx - 44, cy + 8, "#ef4444", 10);
+      seedImgLinha(ctx, cx - 108, cy + 58, cx - 44, cy + 26, "#111827", 10);
+      seedImgRR(ctx, cx - 52, cy - 42, 92, 84, 14);
+      ctx.fillStyle = claro; ctx.fill();
+      seedImgCirculo(ctx, cx - 24, cy - 14, 10, cinza);
+      seedImgCirculo(ctx, cx - 24, cy + 20, 10, cinza);
+      seedImgLinha(ctx, cx - 32, cy - 14, cx - 16, cy - 14, grafite, 5);
+      seedImgLinha(ctx, cx - 32, cy + 20, cx - 16, cy + 20, grafite, 5);
+      if(desenho === "p4m"){
+        seedImgRR(ctx, cx + 40, cy - 17, 62, 34, 9);
+        ctx.fillStyle = grafite; ctx.fill();
+        seedImgCirculo(ctx, cx + 102, cy, 17, grafite);
+        seedImgCirculo(ctx, cx + 102, cy, 7, "#000000");
+      }else{
+        seedImgRR(ctx, cx + 40, cy - 24, 58, 48, 10);
+        ctx.fillStyle = grafite; ctx.fill();
+        seedImgCirculo(ctx, cx + 98, cy, 24, grafite);
+        seedImgCirculo(ctx, cx + 98, cy, 13, "#000000");
+        seedImgCirculo(ctx, cx + 98, cy, 5, cobre);
+      }
+    }else if(desenho === "splitter"){
+      seedImgLinha(ctx, cx - 118, cy, cx - 48, cy, grafite, 14);
+      seedImgCirculo(ctx, cx - 118, cy, 15, claro);
+      seedImgCirculo(ctx, cx - 118, cy, 7, grafite);
+      seedImgRR(ctx, cx - 52, cy - 30, 58, 60, 13);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 3; ctx.stroke();
+      var spi;
+      for(spi = 0; spi < 4; spi++){
+        var sy = cy - 57 + spi * 38;
+        ctx.strokeStyle = grafite; ctx.lineWidth = 9; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(cx + 6, cy);
+        ctx.quadraticCurveTo(cx + 58, cy, cx + 82, sy); ctx.stroke();
+        seedImgRR(ctx, cx + 82, sy - 11, 34, 22, 7);
+        ctx.fillStyle = claro; ctx.fill();
+        seedImgCirculo(ctx, cx + 122, sy, 10, grafite);
+      }
+    }else if(desenho === "switch" || desenho === "switchGiga"){
+      seedImgRR(ctx, cx - 116, cy - 46, 232, 92, 13);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 4; ctx.stroke();
+      if(desenho === "switchGiga"){
+        seedImgRR(ctx, cx - 116, cy - 46, 232, 20, 9);
+        ctx.fillStyle = laranja; ctx.fill();
+      }
+      var swi;
+      for(swi = 0; swi < 6; swi++){
+        seedImgRR(ctx, cx - 100 + swi * 35, cy - 6, 27, 27, 4);
+        ctx.fillStyle = desenho === "switch" ? "#7c2d12" : "#111827";
+        ctx.fill();
+        ctx.strokeStyle = cinza; ctx.lineWidth = 2; ctx.stroke();
+        seedImgCirculo(ctx, cx - 86 + swi * 35, cy - 20, 5,
+                       swi % 2 ? laranja : "#22c55e");
+      }
+      seedImgCirculo(ctx, cx + 98, cy + 32, 7, "#22c55e");
+    }else if(desenho === "injetor" || desenho === "extensor"){
+      seedImgRR(ctx, cx - 112, cy - 34, 84, 68, 11);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 3; ctx.stroke();
+      seedImgRR(ctx, cx + 28, cy - 34, 84, 68, 11);
+      ctx.fillStyle = claro; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.stroke();
+      ctx.strokeStyle = "#3b82f6"; ctx.lineWidth = 10; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cx - 28, cy);
+      ctx.quadraticCurveTo(cx, cy - 34, cx + 28, cy); ctx.stroke();
+      seedImgRaio(ctx, cx - 70, cy, 0.58, laranja);
+      lenteEm(cx + 70, cy, 21);
+      if(desenho === "extensor")
+        seedImgLinha(ctx, cx - 112, cy + 56, cx + 112, cy + 56, "#3b82f6", 8);
+    }else if(desenho === "suporte"){
+      seedImgRR(ctx, cx - 104, cy - 72, 26, 144, 9);
+      ctx.fillStyle = cinza; ctx.fill();
+      seedImgCirculo(ctx, cx - 91, cy - 48, 7, grafite);
+      seedImgCirculo(ctx, cx - 91, cy + 48, 7, grafite);
+      seedImgLinha(ctx, cx - 78, cy - 30, cx - 6, cy - 30, cinza, 17);
+      seedImgLinha(ctx, cx - 6, cy - 30, cx + 18, cy + 6, cinza, 15);
+      seedImgRR(ctx, cx + 2, cy - 26, 104, 54, 24);
+      ctx.fillStyle = claro; ctx.fill();
+      seedImgRR(ctx, cx + 78, cy - 30, 34, 62, 12);
+      ctx.fillStyle = grafite; ctx.fill();
+      lenteEm(cx + 95, cy, 18);
+    }else if(desenho === "caixaCamera"){
+      seedImgRR(ctx, cx - 76, cy - 72, 152, 144, 14);
+      ctx.fillStyle = claro; ctx.fill();
+      seedImgRR(ctx, cx - 58, cy - 54, 116, 108, 10);
+      ctx.fillStyle = "#dfe3e9"; ctx.fill();
+      seedImgCirculo(ctx, cx - 62, cy - 58, 7, grafite);
+      seedImgCirculo(ctx, cx + 62, cy - 58, 7, grafite);
+      seedImgCirculo(ctx, cx - 62, cy + 58, 7, grafite);
+      seedImgCirculo(ctx, cx + 62, cy + 58, 7, grafite);
+      seedImgCirculo(ctx, cx, cy - 6, 27, grafite);
+      seedImgCirculo(ctx, cx, cy - 6, 13, cinza);
+      seedImgRR(ctx, cx - 17, cy + 72, 34, 24, 7);
+      ctx.fillStyle = grafite; ctx.fill();
+      seedImgLinha(ctx, cx, cy + 96, cx, cy + 112, grafite, 11);
+    }else if(desenho === "rack"){
+      seedImgRR(ctx, cx - 84, cy - 84, 168, 168, 10);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 5; ctx.stroke();
+      var rki;
+      for(rki = 0; rki < 3; rki++){
+        seedImgRR(ctx, cx - 64, cy - 62 + rki * 48, 128, 36, 6);
+        ctx.fillStyle = rki === 1 ? "#4a5261" : "#111827"; ctx.fill();
+        ledsEm(cx - 46, cy - 44 + rki * 48, 3);
+        seedImgLinha(ctx, cx + 18, cy - 44 + rki * 48, cx + 52, cy - 44 + rki * 48, cinza, 6);
+      }
+      seedImgLinha(ctx, cx - 84, cy + 84, cx - 84, cy + 98, cinza, 10);
+      seedImgLinha(ctx, cx + 84, cy + 84, cx + 84, cy + 98, cinza, 10);
+    }else if(desenho === "monitor"){
+      seedImgRR(ctx, cx - 108, cy - 72, 216, 132, 12);
+      ctx.fillStyle = grafite; ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 4; ctx.stroke();
+      seedImgRR(ctx, cx - 94, cy - 58, 188, 104, 7);
+      ctx.fillStyle = "#16324f"; ctx.fill();
+      seedImgLinha(ctx, cx, cy - 58, cx, cy + 46, "#0b1220", 6);
+      seedImgLinha(ctx, cx - 94, cy - 6, cx + 94, cy - 6, "#0b1220", 6);
+      lenteEm(cx - 47, cy - 32, 17);
+      lenteEm(cx + 47, cy - 32, 17);
+      lenteEm(cx - 47, cy + 20, 17);
+      lenteEm(cx + 47, cy + 20, 17);
+      seedImgLinha(ctx, cx, cy + 60, cx, cy + 84, cinza, 15);
+      seedImgRR(ctx, cx - 52, cy + 82, 104, 14, 7);
+      ctx.fillStyle = cinza; ctx.fill();
+    }else if(desenho === "mouse"){
+      ctx.fillStyle = claro;
+      ctx.beginPath();
+      ctx.ellipse(cx - 16, cy + 8, 58, 76, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = cinza; ctx.lineWidth = 4; ctx.stroke();
+      seedImgLinha(ctx, cx - 16, cy - 66, cx - 16, cy - 6, cinza, 5);
+      seedImgRR(ctx, cx - 25, cy - 52, 18, 34, 9);
+      ctx.fillStyle = laranja; ctx.fill();
+      wifiEm(cx + 72, cy - 38);
     }else{
       seedImgRaio(ctx, cx, cy, 1.7, laranja);
     }
@@ -6437,8 +6875,26 @@ function imagemProdutoEletrico(item){
     return saida;
   }catch(e){ return ""; }
 }
-function cadastrarProdutosEletricosSeed(remoto){
-  var vazio = { produtos:0, categorias:0 };
+function imagemProdutoEletrico(item){
+  return imagemProdutoSeed(item, CATEGORIAS_ELETRICAS_SEED);
+}
+function imagemProdutoCftv(item){
+  return imagemProdutoSeed(item, CATEGORIAS_CFTV_SEED);
+}
+function seedEletricosDef(){
+  return { rotulo:"elétrico(s)", prefixoId:"ele-", prefixoCodigo:"ELE-",
+    sufixoCategoria:"-eletricos", categorias:CATEGORIAS_ELETRICAS_SEED,
+    produtos:PRODUTOS_ELETRICOS_SEED, imagem:imagemProdutoEletrico };
+}
+function seedCftvDef(){
+  return { rotulo:"de CFTV", prefixoId:"cftv-", prefixoCodigo:"CFTV-",
+    sufixoCategoria:"-cftv", categorias:CATEGORIAS_CFTV_SEED,
+    produtos:PRODUTOS_CFTV_SEED, imagem:imagemProdutoCftv };
+}
+/* Cadastro inicial (elétricos e/ou CFTV) com as mesmas travas para
+   os dois: um único save() e um único aviso resumindo o que entrou. */
+function cadastrarProdutosSeed(remoto, seeds){
+  var vazio = { produtos:0, categorias:0, detalhes:[] };
   if(typeof fbUser === "undefined" || !fbUser ||
      typeof perfilAtual === "undefined" || !perfilAtual ||
      perfilAtual.ativo === false) return vazio;
@@ -6464,55 +6920,63 @@ function cadastrarProdutosEletricosSeed(remoto){
     catPorNorm[normCat(c.nome)] = c;
     if(c.id) catIds[c.id] = c;
   });
-  var novos = [], categoriasNecessarias = {};
-  PRODUTOS_ELETRICOS_SEED.forEach(function(item, i){
-    var num = String(i + 1);
-    while(num.length < 3) num = "0" + num;
-    var id = "ele-" + num, codigo = "ELE-" + num;
-    var existente = ids[id] || codigos[codigo] || nomes[normCat(item[0])];
-    if(existente){
-      /* categoria do produto já cadastrado continua garantida, sem
-         recriar categoria que Jackson renomeou ou excluiu depois */
-      if(ids[id] && normCat(existente.categoria) ===
-         normCat(CATEGORIAS_ELETRICAS_SEED[item[1]][0]))
-        categoriasNecessarias[item[1]] = 1;
-      return;
-    }
-    if(excluidos[id]) return; /* excluído pelo Jackson: não volta */
-    categoriasNecessarias[item[1]] = 1;
-    novos.push({ item:item, id:id, codigo:codigo });
+  var novos = [];
+  seeds.forEach(function(seed){
+    seed.categoriasNecessarias = {};
+    seed.produtos.forEach(function(item, i){
+      var num = String(i + 1);
+      while(num.length < 3) num = "0" + num;
+      var id = seed.prefixoId + num, codigo = seed.prefixoCodigo + num;
+      var existente = ids[id] || codigos[codigo] || nomes[normCat(item[0])];
+      if(existente){
+        /* categoria do produto já cadastrado continua garantida, sem
+           recriar categoria que Jackson renomeou ou excluiu depois */
+        if(ids[id] && normCat(existente.categoria) ===
+           normCat(seed.categorias[item[1]][0]))
+          seed.categoriasNecessarias[item[1]] = 1;
+        return;
+      }
+      if(excluidos[id]) return; /* excluído pelo Jackson: não volta */
+      seed.categoriasNecessarias[item[1]] = 1;
+      novos.push({ seed:seed, item:item, id:id, codigo:codigo });
+      /* reserva id/código/nome para o outro cadastro não duplicar */
+      ids[id] = codigos[codigo] = nomes[normCat(item[0])] = { id:id };
+    });
   });
   var categoriasCriadas = 0, categoriasAjustadas = 0;
-  Object.keys(categoriasNecessarias).forEach(function(chave){
-    var def = CATEGORIAS_ELETRICAS_SEED[Number(chave)];
-    var existente = catPorNorm[normCat(def[0])];
-    if(existente){
-      if(existente.tipo !== "produto" && existente.tipo !== "ambos"){
-        existente.tipo = "ambos";
-        categoriasAjustadas++;
+  seeds.forEach(function(seed){
+    Object.keys(seed.categoriasNecessarias).forEach(function(chave){
+      var def = seed.categorias[Number(chave)];
+      var existente = catPorNorm[normCat(def[0])];
+      if(existente){
+        if(existente.tipo !== "produto" && existente.tipo !== "ambos"){
+          existente.tipo = "ambos";
+          categoriasAjustadas++;
+        }
+        return;
       }
-      return;
-    }
-    var novoId = def[1];
-    if(catIds[novoId]) novoId = def[1] + "-eletricos";
-    var nova = { id:novoId, nome:def[0], tipo:"produto" };
-    categorias.push(nova);
-    catPorNorm[normCat(def[0])] = nova;
-    catIds[novoId] = nova;
-    categoriasCriadas++;
+      var novoId = def[1];
+      if(catIds[novoId]) novoId = def[1] + seed.sufixoCategoria;
+      var nova = { id:novoId, nome:def[0], tipo:"produto" };
+      categorias.push(nova);
+      catPorNorm[normCat(def[0])] = nova;
+      catIds[novoId] = nova;
+      categoriasCriadas++;
+    });
   });
   if(!novos.length && !categoriasCriadas && !categoriasAjustadas)
     return vazio;
-  var comImagem = 0;
+  var comImagem = 0, porSeed = {};
   novos.forEach(function(novo){
-    var item = novo.item;
-    var catExistente = catPorNorm[normCat(CATEGORIAS_ELETRICAS_SEED[item[1]][0])];
-    var foto = imagemProdutoEletrico(item);
+    var item = novo.item, seed = novo.seed;
+    var catExistente = catPorNorm[normCat(seed.categorias[item[1]][0])];
+    var foto = seed.imagem(item);
     if(foto) comImagem++;
+    porSeed[seed.rotulo] = (porSeed[seed.rotulo] || 0) + 1;
     S.produtos.push({
       id:novo.id, nome:item[0],
       categoria:catExistente ? catExistente.nome :
-        CATEGORIAS_ELETRICAS_SEED[item[1]][0],
+        seed.categorias[item[1]][0],
       marca:"", codigo:novo.codigo, descricao:item[5] || "",
       unidade:item[2], precoCusto:0, precoVenda:0,
       estoque:0, estoqueMinimo:0, foto:foto,
@@ -6522,17 +6986,38 @@ function cadastrarProdutosEletricosSeed(remoto){
   if(categoriasCriadas || categoriasAjustadas) salvarCategorias(categorias);
   save(); /* sincroniza produtos, imagens, catálogo e categorias */
   if(typeof renderAll === "function") renderAll();
+  var detalhes = seeds.map(function(seed){
+    return { rotulo:seed.rotulo, produtos:porSeed[seed.rotulo] || 0 };
+  });
   /* atraso curto para o aviso não ser apagado pelo "Bem-vindo" do login */
-  var avisarSeed = function(){ toast("✓ Cadastro inicial: " + novos.length + " produto(s) elétrico(s)" +
-    (comImagem ? " com imagem" : "") + " e " + categoriasCriadas +
-    " categoria(s) cadastrado(s). Preço e estoque ficaram zerados para " +
-    "você editar — no catálogo eles aparecem como “Preço sob consulta”.",
-    false, true); };
+  var avisarSeed = function(){
+    var partes = detalhes.filter(function(d){ return d.produtos > 0; })
+      .map(function(d){ return d.produtos + " produto(s) " + d.rotulo; });
+    var texto = partes.length ?
+      "✓ Cadastro inicial: " + partes.join(" e ") +
+      (comImagem ? " com imagem" : "") + " e " + categoriasCriadas +
+      " categoria(s) cadastrado(s). Preço e estoque ficaram zerados para " +
+      "você editar — no catálogo eles aparecem como “Preço sob consulta”." :
+      "✓ Cadastro inicial: " + categoriasCriadas +
+      " categoria(s) cadastrada(s).";
+    toast(texto, false, true);
+  };
   if(typeof setTimeout === "function") setTimeout(avisarSeed, 900);
   else avisarSeed();
-  return { produtos:novos.length, categorias:categoriasCriadas };
+  return { produtos:novos.length, categorias:categoriasCriadas,
+           detalhes:detalhes };
+}
+function cadastrarProdutosEletricosSeed(remoto){
+  return cadastrarProdutosSeed(remoto, [seedEletricosDef()]);
+}
+function cadastrarProdutosCftvSeed(remoto){
+  return cadastrarProdutosSeed(remoto, [seedCftvDef()]);
+}
+function cadastrarProdutosIniciaisSeed(remoto){
+  return cadastrarProdutosSeed(remoto, [seedEletricosDef(), seedCftvDef()]);
 }
 /* PRODUTOS-ELETRICOS-SEED-FIM */
+/* PRODUTOS-CFTV-SEED-FIM */
 
 /* ---------- sincronização em tempo real ---------- */
 function pararListenersFirestore(){
@@ -6780,7 +7265,7 @@ function syncNow(manual){
     mesclarLocalRemoto(remoto);
     saveLocalOnly();
     renderAll();
-    var seedEletricos = cadastrarProdutosEletricosSeed(remoto);
+    var seedInicial = cadastrarProdutosIniciaisSeed(remoto);
     var ops = construirOpsContraRemoto(remoto, false);
     if(ops.length) enfileirarOpsFirestore(ops);
     return aguardarFlush(20000).then(function(res){
@@ -6794,7 +7279,7 @@ function syncNow(manual){
       if(res){
         fbCfg.lastSync = agoraISO(); saveFbCfg();
         setSyncStatus("ok");
-        if(manual && !seedEletricos.produtos && !seedEletricos.categorias)
+        if(manual && !seedInicial.produtos && !seedInicial.categorias)
           toast("Sincronizado com o Firestore.", false, true);
       }
       return !!res;
@@ -7133,8 +7618,13 @@ if(typeof window !== "undefined"){
     registroParaFirestore:registroParaFirestore,
     construirOpsContraRemoto:construirOpsContraRemoto,
     cadastrarProdutosEletricosSeed:cadastrarProdutosEletricosSeed,
+    cadastrarProdutosCftvSeed:cadastrarProdutosCftvSeed,
+    cadastrarProdutosIniciaisSeed:cadastrarProdutosIniciaisSeed,
     imagemProdutoEletrico:imagemProdutoEletrico,
+    imagemProdutoCftv:imagemProdutoCftv,
     produtosEletricosSeed:PRODUTOS_ELETRICOS_SEED,
+    produtosCftvSeed:PRODUTOS_CFTV_SEED,
+    categoriasCftvSeed:CATEGORIAS_CFTV_SEED,
     mesclarLocalRemoto:mesclarLocalRemoto,
     testarConexaoFirestore:testarConexaoFirestore,
     regras:FIRESTORE_RULES,
