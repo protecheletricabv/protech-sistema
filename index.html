@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="protech-versao" content="web-estoque-catalogo-2026-12-16" />
+<meta name="protech-versao" content="web-economia-2026-12-17" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <script type="importmap">{"integrity":{"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js":"sha384-cB901C0jnWultb8ZAaei2mehR8EQfJQfMBokc5Z5dc56nSWK3DgeQCJsIkE7DJg8","https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js":"sha384-nAwz6HvSTJ343VaB9sqZFItIinAPkFyiRV2sk7FSMgfcNPSltnISTMD7RQz8yEBf","https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js":"sha384-D9sv3kF5iLMmc0vLazG8S4gM2bVmmBw+lb+7Cn0pIpfdMOpWTVrLBLrweEmES+YZ"}}</script>
@@ -593,7 +593,8 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
     </nav>
     <div class="user-chip" id="userChip" style="display:none"></div>
     <div class="sync-chip" id="syncChip" role="status"></div>
-    <div class="foot">Com o Firestore (Firebase) ligado em Configurações, os dados sincronizam em tempo real entre aparelhos. Sem ele, ficam só neste navegador — faça backup em JSON com frequência.</div>
+    <button type="button" class="btn ghost" id="atualizarDadosBtn" style="width:100%;margin-top:8px" title="Busca no banco as alterações feitas no aplicativo ou em outro aparelho">Atualizar dados agora</button>
+    <div class="foot">Com o Firestore (Firebase) ligado em Configurações, os dados são buscados ao abrir e ao tocar em “Atualizar dados agora”; visitas novas do catálogo chegam na hora. Suas alterações são enviadas ao salvar. Sem ele, ficam só neste navegador — faça backup em JSON com frequência.</div>
   </aside>
 
   <header class="topbar">
@@ -802,7 +803,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
       </div>
       <div class="panel" id="firestorePanel" style="margin-top:16px">
         <h2><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Banco de dados Firestore (Firebase)</h2>
-        <p class="hint" style="margin-top:0">Use o <b>Firestore</b>, o banco gratuito do Google (plano Spark do Firebase), como base de dados: clientes, produtos e serviços (com fotos), categorias, orçamentos, listas de materiais, ordens de serviço, recibos, visitas agendadas pelo catálogo, perfis de usuários e configurações sincronizam <b>em tempo real</b> entre celular e computador. O login passa a ser o <b>Firebase Authentication</b> (e-mail e senha). Sem internet, o sistema continua funcionando com os dados deste aparelho e envia as alterações quando a conexão voltar. A configuração do projeto <b>protech-sistema</b> já vem <b>embutida no sistema</b> — não precisa colar nada. Troque o campo abaixo só se um dia mudar de projeto Firebase; o funcionamento local continua disponível na tela de entrada.</p>
+        <p class="hint" style="margin-top:0">Use o <b>Firestore</b>, o banco gratuito do Google (plano Spark do Firebase), como base de dados: clientes, produtos e serviços (com fotos), categorias, orçamentos, listas de materiais, ordens de serviço, recibos, visitas agendadas pelo catálogo, perfis de usuários e configurações ficam na mesma base entre celular e computador. Para economizar as leituras gratuitas do banco, o sistema busca os dados <b>ao abrir</b> e quando você toca em <b>Atualizar dados agora</b> (menu lateral) — visitas novas agendadas pelo catálogo continuam chegando na hora, e tudo que você salva aqui é enviado na hora. O login passa a ser o <b>Firebase Authentication</b> (e-mail e senha). Sem internet, o sistema continua funcionando com os dados deste aparelho e envia as alterações quando a conexão voltar. A configuração do projeto <b>protech-sistema</b> já vem <b>embutida no sistema</b> — não precisa colar nada. Troque o campo abaixo só se um dia mudar de projeto Firebase; o funcionamento local continua disponível na tela de entrada.</p>
         <div class="sync-status" id="syncStatusBox" role="status"></div>
         <div class="sync-status err" id="firestoreRegrasAviso" style="display:none;margin-top:12px"></div>
         <p class="hint" id="syncSemPermissao" style="display:none">Seu cargo pode ver esta área, mas só quem tem permissão de editar Configurações pode alterar a conexão com o Firestore.</p>
@@ -822,7 +823,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           <button type="button" class="btn ghost" data-action="fb-copiar-link-acesso">Copiar link de acesso (aparelho novo)</button>
           <a class="btn ghost" href="https://console.firebase.google.com/" target="_blank" rel="noopener">Abrir o console do Firebase</a>
         </div>
-        <p class="hint">“Enviar tudo” substitui os dados do Firestore pelos deste aparelho; “Baixar tudo” faz o contrário. No uso normal não precisa de nenhum dos dois: a sincronização é automática e em tempo real ao abrir, salvar ou excluir qualquer cadastro. Fotos de produtos e de serviços e a logo ficam em documentos separados, comprimidas, para nunca passar do limite de 1 MB por documento do Firestore.</p>
+        <p class="hint">“Enviar tudo” substitui os dados do Firestore pelos deste aparelho; “Baixar tudo” faz o contrário. No uso normal não precisa de nenhum dos dois: ao abrir, o sistema busca os dados do banco; ao salvar ou excluir, envia na hora; e o botão <b>Atualizar dados agora</b> do menu busca o que foi alterado no aplicativo ou em outro aparelho. Fotos de produtos e de serviços e a logo ficam em documentos separados, comprimidas, para nunca passar do limite de 1 MB por documento do Firestore.</p>
 
         <div id="firebaseMigracao" style="margin-top:24px">
           <h2 id="firebaseMigracaoTitulo">Primeiro acesso e migração</h2>
@@ -891,7 +892,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
             <li>Abra <i>Settings → Pages</i>, escolha a branch <code>main</code> e salve.</li>
             <li>Em alguns minutos o sistema estará no ar no endereço do GitHub Pages.</li>
           </ol>
-          <p class="hint">Atenção: sem o Firestore ligado (em Configurações), os dados ficam só no navegador de cada aparelho. Com ele ligado, celular e computador compartilham a mesma base em tempo real. O backup abaixo continua valendo como cópia de segurança — ele guarda os dados, mas não a configuração do Firebase nem as senhas (que ficam no Firebase Authentication).</p>
+          <p class="hint">Atenção: sem o Firestore ligado (em Configurações), os dados ficam só no navegador de cada aparelho. Com ele ligado, celular e computador compartilham a mesma base (buscada ao abrir e no botão “Atualizar dados agora”). O backup abaixo continua valendo como cópia de segurança — ele guarda os dados, mas não a configuração do Firebase nem as senhas (que ficam no Firebase Authentication).</p>
         </div>
         <div>
           <div class="panel" style="margin-bottom:16px">
@@ -4607,7 +4608,8 @@ openOrdemForm=function(id, preset){
    aparelhos. A configuração do projeto protech-sistema vem embutida
    (FIREBASE_CONFIG_PADRAO); uma configuração salva neste aparelho ou
    vinda do link ?fb= tem prioridade. O login é o Firebase Authentication
-   (e-mail/senha), os dados sincronizam em tempo real (onSnapshot) e
+   (e-mail/senha), os dados são lidos ao abrir/atualizar (economia
+   de leituras; só visitas novas e documentos únicos escutam) e
    a fila offline é a do próprio SDK (persistência local).
    A apiKey do firebaseConfig NÃO é senha: ela só identifica o
    projeto. Quem protege os dados são as regras de segurança do
@@ -5530,7 +5532,7 @@ function atualizarCaixaMigracao(){
     if(texto) texto.innerHTML = "Você está logado como <b>" + esc(perfilAtual.nome || "") +
       "</b> (" + esc(perfilAtual.email || perfilAtual.login || "") + ", " +
       esc(perfilAtual.cargo || "") + ") no projeto <b>" + esc(fbCfg.config.projectId) +
-      "</b>. Os dados sincronizam em tempo real entre os aparelhos. Para um aparelho novo, basta abrir o sistema (a configuração já vem embutida) ou usar o <b>link de acesso</b> abaixo, e entrar com e-mail e senha.";
+      "</b>. Os dados são buscados ao abrir e no botão “Atualizar dados agora”; visitas do catálogo chegam na hora. Para um aparelho novo, basta abrir o sistema (a configuração já vem embutida) ou usar o <b>link de acesso</b> abaixo, e entrar com e-mail e senha.";
     if(form) form.style.display = "none";
     return;
   }
@@ -5571,7 +5573,7 @@ function fillCatalogo(){
     else if(!fbUser || !perfilAtual)
       aviso.innerHTML = "Configuração do Firestore pronta no link. <b>Entre no Firebase</b> (caixa de migração abaixo) para o sistema publicar os produtos/serviços no catálogo e receber as visitas na aba <b>Visitas agendadas</b>.";
     else
-      aviso.innerHTML = "Tudo ligado: o cliente agenda pelo catálogo, a visita entra na aba <b>Visitas agendadas</b> e no <b>Painel</b> em tempo real, e a mensagem também abre no WhatsApp da empresa (" +
+      aviso.innerHTML = "Tudo ligado: o cliente agenda pelo catálogo, a visita entra na aba <b>Visitas agendadas</b> e no <b>Painel</b> na hora, e a mensagem também abre no WhatsApp da empresa (" +
         esc(S.config.telefone) + ").";
   }
 }
@@ -7665,7 +7667,27 @@ function cadastrarProdutosIniciaisSeed(remoto){
 /* PRODUTOS-ELETRICOS-SEED-FIM */
 /* PRODUTOS-CFTV-SEED-FIM */
 
-/* ---------- sincronização em tempo real ---------- */
+/* ---------- escuta enxuta (economia de leituras, 2026-12-17) ----------
+   Antes: onSnapshot permanente em TODAS as coleções (dados, categorias,
+   imagens, catalogoPublico, excluidos, perfis, perfisPendentes) e em
+   documentos — depois da carga completa do login (buscarEstadoRemoto),
+   cada listener relia a coleção inteira no snapshot inicial e cada
+   alteração em outro aparelho era relida aqui, em cada aba aberta.
+   Agora a carga completa continua sendo UMA leitura ao abrir o sistema
+   logado (buscarEstadoRemoto — é ela que garante mescla, tombstones,
+   espelho do catálogo e a trava do cadastro inicial) e a atualização
+   completa é manual, no botão "Atualizar dados agora" (syncNow).
+   Escuta permanente só onde é barato e importa:
+   - visitas NOVAS do catálogo (consulta por criadoEm a partir da
+     abertura: snapshot inicial quase vazio, 1 leitura por visita nova,
+     com o aviso na tela de sempre);
+   - documentos únicos configuracoes/empresa e sistema/contadores
+     (1 leitura inicial cada; contadores ao vivo evitam número de
+     orçamento/OS/recibo duplicado entre aparelhos);
+   - o próprio perfil (1 documento: desativação/permissão vale na hora).
+   Salvar/editar/excluir aqui continua refletindo na tela na hora
+   (estado local + fila de gravação, como sempre foi). Alteração feita
+   no aplicativo/outro aparelho aparece ao abrir ou ao atualizar. */
 function pararListenersFirestore(){
   fbListeners.forEach(function(unsub){
     try{ if(typeof unsub === "function") unsub(); }catch(e){}
@@ -7691,6 +7713,9 @@ function opPendentePara(colecao, id){
     return op.colecao === colecao && op.id === id;
   });
 }
+/* Snapshot de coleção inteira: mantido só como reserva para a escuta
+   de visitas se o SDK não tiver consulta (where). Não é mais usado
+   para as outras coleções. */
 function aplicarSnapshotColecao(col, snap){
   var remotoCol = docsParaMapa(snap);
   var juntos = {};
@@ -7736,36 +7761,72 @@ function aplicarSnapshotColecao(col, snap){
   }
   aplicarRemotoNaTela();
 }
+/* Visitas novas (consulta enxuta): só mescla os documentos que a
+   consulta traz — nunca apaga visita local por ausência no resultado,
+   porque o resultado é parcial de propósito. */
+function aplicarSnapshotVisitasNovas(snap){
+  var eraPronto = !!fbListenersProntos.agendamentos;
+  var mudou = false;
+  var aplicarDoc = function(id, dados, tipoMudanca){
+    var existente = byId(S.agendamentos || [], id);
+    if(tipoMudanca === "removed"){
+      if(existente && !opPendentePara("agendamentos", id)){
+        S.agendamentos = (S.agendamentos || []).filter(function(r){
+          return r.id !== id;
+        });
+        mudou = true;
+      }
+      return;
+    }
+    var rr = cloneObj(dados || {});
+    rr.id = rr.id || id;
+    if(existente && opPendentePara("agendamentos", id) &&
+       String(existente.atualizadoEm || "") > String(rr.atualizadoEm || ""))
+      return;
+    if(eraPronto && tipoMudanca === "added" && !existente &&
+       rr.origem === "catalogo")
+      toast("Nova visita agendada pelo catálogo: " + (rr.nome || "cliente") +
+        (rr.data ? " para " + fmtDate(rr.data) : "") + ". Veja em Visitas agendadas.", false, true);
+    normalizarVisita(rr);
+    if(existente){
+      var idx = S.agendamentos.indexOf(existente);
+      if(!mesmoObj(semAtualizado(existente), semAtualizado(rr))){
+        S.agendamentos[idx] = rr; mudou = true;
+      }
+    }else{
+      S.agendamentos = (S.agendamentos || []).concat([rr]);
+      mudou = true;
+    }
+  };
+  if(snap && snap.docChanges){
+    snap.docChanges().forEach(function(mud){
+      aplicarDoc(mud.doc.id, mud.doc.data() || {}, mud.type);
+    });
+  }else if(snap && snap.forEach){
+    snap.forEach(function(d){ aplicarDoc(d.id, d.data() || {}, "added"); });
+  }
+  fbListenersProntos.agendamentos = true;
+  if(mudou) aplicarRemotoNaTela();
+}
 function iniciarListenersFirestore(){
   if(!fbDb || !fbUser || !perfilAtual) return;
   pararListenersFirestore();
   var fs = fbSdk.firestore;
-  FB_COLECOES_DADOS.forEach(function(col){
-    fbListeners.push(fs.onSnapshot(fs.collection(fbDb, col),
-      function(snap){ aplicarSnapshotColecao(col, snap); },
-      function(err){ erroListenerFirestore(col, err); }));
-  });
-  fbListeners.push(fs.onSnapshot(fs.collection(fbDb, "categorias"), function(snap){
-    var remotoCats = docsParaMapa(snap);
-    var doCache = !!(snap && snap.metadata && snap.metadata.fromCache);
-    if(doCache && !Object.keys(remotoCats).length) return;
-    var lista = Object.keys(remotoCats).map(function(id){
-      var c = remotoCats[id];
-      return { id:id, nome:c.nome, tipo:c.tipo,
-        ordem:typeof c.ordem === "number" ? c.ordem : 999,
-        atualizadoEm:c.atualizadoEm || "" };
-    }).sort(function(a,b){
-      return a.ordem - b.ordem || String(a.nome).localeCompare(String(b.nome), "pt-BR");
-    }).map(function(c){
-      return { id:c.id, nome:c.nome, tipo:c.tipo, atualizadoEm:c.atualizadoEm };
-    });
-    /* mantém categorias locais ainda não enviadas */
-    categoriasLocais().forEach(function(c){
-      if(!remotoCats[c.id] && opPendentePara("categorias", c.id)) lista.push(c);
-    });
-    S.config.categoriasJson = JSON.stringify(lista);
-    aplicarRemotoNaTela();
-  }, function(err){ erroListenerFirestore("categorias", err); }));
+  /* visitas novas do catálogo: criadoEm ISO a partir de 5 min antes da
+     abertura (a carga completa já trouxe as anteriores; a margem cobre
+     visita gravada durante o login, sem reler a coleção inteira) */
+  var desdeVisitas = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  if(fs.query && fs.where){
+    fbListeners.push(fs.onSnapshot(
+      fs.query(fs.collection(fbDb, "agendamentos"),
+               fs.where("criadoEm", ">", desdeVisitas)),
+      function(snap){ aplicarSnapshotVisitasNovas(snap); },
+      function(err){ erroListenerFirestore("agendamentos", err); }));
+  }else{
+    fbListeners.push(fs.onSnapshot(fs.collection(fbDb, "agendamentos"),
+      function(snap){ aplicarSnapshotColecao("agendamentos", snap); },
+      function(err){ erroListenerFirestore("agendamentos", err); }));
+  }
   fbListeners.push(fs.onSnapshot(fs.doc(fbDb, "configuracoes", "empresa"), function(snap){
     if(!snap || !snap.exists || !snap.exists()) return;
     var rc = snap.data() || {};
@@ -7784,69 +7845,11 @@ function iniciarListenersFirestore(){
     });
     aplicarRemotoNaTela();
   }, function(err){ erroListenerFirestore("contadores", err); }));
-  fbListeners.push(fs.onSnapshot(fs.collection(fbDb, "imagens"), function(snap){
-    var remotoImgs = docsParaMapa(snap);
-    mapaImagens = { produtos:{}, servicos:{}, logo:"" };
-    Object.keys(remotoImgs).forEach(function(id){
-      var img = remotoImgs[id];
-      var dadosImg = fotoSegura(img.dados);
-    if(img.tipo === "logo") mapaImagens.logo = dadosImg;
-      else if(img.produtoId) mapaImagens.produtos[img.produtoId] = dadosImg;
-      else if(img.servicoId) mapaImagens.servicos[img.servicoId] = dadosImg;
-      else if(id.indexOf("produto-") === 0)
-        mapaImagens.produtos[id.slice(8)] = dadosImg;
-      else if(id.indexOf("servico-") === 0)
-        mapaImagens.servicos[id.slice(8)] = dadosImg;
-    });
-    (S.produtos || []).forEach(function(p){
-      if(mapaImagens.produtos[p.id]) p.foto = mapaImagens.produtos[p.id];
-      else if(!opPendentePara("imagens", "produto-" + p.id) &&
-              !(snap && snap.metadata && snap.metadata.fromCache) &&
-              !remotoImgs["produto-" + p.id] && p.foto &&
-              fbListenersProntos.imagens) p.foto = "";
-    });
-    (S.servicos || []).forEach(function(sv){
-      if(mapaImagens.servicos[sv.id]) sv.foto = mapaImagens.servicos[sv.id];
-      else if(!opPendentePara("imagens", "servico-" + sv.id) &&
-              !(snap && snap.metadata && snap.metadata.fromCache) &&
-              !remotoImgs["servico-" + sv.id] && sv.foto &&
-              fbListenersProntos.imagens) sv.foto = "";
-    });
-    if(mapaImagens.logo) S.config.logo = mapaImagens.logo;
-    fbListenersProntos.imagens = true;
-    aplicarRemotoNaTela();
-  }, function(err){ erroListenerFirestore("imagens", err); }));
-  fbListeners.push(fs.onSnapshot(fs.collection(fbDb, "catalogoPublico"), function(snap){
-    if(remotoCache) remotoCache.catalogo = docsParaMapa(snap);
-  }, function(err){ erroListenerFirestore("catalogoPublico", err); }));
-  fbListeners.push(fs.onSnapshot(fs.collection(fbDb, "excluidos"), function(snap){
-    var lista = Object.keys(docsParaMapa(snap)).map(function(k){
-      return docsParaMapa(snap)[k];
-    });
-    var tomb = mapaTombstones(lista);
-    var mudou = false;
-    FB_COLECOES_DADOS.forEach(function(col){
-      var antes = (S[col] || []).length;
-      S[col] = (S[col] || []).filter(function(r){
-        var em = tomb[col + "__" + r.id];
-        return !(em && String(em) > String(r.atualizadoEm || "") &&
-                 !opPendentePara(col, r.id));
-      });
-      if(S[col].length !== antes) mudou = true;
-    });
-    var excl = {};
-    (S.excluidos || []).concat(lista).forEach(function(t){
-      if(t && t.colecao && (t.id || t.refId))
-        excl[t.colecao + "__" + (t.id || t.refId)] =
-          { colecao:t.colecao, id:t.id || t.refId, em:t.em || "" };
-    });
-    S.excluidos = Object.keys(excl).map(function(k){ return excl[k]; }).slice(-500);
-    if(mudou) aplicarRemotoNaTela(); else saveLocalOnly();
-  }, function(err){ erroListenerFirestore("excluidos", err); }));
-  var aplicarPerfis = function(lista){
-    S.usuarios = lista;
-    var meu = byId(S.usuarios, perfilAtual ? perfilAtual.id : "");
-    if(!meu || meu.ativo === false){
+  /* só o próprio perfil: desativação e troca de permissão valem na
+     hora, sem escutar a coleção de perfis inteira. A lista de usuários
+     (administrador) é atualizada na abertura e no "Atualizar dados". */
+  fbListeners.push(fs.onSnapshot(fs.doc(fbDb, "perfis", perfilAtual.id), function(snap){
+    if(!snap || !snap.exists || !snap.exists()){
       toast("Seu perfil foi desativado ou removido pelo administrador.", true);
       logoutFirebase().then(function(){
         renderAll();
@@ -7854,36 +7857,31 @@ function iniciarListenersFirestore(){
       });
       return;
     }
-    perfilAtual = meu;
-    aplicarRemotoNaTela();
-  };
-  if(perfilAtual.cargo === "Administrador"){
-    fbListeners.push(fs.onSnapshot(fs.collection(fbDb, "perfis"), function(snap){
-      var mapa = docsParaMapa(snap);
-      aplicarPerfis(Object.keys(mapa).map(function(id){
-        var p = cloneObj(mapa[id]); p.id = id;
-        if(!p.email) p.email = p.login || "";
-        if(!p.login) p.login = p.email;
-        delete p.senhaHash; delete p.senha;
-        return p;
-      }));
-    }, function(err){ erroListenerFirestore("perfis", err); }));
-    fbListeners.push(fs.onSnapshot(fs.collection(fbDb, "perfisPendentes"), function(snap){
-      var mapa = docsParaMapa(snap);
-      S.perfisPendentes = Object.keys(mapa).map(function(id){
-        var p = cloneObj(mapa[id]); p.id = id; return p;
+    var p = snap.data() || {}; p.id = perfilAtual.id;
+    if(!p.email) p.email = p.login || "";
+    if(!p.login) p.login = p.email;
+    delete p.senhaHash; delete p.senha;
+    if(p.ativo === false){
+      toast("Seu perfil foi desativado ou removido pelo administrador.", true);
+      logoutFirebase().then(function(){
+        renderAll();
+        if(typeof checkLogin === "function") checkLogin();
       });
-      aplicarRemotoNaTela();
-    }, function(err){ erroListenerFirestore("perfisPendentes", err); }));
-  }else{
-    fbListeners.push(fs.onSnapshot(fs.doc(fbDb, "perfis", perfilAtual.id), function(snap){
-      if(!snap || !snap.exists || !snap.exists()){ aplicarPerfis([]); return; }
-      var p = snap.data() || {}; p.id = perfilAtual.id;
-      if(!p.email) p.email = p.login || "";
-      if(!p.login) p.login = p.email;
-      aplicarPerfis([p]);
-    }, function(err){ erroListenerFirestore("perfis", err); }));
-  }
+      return;
+    }
+    var meu = byId(S.usuarios || [], p.id);
+    if(meu){
+      var idx = S.usuarios.indexOf(meu);
+      S.usuarios[idx] = p;
+    }else{
+      S.usuarios = (S.usuarios || []).concat([p]);
+    }
+    perfilAtual = p;
+    (S.usuarios || []).forEach(function(u){
+      permissoesVisitasPadrao(u); permissoesCategoriasPadrao(u); permissoesRecibosPadrao(u);
+    });
+    aplicarRemotoNaTela();
+  }, function(err){ erroListenerFirestore("perfis", err); }));
 }
 
 /* ---------- sincronizar / enviar tudo / baixar tudo ---------- */
@@ -8274,6 +8272,8 @@ if(typeof window !== "undefined"){
     produtosCftvSeed:PRODUTOS_CFTV_SEED,
     categoriasCftvSeed:CATEGORIAS_CFTV_SEED,
     mesclarLocalRemoto:mesclarLocalRemoto,
+    aplicarSnapshotVisitasNovas:aplicarSnapshotVisitasNovas,
+    iniciarListenersFirestore:iniciarListenersFirestore,
     testarConexaoFirestore:testarConexaoFirestore,
     regras:FIRESTORE_RULES,
     versaoSdk:FIREBASE_SDK_VERSAO
@@ -8346,6 +8346,15 @@ function initMenu(){
     if(e.key === "Escape" && document.body.classList.contains("menu-open")) fecharMenuMobile();
   });
   window.addEventListener("resize", function(){ if(!menuMobile()) fecharMenuMobile(); });
+  var btnAtualizar = $("atualizarDadosBtn");
+  if(btnAtualizar){
+    btnAtualizar.addEventListener("click", function(){
+      if(fbUser && perfilAtual){ syncNow(true); return; }
+      toast(forcarLoginLocal
+        ? "Você está no login local deste aparelho. Entre com e-mail e senha do Firestore para buscar os dados do banco."
+        : "Entre com e-mail e senha para buscar os dados do banco.", true);
+    });
+  }
   var chip = $("syncChip");
   if(chip){
     chip.title = "Abrir Configurações → Banco de dados Firestore";

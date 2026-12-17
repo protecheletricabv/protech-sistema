@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="protech-versao" content="catalogo-estoque-2026-12-16" />
+<meta name="protech-versao" content="catalogo-economia-2026-12-17" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" href="data:," />
@@ -1533,14 +1533,103 @@
     return dbPromise;
   }
 
-  /* ===== Carga do catálogo =====
-     Lê a coleção espelhada "catalogoPublico" (a única liberada sem login
-     nas regras) e fica escutando: quando o sistema cadastra/edita um
-     produto ou serviço, o catálogo aberto atualiza sozinho. As fotos
-     ficam em imagens/{fotoId} e são buscadas à parte, sem travar a
-     exibição da lista. */
-  var pararCatalogo = null;
+  /* ===== Carga do catálogo (economia de leituras, 2026-12-17) =====
+     Antes: onSnapshot permanente na coleção catalogoPublico — cada
+     visitante relia os ~118 documentos (produtos/serviços/empresa) e
+     mais uma leitura por foto, e ficava escutando mudanças.
+     Agora: leitura única + cache no navegador (localStorage) por
+     45 minutos. Dentro desse prazo, reabrir o catálogo não relê o
+     catálogo; expirado, busca de novo e regrava o cache. Cache
+     corrompido ou velho demais (mais de 7 dias) é descartado. Se a
+     rede falhar e houver cache aproveitável (mesmo expirado, até
+     7 dias), ele é usado em vez de mostrar erro. Troca de frescor:
+     preço/estoque novo pode demorar até 45 min para aparecer para
+     quem já abriu o catálogo — a compra continua segura porque o
+     fechamento relê só os itens do carrinho (revalidarEstoqueFechamento)
+     e a aprovação no sistema é a trava final.
+     Fotos: continuam buscadas sob demanda (imagens/{fotoId}), mas as
+     já baixadas ficam em cache local com teto de tamanho (foto em
+     base64 é grande; sem teto estouraria o localStorage). O que não
+     couber no teto é buscado de novo na próxima visita, como antes. */
+  var CACHE_CATALOGO_KEY = "protech-catalogo-cache-v1";
+  var CACHE_FOTOS_KEY = "protech-catalogo-fotos-v1";
+  var CACHE_CATALOGO_TTL_MS = 45 * 60 * 1000;
+  var CACHE_CATALOGO_MAX_MS = 7 * 24 * 60 * 60 * 1000;
+  var CACHE_FOTOS_MAX_CHARS = 1500000;
   var fotoCache = {};   // fotoId -> data URL ("" = tentou e não veio)
+  var fotosCacheTimer = null;
+
+  function lerCacheCatalogo(agoraMs){
+    try{
+      var bruto = localStorage.getItem(CACHE_CATALOGO_KEY);
+      if (!bruto) return null;
+      var c = JSON.parse(bruto);
+      if (!c || c.v !== 1 || typeof c.em !== "number" ||
+          !Array.isArray(c.docs) || !c.docs.length) return null;
+      var idade = (agoraMs || Date.now()) - c.em;
+      if (idade < 0 || idade > CACHE_CATALOGO_MAX_MS) return null;
+      for (var i = 0; i < c.docs.length; i++){
+        var d = c.docs[i];
+        if (!d || typeof d.id !== "string" || !d.id ||
+            !d.dados || typeof d.dados !== "object") return null;
+      }
+      return { em: c.em, idadeMs: idade,
+               fresco: idade <= CACHE_CATALOGO_TTL_MS, docs: c.docs };
+    }catch(e){ return null; }
+  }
+  function salvarCacheCatalogo(docs, agoraMs){
+    try{
+      var limpos = (docs || []).map(function(d){
+        var dados = {};
+        Object.keys(d.dados || {}).forEach(function(k){
+          var v = d.dados[k];
+          /* foto embutida em base64 não entra no cache do catálogo:
+             ela vive em imagens/{fotoId} e tem cache próprio com teto */
+          if (typeof v === "string" && v.length > 2000 &&
+              v.indexOf("data:") === 0) return;
+          dados[k] = v;
+        });
+        return { id: d.id, dados: dados };
+      });
+      localStorage.setItem(CACHE_CATALOGO_KEY, JSON.stringify(
+        { v: 1, em: agoraMs || Date.now(), docs: limpos }));
+      return true;
+    }catch(e){ return false; }
+  }
+  function lerCacheFotos(agoraMs){
+    try{
+      var bruto = localStorage.getItem(CACHE_FOTOS_KEY);
+      if (!bruto) return;
+      var c = JSON.parse(bruto);
+      if (!c || c.v !== 1 || typeof c.em !== "number" ||
+          !c.fotos || typeof c.fotos !== "object") return;
+      var idade = (agoraMs || Date.now()) - c.em;
+      if (idade < 0 || idade > CACHE_CATALOGO_TTL_MS) return;
+      Object.keys(c.fotos).forEach(function(id){
+        var foto = fotoValida(c.fotos[id]);
+        if (foto) fotoCache[id] = foto;
+      });
+    }catch(e){ /* cache de fotos é opcional */ }
+  }
+  function salvarCacheFotos(){
+    clearTimeout(fotosCacheTimer);
+    fotosCacheTimer = setTimeout(function(){
+      try{
+        var fotos = {}, total = 0;
+        Object.keys(fotoCache).forEach(function(id){
+          var foto = fotoCache[id];
+          if (!foto || foto.indexOf("data:") !== 0) return;
+          if (total + foto.length > CACHE_FOTOS_MAX_CHARS) return;
+          fotos[id] = foto; total += foto.length;
+        });
+        if (Object.keys(fotos).length)
+          localStorage.setItem(CACHE_FOTOS_KEY, JSON.stringify(
+            { v: 1, em: Date.now(), fotos: fotos }));
+      }catch(e){
+        try{ localStorage.removeItem(CACHE_FOTOS_KEY); }catch(e2){}
+      }
+    }, 800);
+  }
 
   function aplicarFotos(){
     var mudou = false;
@@ -1564,18 +1653,19 @@
     if (state.empresa.logoId && !(state.empresa.logoId in fotoCache))
       ids[state.empresa.logoId] = 1;
     Object.keys(ids).forEach(function(id){
-      fotoCache[id] = "";   // marca a tentativa; não busca de novo a cada atualização
+      fotoCache[id] = "";   // marca a tentativa; não busca de novo nesta visita
       db.collection("imagens").doc(id).get().then(function(doc){
         var dados = (doc && doc.exists) ? (doc.data() || {}) : {};
         var foto = fotoValida(dados.dados || dados.foto || dados.url);
-        if (foto){ fotoCache[id] = foto; aplicarFotos(); }
+        if (foto){ fotoCache[id] = foto; aplicarFotos(); salvarCacheFotos(); }
       }).catch(function(){ /* sem foto: o card mostra o ícone padrão */ });
     });
   }
-  function receberCatalogo(db, snap){
+  /* docs: [{id, dados}] — vem da leitura única ou do cache local */
+  function receberDocsCatalogo(db, docs){
     var produtos = [], servicos = [], emp = null;
-    snap.forEach(function(doc){
-      var dados = doc.data() || {};
+    (docs || []).forEach(function(doc){
+      var dados = doc.dados || {};
       var tipo = String(dados.tipo || "");
       if (tipo === "empresa" || doc.id === "empresa") emp = dados;
       else if (tipo === "produto" || doc.id.indexOf("produto-") === 0)
@@ -1602,40 +1692,57 @@
     aplicarFotos();
     reconciliarCarrinho();
     renderCats(); renderGrid();
-    carregarFotos(db);
+    if (db) carregarFotos(db);
+  }
+  /* Mantido para testes/depuração: aceita o snapshot do Firestore. */
+  function receberCatalogo(db, snap){
+    var docs = [];
+    snap.forEach(function(doc){ docs.push({ id: doc.id, dados: doc.data() || {} }); });
+    receberDocsCatalogo(db, docs);
   }
   function carregar(){
     aplicarEmpresa();
     montarInteresses();
+    lerCacheFotos();
+    var cache = lerCacheCatalogo();
+    if (cache) receberDocsCatalogo(null, cache.docs);
     if (!firestoreConfigurado()){
-      state.falhou = true;
-      renderCats(); renderGrid();
+      if (!cache){
+        state.falhou = true;
+        renderCats(); renderGrid();
+      }
       return;
     }
-    renderGrid();
+    if (!cache) renderGrid();
+    if (cache && cache.fresco){
+      var faltamFotos = state.produtos.concat(state.servicos).some(function(i){
+        return i.fotoId && !(i.fotoId in fotoCache);
+      }) || (state.empresa.logoId && !(state.empresa.logoId in fotoCache));
+      if (!faltamFotos) return;   // cache completo: zero leitura no banco
+    }
     obterFirestore().then(function(db){
-      if (pararCatalogo) pararCatalogo();
-      var respondeu = false;
-      var timer = setTimeout(function(){
-        if (respondeu || state.carregou) return;
-        respondeu = true;
-        state.falhou = true;
-        state.erroCarga = erroFirestoreTexto({ code: "deadline-exceeded" });
-        renderCats(); renderGrid();
-      }, 20000);
-      pararCatalogo = db.collection("catalogoPublico").onSnapshot(function(snap){
-        respondeu = true;
-        clearTimeout(timer);
-        receberCatalogo(db, snap);
-      }, function(e){
-        respondeu = true;
-        clearTimeout(timer);
-        if (state.carregou) return;   // já tem dados na tela: mantém
-        state.falhou = true;
-        state.erroCarga = erroFirestoreTexto(e);
-        renderCats(); renderGrid();
-      });
+      if (cache && cache.fresco){
+        /* dentro dos 45 min: não relê o catálogo, só busca foto que
+           ainda não esteja no cache de fotos */
+        carregarFotos(db);
+        return;
+      }
+      comTimeout(db.collection("catalogoPublico").get(), 20000)
+        .then(function(snap){
+          var docs = [];
+          snap.forEach(function(doc){
+            docs.push({ id: doc.id, dados: doc.data() || {} });
+          });
+          salvarCacheCatalogo(docs);
+          receberDocsCatalogo(db, docs);
+        }).catch(function(e){
+          if (cache) return;   // rede falhou: fica o cache já na tela
+          state.falhou = true;
+          state.erroCarga = erroFirestoreTexto(e);
+          renderCats(); renderGrid();
+        });
     }).catch(function(e){
+      if (cache) return;   // sem SDK/rede, mas com cache na tela
       state.falhou = true;
       state.erroCarga = erroFirestoreTexto(e);
       renderCats(); renderGrid();
@@ -1765,7 +1872,8 @@
       if (p && p.foto) item.foto = p.foto;
     });
   }
-  /* Quando o catálogo atualiza em tempo real, o carrinho acompanha preço,
+  /* Quando o catálogo é recarregado (cache vencido ou leitura nova),
+     o carrinho acompanha preço,
      nome e foto — tira o que saiu do catálogo ou ficou sem estoque e,
      se o estoque cair abaixo da quantidade no carrinho, ajusta a
      quantidade para o teto novo avisando o cliente. */
@@ -2289,13 +2397,13 @@
   }
 
   /* ----- Revalidação de estoque no fechamento -----
-     Antes de gravar o pedido, confere de novo o estoque de cada item
+     Antes de gravar o pedido, confere de novo estoque E preço de cada item
      no espelho catalogoPublico (leitura pública pela API REST, a
      mesma via da gravação do pedido): o estoque pode ter caído com o
      item já no carrinho. Sem estoque suficiente, NÃO grava o pedido:
      ajusta/remove o item, avisa o cliente e ele confere o carrinho
      antes de finalizar de novo. Se a leitura falhar (sem rede), vale
-     o estado em tempo real que o catálogo já mantém na tela — a
+     o estado que o catálogo já mantém na tela (pode vir do cache) — a
      gravação do pedido em si segue o caminho de sempre (Pix/WhatsApp
      com aviso honesto se não registrar). */
   function valorCampoRest(campo){
@@ -2357,8 +2465,11 @@
               local.estoqueDisponivel = prod.estoqueDisponivel;
               local.disponivel = prod.disponivel;
               local.disponivelConhecido = prod.disponivelConhecido;
+              if (prod.preco !== null && prod.preco > 0) local.preco = prod.preco;
+              if (prod.nome) local.nome = prod.nome;
+              if (prod.unidade) local.unidade = prod.unidade;
             }
-            return { item: item, prod: prod };
+            return { item: item, prod: prod, conferido: true };
           }, function(){
             return { item: item, prod: produtoPorId(item.id) };
           });
@@ -2369,8 +2480,23 @@
     })).then(function(resultados){
       var problemas = [];
       resultados.forEach(function(r){
-        if (!conferir(r.prod, r.item)) problemas.push(ajustar(r.prod, r.item));
-        else if (carrinho[r.item.id] && estoqueConhecido(r.prod))
+        if (!conferir(r.prod, r.item)){ problemas.push(ajustar(r.prod, r.item)); return; }
+        /* Preço mudou desde que o item entrou no carrinho (a tela pode
+           vir do cache de 45 min): atualiza o carrinho e pede conferência
+           antes de gravar — o Pix nunca sai com preço velho. Só vale
+           quando a leitura pontual respondeu (conferido); sem rede,
+           vale o preço da tela e a aprovação no sistema confere. */
+        if (r.conferido && r.prod && r.prod.preco !== null &&
+            Math.abs(r.prod.preco - r.item.preco) >= 0.005 &&
+            carrinho[r.item.id]){
+          carrinho[r.item.id].preco = r.prod.preco;
+          if (r.prod.nome) carrinho[r.item.id].nome = r.prod.nome;
+          if (r.prod.unidade) carrinho[r.item.id].unidade = r.prod.unidade;
+          problemas.push("O preço de " + r.item.nome + " mudou para " +
+            moeda(r.prod.preco) + ".");
+          return;
+        }
+        if (carrinho[r.item.id] && estoqueConhecido(r.prod))
           carrinho[r.item.id].estoqueDisponivel = r.prod.estoqueDisponivel;
       });
       return problemas;
@@ -2499,6 +2625,10 @@
       reconciliarCarrinho: reconciliarCarrinho,
       revalidarEstoqueFechamento: revalidarEstoqueFechamento,
       receberCatalogo: receberCatalogo,
+      receberDocsCatalogo: receberDocsCatalogo,
+      lerCacheCatalogo: lerCacheCatalogo,
+      salvarCacheCatalogo: salvarCacheCatalogo,
+      cacheCatalogoTtlMs: CACHE_CATALOGO_TTL_MS,
       estado: state,
       carrinho: function(){ return carrinho; }
     };
