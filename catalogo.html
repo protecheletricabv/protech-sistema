@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="protech-versao" content="catalogo-seguranca-2026-12-16" />
+<meta name="protech-versao" content="catalogo-pedidos-2026-12-16" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" href="data:," />
@@ -767,6 +767,9 @@
        imagens/{fotoId}                 { dados:"data:image/...", publico:true }
        agendamentos/{id}                gravado por este catálogo (status
                                           "pendente", origem "catalogo")
+       pedidos/{id}                     gravado por este catálogo na compra
+                                          (status "pendente", origem
+                                          "catalogo"; id = numero PED-...)
 
      As coleções internas (produtos, servicos, configuracoes...) NÃO são
      legíveis sem login pelas regras — quem alimenta o catálogo é a coleção
@@ -905,6 +908,8 @@
       disponivel: p.disponivel === true,
       disponivelConhecido: typeof p.disponivel === "boolean",
       fotoId: String(pick(p,["fotoId"]) || ""),
+      refId: String(pick(p,["refId"]) || ""),
+      codigo: String(pick(p,["codigo","sku"]) || ""),
       foto: fotoValida(pick(p,["foto","imagem","image","fotoUrl","urlFoto"]))
     };
   }
@@ -1636,11 +1641,19 @@
      com a chave da ProTech e o valor do pedido; a confirmação do
      pagamento e do pedido é pelo WhatsApp da empresa, com o comprovante
      enviado pelo cliente na conversa. */
-  var carrinho = {};        // id do produto -> {id,nome,preco,unidade,foto,qty}
+  var carrinho = {};        // id do produto -> {id,produtoId,codigo,nome,preco,unidade,foto,qty}
   var pedidoAtual = null;   // último pedido gerado nesta tela
   var pedidoAssinatura = "";
+  var enviandoPedido = false;
   var cartOverlay = $("cartOverlay"), ultimoFocoCarrinho = null;
 
+  /* Id interno do produto (o da coleção produtos), para a aprovação
+     do pedido baixar o estoque do cadastro certo: o espelho público
+     guarda esse id em refId e o documento se chama produto-{id}. */
+  function produtoIdInterno(p){
+    if (!p) return "";
+    return p.refId || String(p.id || "").replace(/^produto-/, "");
+  }
   function produtoPorId(id){
     for (var i = 0; i < state.produtos.length; i++)
       if (state.produtos[i].id === id) return state.produtos[i];
@@ -1716,6 +1729,8 @@
       carrinho[id].nome = p.nome;
       carrinho[id].preco = p.preco;
       carrinho[id].unidade = p.unidade;
+      carrinho[id].produtoId = produtoIdInterno(p);
+      carrinho[id].codigo = p.codigo || carrinho[id].codigo || "";
       if (p.foto) carrinho[id].foto = p.foto;
     });
     if (removeu && qtdCarrinho() >= 0)
@@ -1752,7 +1767,8 @@
     if (!item){
       if (delta <= 0) return;
       item = carrinho[id] = {
-        id: p.id, nome: p.nome, preco: p.preco,
+        id: p.id, produtoId: produtoIdInterno(p), codigo: p.codigo || "",
+        nome: p.nome, preco: p.preco,
         unidade: p.unidade, foto: p.foto, qty: 0
       };
     }
@@ -1977,7 +1993,7 @@
       "Itens:"
     ];
     p.itens.forEach(function(i){
-      linhas.push("• " + i.qty + "x " + i.nome + " — " + moeda(i.preco * i.qty));
+      linhas.push("• " + i.qtd + "x " + i.nome + " — " + moeda(i.preco * i.qtd));
     });
     linhas.push("", "Total dos produtos: " + moeda(p.total));
     if (p.entrega === "entrega")
@@ -1995,7 +2011,7 @@
     return linhas.join("\n");
   }
 
-  function mostrarPedido(p){
+  function mostrarPedido(p, registrado){
     $("cartView").className = "hidden";
     $("orderView").className = "";
     var ehPix = p.pagamento === "pix";
@@ -2011,7 +2027,7 @@
       desenharQrPix(p.codigoPix);
     }
     var linhas = p.itens.map(function(i){
-      return [i.qty + "x " + i.nome, moeda(i.preco * i.qty)];
+      return [i.qtd + "x " + i.nome, moeda(i.preco * i.qtd)];
     });
     linhas.push(["Total", moeda(p.total)]);
     linhas.push(["Recebimento", p.entrega === "entrega"
@@ -2031,10 +2047,16 @@
         ? "Confirmar pagamento no WhatsApp"
         : "Confirmar pedido no WhatsApp";
     } else btn.className = "btn btn-wa hidden";
-    $("orderNote").textContent = ehPix
+    var notaPedido = ehPix
       ? "Seu pedido é liberado depois que confirmarmos o pagamento pelo comprovante no WhatsApp."
       : "Confirmamos seu pedido pelo WhatsApp" +
         (p.entrega === "entrega" ? " e combinamos a entrega." : " e combinamos o horário da retirada.");
+    $("orderNote").textContent = registrado
+      ? "Pedido registrado no sistema da " + nomeEmpresaCurto() +
+        " e aguardando aprovação. " + notaPedido
+      : "Não conseguimos registrar automaticamente agora — seu pedido vai " +
+        "pelo WhatsApp: toque no botão acima e envie a mensagem pronta. " +
+        notaPedido;
     $("orderBack").className = "btn btn-soft";
     cartOverlay.querySelector(".sheet").scrollTop = 0;
   }
@@ -2052,6 +2074,123 @@
     $("orderBack").className = "btn btn-soft hidden";
     atualizarCarrinhoUI(false);
   });
+
+  /* ----- Pedido gravado no sistema (coleção pedidos) -----
+     Ao finalizar, o pedido é gravado PRIMEIRO no Firestore, com id
+     estável (o próprio número PED-...), e só depois aparece a tela de
+     Pix/WhatsApp já com o número na mensagem. Revisar sem mudar nada
+     reaproveita o mesmo id (assinatura abaixo), então não duplica.
+     A gravação é pela API REST, como a do agendamento: criar com
+     documentId fixo é o equivalente ao setDoc com id estável, sem o
+     canal do SDK que o celular congela; se o documento já existe
+     (retry do mesmo pedido), o banco responde 409 e tratamos como já
+     registrado — visitante nunca sobrescreve pedido, porque as regras
+     só permitem criar pendente, nunca editar. Se a gravação falhar
+     (ex.: regras novas ainda não publicadas), a venda NÃO trava: o
+     fluxo segue pelo WhatsApp como antes, com aviso honesto na tela. */
+  function gerarNumeroPedido(agoraMs, aleatorio){
+    var tempo = Math.floor(agoraMs).toString(36).toUpperCase();
+    var extra = String(aleatorio || "").replace(/[^A-Za-z0-9]/g, "")
+      .toUpperCase().slice(0, 4);
+    while (extra.length < 4) extra += "0";
+    return "PED-" + tempo + extra;
+  }
+  function arredondarMoeda(v){
+    return Math.round((Number(v) || 0) * 100) / 100;
+  }
+  /* Documento exatamente no contrato da coleção pedidos (o mesmo que a
+     guia Pedidos do app lê para aprovar e baixar o estoque). */
+  function montarDocumentoPedido(p){
+    return {
+      id: p.id,
+      numero: p.numero,
+      clienteNome: String(p.nome || "").slice(0, 120),
+      telefone: String(p.telefone || "").slice(0, 20),
+      endereco: p.entrega === "entrega"
+        ? String(p.endereco || "").slice(0, 300) : "",
+      formaEntrega: p.entrega === "entrega" ? "entrega" : "retirada",
+      pagamento: p.pagamento,
+      troco: p.pagamento === "dinheiro" && p.troco
+        ? arredondarMoeda(p.troco) : 0,
+      obs: String(p.obs || "").slice(0, 1000),
+      itens: p.itens.map(function(i){
+        return {
+          produtoId: String(i.produtoId || "").slice(0, 160),
+          nome: String(i.nome || "").slice(0, 300),
+          codigo: String(i.codigo || "").slice(0, 80),
+          unidade: String(i.unidade || "").slice(0, 40),
+          preco: arredondarMoeda(i.preco),
+          qtd: i.qtd,
+          subtotal: arredondarMoeda(i.preco * i.qtd)
+        };
+      }),
+      total: arredondarMoeda(p.total),
+      desconto: 0,
+      status: "pendente",
+      origem: "catalogo",
+      clienteId: "",
+      criadoEm: p.criadoEm,
+      atualizadoEm: p.criadoEm,
+      aprovadoEm: "",
+      estoqueBaixado: false
+    };
+  }
+  function documentoPedidoRest(doc){
+    function txt(v){ return { stringValue: String(v) }; }
+    function num(v){ return { doubleValue: Number(v) }; }
+    return { fields: {
+      id: txt(doc.id), numero: txt(doc.numero),
+      clienteNome: txt(doc.clienteNome), telefone: txt(doc.telefone),
+      endereco: txt(doc.endereco), formaEntrega: txt(doc.formaEntrega),
+      pagamento: txt(doc.pagamento), troco: num(doc.troco),
+      obs: txt(doc.obs),
+      itens: { arrayValue: { values: doc.itens.map(function(i){
+        return { mapValue: { fields: {
+          produtoId: txt(i.produtoId), nome: txt(i.nome),
+          codigo: txt(i.codigo), unidade: txt(i.unidade),
+          preco: num(i.preco), qtd: { integerValue: String(i.qtd) },
+          subtotal: num(i.subtotal)
+        } } };
+      }) } },
+      total: num(doc.total), desconto: num(doc.desconto),
+      status: txt(doc.status), origem: txt(doc.origem),
+      clienteId: txt(doc.clienteId), criadoEm: txt(doc.criadoEm),
+      atualizadoEm: txt(doc.atualizadoEm),
+      aprovadoEm: txt(doc.aprovadoEm),
+      estoqueBaixado: { booleanValue: false }
+    } };
+  }
+  function gravarPedido(p){
+    var doc = montarDocumentoPedido(p);
+    var url = "https://firestore.googleapis.com/v1/projects/" +
+      encodeURIComponent(FIREBASE_CONFIG.projectId) +
+      "/databases/(default)/documents/pedidos?documentId=" +
+      encodeURIComponent(doc.id);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(documentoPedidoRest(doc)),
+      keepalive: true,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(resp){
+      if (timer) clearTimeout(timer);
+      /* 409: este id já existe — é o mesmo pedido de uma tentativa
+         anterior que já tinha sido registrada. Não duplica. */
+      if (resp.ok || resp.status === 409) return {};
+      var e = new Error("firestore http " + resp.status);
+      e.code = resp.status === 403 ? "permission-denied"
+        : (resp.status === 404 ? "not-found" : "unavailable");
+      throw e;
+    }, function(err){
+      if (timer) clearTimeout(timer);
+      var e = new Error("falha de rede ao gravar pedido");
+      e.code = (err && err.name === "AbortError")
+        ? "deadline-exceeded" : "unavailable";
+      throw e;
+    });
+  }
 
   $("cartForm").addEventListener("submit", function(e){
     e.preventDefault();
@@ -2083,36 +2222,63 @@
       return;
     }
 
-    /* Mesmo pedido revisado sem mudanças reaproveita o número (e o código
-       Pix), pra não gerar dois pagamentos pro mesmo pedido. */
-    var assinatura = JSON.stringify([itens, nome, telefone, entrega,
-      endereco, pagamento, troco, cObs.value.trim()]);
+    /* Mesmo pedido revisado sem mudanças reaproveita id, número e código
+       Pix, pra não duplicar o pedido nem gerar dois pagamentos. */
+    var assinatura = JSON.stringify([
+      itens.map(function(i){ return [i.id, i.qty, i.preco]; }),
+      nome, telefone, entrega, endereco, pagamento, troco,
+      cObs.value.trim()]);
     if (!pedidoAtual || assinatura !== pedidoAssinatura){
       var agora = new Date();
-      var numeroPedido = "PT-" + agora.getFullYear() +
-        String(agora.getMonth() + 1).padStart(2, "0") +
-        String(agora.getDate()).padStart(2, "0") + "-" +
-        Math.random().toString(36).slice(2, 6).toUpperCase();
+      var numeroPedido = gerarNumeroPedido(agora.getTime(),
+        Math.random().toString(36).slice(2, 6));
       pedidoAtual = {
+        id: numeroPedido,
         numero: numeroPedido,
         itens: itens.map(function(i){
-          return { nome: i.nome, preco: i.preco, qty: i.qty };
+          return {
+            produtoId: i.produtoId || i.id, nome: i.nome,
+            codigo: i.codigo || "", unidade: i.unidade || "",
+            preco: i.preco, qtd: i.qty,
+            subtotal: arredondarMoeda(i.preco * i.qty)
+          };
         }),
         total: total,
         nome: nome, telefone: telefone,
         entrega: entrega, endereco: endereco,
         pagamento: pagamento, troco: troco,
         obs: cObs.value.trim(),
+        criadoEm: agora.toISOString(),
         codigoPix: pagamento === "pix"
           ? gerarCodigoPix(total, numeroPedido.replace(/[^A-Za-z0-9]/g, ""))
           : ""
       };
       pedidoAssinatura = assinatura;
     }
-    mostrarPedido(pedidoAtual);
-    toast(pagamento === "pix"
-      ? "✓ Código Pix gerado! Pague e confirme no WhatsApp."
-      : "✓ Pedido pronto! Confirme no WhatsApp.");
+    if (enviandoPedido) return;
+    enviandoPedido = true;
+    var btnFinalizar = $("cFinalizar");
+    btnFinalizar.disabled = true;
+    btnFinalizar.textContent = "Registrando pedido…";
+    var concluir = function(registrado){
+      enviandoPedido = false;
+      btnFinalizar.disabled = false;
+      atualizarFechamento();
+      mostrarPedido(pedidoAtual, registrado);
+      toast(registrado
+        ? (pagamento === "pix"
+            ? "✓ Pedido registrado! Pague no Pix e confirme no WhatsApp."
+            : "✓ Pedido registrado! Confirme no WhatsApp.")
+        : "Pedido pronto! Confirme pelo WhatsApp abaixo.");
+    };
+    /* Grava primeiro e aguarda; se falhar, segue pelo WhatsApp sem
+       travar a venda (a tela avisa que não registrou). */
+    if (!firestoreConfigurado()){ concluir(false); return; }
+    gravarPedido(pedidoAtual).then(function(){
+      concluir(true);
+    }, function(){
+      concluir(false);
+    });
   });
 
   atualizarCarrinhoUI(false);

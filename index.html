@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="protech-versao" content="web-seguranca-2026-12-16" />
+<meta name="protech-versao" content="web-pedidos-2026-12-16" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <script type="importmap">{"integrity":{"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js":"sha384-cB901C0jnWultb8ZAaei2mehR8EQfJQfMBokc5Z5dc56nSWK3DgeQCJsIkE7DJg8","https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js":"sha384-nAwz6HvSTJ343VaB9sqZFItIinAPkFyiRV2sk7FSMgfcNPSltnISTMD7RQz8yEBf","https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js":"sha384-D9sv3kF5iLMmc0vLazG8S4gM2bVmmBw+lb+7Cn0pIpfdMOpWTVrLBLrweEmES+YZ"}}</script>
@@ -849,12 +849,12 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           <li>O projeto <b>protech-sistema</b> já está criado e a configuração dele já vem embutida neste sistema — <b>não precisa colar nada</b>. Abra <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> com a conta Google da empresa e entre no projeto <b>protech-sistema</b> (plano gratuito <b>Spark</b>, sem cartão).</li>
           <li>No menu do projeto, abra <b>Firestore Database → Criar banco de dados</b>, escolha <b>modo de produção</b> e a região <b>southamerica-east1 (São Paulo)</b>, se aparecer. Se o banco já existir, pule este passo.</li>
           <li>Abra <b>Authentication → Vamos começar → Método de login</b> e ative <b>E-mail/senha</b>. Em <b>Authentication → Configurações → Domínios autorizados</b>, adicione <code>protecheletricabv.github.io</code>.</li>
-          <li>Abra <b>Firestore Database → Regras</b>, apague o que estiver lá, cole as <b>regras de segurança</b> abaixo (botão <b>Copiar regras de segurança</b>) e toque em <b>Publicar</b>.</li>
+          <li>Abra <b>Firestore Database → Regras</b>, apague o que estiver lá, cole as <b>regras de segurança</b> abaixo (botão <b>Copiar regras de segurança</b>) e toque em <b>Publicar</b>. <b>Atenção:</b> hoje as regras publicadas são combinadas com a Água Ilha Bela — para republicar sem apagar a Ilha Bela, use o arquivo combinado atualizado (ProTech + Água Ilha Bela), não só o texto copiado abaixo.</li>
           <li>Volte aqui, toque em <b>Testar conexão</b> e depois crie o administrador na caixa <b>Primeiro acesso e migração</b> acima — os dados deste aparelho sobem para o Firestore na hora.</li>
           <li>Nos outros aparelhos, é só abrir o sistema e entrar com seu e-mail e senha — a configuração já vem embutida. O <b>link de acesso</b> (botão acima) continua servindo para levar a configuração junto, se um dia trocar de projeto.</li>
         </ol>
         <p class="hint"><b>Deu erro?</b> As mensagens do sistema já dizem a causa e o passo em português. Os mais comuns: banco Firestore ainda não criado (passo 2), login por e-mail/senha não ativado ou domínio do GitHub Pages não autorizado (passo 3) e regras ainda não publicadas (passo 4).</p>
-        <p class="hint">Segurança: somente usuários logados com perfil ativo leem e escrevem os dados internos, respeitando as permissões do cargo. O catálogo público lê apenas a coleção espelhada <code>catalogoPublico</code> (produtos/serviços exibíveis, sem custo e sem estoque exato, mais o WhatsApp da empresa) e só consegue <b>criar</b> um agendamento de visita com campos validados — ele não lê visitas, clientes nem nenhum dado interno.</p>
+        <p class="hint">Segurança: somente usuários logados com perfil ativo leem e escrevem os dados internos, respeitando as permissões do cargo. O catálogo público lê apenas a coleção espelhada <code>catalogoPublico</code> (produtos/serviços exibíveis, sem custo e sem estoque exato, mais o WhatsApp da empresa) e só consegue <b>criar</b> um agendamento de visita ou um pedido de compra pendente, com campos validados — ele não lê visitas, pedidos, clientes nem nenhum dado interno.</p>
         <div class="field full" style="margin-top:14px">
           <label for="firestoreRules">Regras de segurança do Firestore (prontas para copiar)</label>
           <textarea id="firestoreRules" class="code-box" readonly spellcheck="false" aria-label="Regras de segurança do Firestore"></textarea>
@@ -862,6 +862,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
           <button type="button" class="btn primary" data-action="fb-copiar-regras">Copiar regras de segurança</button>
         </div>
+        <p class="hint"><b>Aviso:</b> o texto acima é só a parte ProTech. As regras publicadas hoje no projeto são combinadas com a Água Ilha Bela; a publicação deve usar o arquivo combinado atualizado (ProTech + Água Ilha Bela), senão a parte da Ilha Bela é apagada.</p>
       </div>
     </section>
 
@@ -4807,11 +4808,16 @@ var FIRESTORE_RULES = `rules_version = '2';
 // campos conhecidos nos documentos de espelho/configuração, tipos e
 // tamanhos nos registros, foto só data:image ou https com limite).
 // Catálogo público: lê apenas catalogoPublico e imagens públicas, e só
-// pode CRIAR um agendamento de visita válido, sem ler visitas dos outros.
+// pode CRIAR um agendamento de visita válido ou um pedido de compra
+// pendente válido, sem ler visitas nem pedidos dos outros.
 // Quem só CRIA produto/serviço não apaga catálogo nem imagens; contadores
 // só sobem (nunca voltam) e só por quem emite orçamento/lista/OS/recibo;
 // tombstones (excluidos) só por quem pode excluir naquele módulo; o
 // bootstrap não expõe mais o UID do administrador para quem está de fora.
+// ATENÇÃO: as regras PUBLICADAS hoje no projeto protech-sistema são
+// COMBINADAS com a Água Ilha Bela. Este texto é só a parte ProTech;
+// para publicar sem apagar a Ilha Bela, use o arquivo combinado
+// atualizado (ProTech + Água Ilha Bela), nunca este texto sozinho.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -5005,7 +5011,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['id', 'colecao', 'refId', 'em']) &&
         d.get('colecao', '') in ['clientes', 'produtos', 'servicos',
           'categorias', 'orcamentos', 'materiais', 'ordens', 'recibos',
-          'agendamentos', 'usuarios', 'perfisPendentes'] &&
+          'agendamentos', 'pedidos', 'usuarios', 'perfisPendentes'] &&
         d.get('refId', '') is string &&
         d.get('refId', '').size() >= 1 && d.get('refId', '').size() <= 160 &&
         textoOpcional(d, 'em', 40);
@@ -5050,6 +5056,75 @@ service cloud.firestore {
         d.get('criadoEm', '') is string && d.get('criadoEm', '').size() <= 40 &&
         d.get('atualizadoEm', '') is string && d.get('atualizadoEm', '').size() <= 40 &&
         d.status == 'pendente' && d.origem == 'catalogo';
+    }
+
+    // Pedido do catálogo: visitante sem login só CRIA pedido pendente,
+    // com os campos exatos do contrato e tetos de tamanho/valor. Ele
+    // nunca lê, edita nem apaga pedido. Limite da linguagem de regras:
+    // não há laço para validar item a item da lista, então aqui só o
+    // tamanho da lista (1 a 50) é conferido; nome/preço/quantidade de
+    // cada item precisam ser conferidos na aprovação, contra o
+    // cadastro de produtos, antes de baixar o estoque.
+    function pedidoPublicoValido(docId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['id', 'numero', 'clienteNome', 'telefone',
+          'endereco', 'formaEntrega', 'pagamento', 'troco', 'obs', 'itens',
+          'total', 'desconto', 'status', 'origem', 'clienteId', 'criadoEm',
+          'atualizadoEm', 'aprovadoEm', 'estoqueBaixado']) &&
+        d.keys().hasAll(['id', 'numero', 'clienteNome', 'telefone',
+          'endereco', 'formaEntrega', 'pagamento', 'troco', 'obs', 'itens',
+          'total', 'desconto', 'status', 'origem', 'clienteId', 'criadoEm',
+          'atualizadoEm', 'aprovadoEm', 'estoqueBaixado']) &&
+        d.id is string && d.id == docId &&
+        d.numero is string && d.numero.matches('^PED-[A-Z0-9]{6,24}$') &&
+        d.clienteNome is string && d.clienteNome.size() >= 2 &&
+        d.clienteNome.size() <= 120 &&
+        d.telefone is string && d.telefone.size() >= 8 &&
+        d.telefone.size() <= 20 &&
+        d.endereco is string && d.endereco.size() <= 300 &&
+        d.formaEntrega in ['retirada', 'entrega'] &&
+        ((d.formaEntrega == 'retirada' && d.endereco == '') ||
+         (d.formaEntrega == 'entrega' && d.endereco.size() >= 8)) &&
+        d.pagamento in ['pix', 'cartao', 'dinheiro'] &&
+        d.troco is number && d.troco >= 0 && d.troco <= 100000 &&
+        (d.pagamento == 'dinheiro' || d.troco == 0) &&
+        d.obs is string && d.obs.size() <= 1000 &&
+        d.itens is list && d.itens.size() >= 1 && d.itens.size() <= 50 &&
+        d.total is number && d.total > 0 && d.total <= 1000000 &&
+        d.desconto is number && d.desconto == 0 &&
+        d.status == 'pendente' && d.origem == 'catalogo' &&
+        d.clienteId == '' && d.aprovadoEm == '' &&
+        d.estoqueBaixado == false &&
+        d.criadoEm is string && d.criadoEm.size() >= 10 &&
+        d.criadoEm.size() <= 40 &&
+        d.atualizadoEm is string && d.atualizadoEm.size() >= 10 &&
+        d.atualizadoEm.size() <= 40;
+    }
+    // Pedido gravado/editado pela equipe (aprovação, venda avulsa):
+    // mesmo espírito do registroValido, mas numero é texto (PED-...) e
+    // os campos próprios do pedido têm tipo/tamanho conferidos. Campos
+    // novos da operação (quem aprovou etc.) entram sem quebrar.
+    function pedidoValido(d) {
+      return d.keys().size() <= 80 && semSenha(d) &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'numero', 40) &&
+        textoOpcional(d, 'clienteNome', 300) &&
+        textoOpcional(d, 'clienteId', 160) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'formaEntrega', 20) &&
+        textoOpcional(d, 'pagamento', 80) &&
+        textoOpcional(d, 'obs', 5000) &&
+        textoOpcional(d, 'status', 60) &&
+        textoOpcional(d, 'origem', 60) &&
+        textoOpcional(d, 'criadoEm', 40) &&
+        textoOpcional(d, 'atualizadoEm', 40) &&
+        textoOpcional(d, 'aprovadoEm', 40) &&
+        numeroOpcional(d, 'troco') &&
+        numeroOpcional(d, 'total') &&
+        numeroOpcional(d, 'desconto') &&
+        boolOpcional(d, 'estoqueBaixado') &&
+        (!('itens' in d) || (d.itens is list && d.itens.size() <= 500));
     }
 
     match /sistema/bootstrap {
@@ -5171,6 +5246,21 @@ service cloud.firestore {
       allow update: if pode('visitas', 'editar') &&
         registroValido(request.resource.data);
       allow delete: if pode('visitas', 'excluir');
+    }
+    match /pedidos/{id} {
+      // Pedido do catálogo nasce pendente pela regra pública acima;
+      // ler/aprovar/editar/excluir é da equipe com permissão de
+      // pedidos (ou de orçamentos, enquanto o cargo não tiver a guia
+      // nova). Público nunca lê pedido.
+      allow read: if pode('pedidos', 'ver') || pode('orcamentos', 'ver');
+      allow create: if pedidoPublicoValido(id) ||
+        ((pode('pedidos', 'criar') || pode('orcamentos', 'criar')) &&
+         pedidoValido(request.resource.data));
+      allow update: if (pode('pedidos', 'editar') ||
+          pode('orcamentos', 'editar')) &&
+        pedidoValido(request.resource.data);
+      allow delete: if pode('pedidos', 'excluir') ||
+        pode('orcamentos', 'excluir');
     }
     match /configuracoes/{id} {
       allow read: if pode('configuracoes', 'ver');
