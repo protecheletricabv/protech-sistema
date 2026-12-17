@@ -8,6 +8,7 @@
 <meta name="protech-versao-compartilhar" content="catalogo-compartilhar-2026-12-17" />
 <meta name="protech-versao-dialogo" content="catalogo-dialogo-fosco-2026-12-17" />
 <meta name="protech-versao-card" content="catalogo-card-icone-2026-12-17" />
+<meta name="protech-versao-share" content="catalogo-share-redondo-2026-12-17" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" href="data:," />
@@ -183,10 +184,19 @@
   .card-actions .btn{flex:1;width:auto;padding-left:10px;padding-right:10px}
   .card .photo-btn{border:0;padding:0;width:100%;cursor:pointer;color:inherit;font:inherit}
   .card .photo-btn img{pointer-events:none}
-  /* catalogo-card-icone-2026-12-17: sem botão Visualizar no card;
-     compartilhar só com ícone, ao lado do preço. */
-  .btn-share-icon{flex:none;width:44px;height:44px;min-height:44px;margin-left:auto;
-    padding:0;display:grid;place-items:center;border-radius:12px;align-self:center}
+  /* catalogo-share-redondo-2026-12-17: compartilhar só com ícone,
+     botão redondo sobreposto no canto inferior direito da foto. */
+  .card .photo-wrap{position:relative;flex:none}
+  .btn-share-icon{position:absolute;right:10px;bottom:10px;z-index:2;
+    width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;
+    border-radius:50%;border:1px solid rgba(255,255,255,.45);
+    background:rgba(30,33,38,.72);color:#fff;cursor:pointer;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:0 6px 16px rgba(10,12,16,.35);
+    transition:background .15s ease,transform .1s ease}
+  .btn-share-icon:hover{background:var(--orange)}
+  .btn-share-icon:active{transform:scale(.94)}
+  .btn-share-icon:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   .btn-share-icon svg{display:block}
   .btn-outline{background:transparent;color:var(--ink);border:1px solid var(--line)}
   .btn-outline:hover{border-color:var(--orange);color:var(--orange-strong)}
@@ -1125,19 +1135,19 @@
     var acao = i.tipo === "produto"
       ? '<div class="card-actions" data-cart-action="' + esc(i.id) + '">' + acaoProdutoHTML(i) + "</div>"
       : '<button class="btn btn-soft" type="button" data-agendar-interesse="' + esc("Serviço: " + i.nome) + '">Agendar visita</button>';
-    var compartilhar = '<button class="btn btn-outline btn-share-icon" type="button" data-share-tipo="' + esc(i.tipo) +
+    var compartilhar = '<button class="btn-share-icon" type="button" data-share-tipo="' + esc(i.tipo) +
         '" data-share-id="' + esc(i.id) + '" title="Compartilhar" aria-label="Compartilhar ' + esc(i.nome) + '">' +
         ICO_COMPARTILHAR + "</button>";
     return '<article class="card" data-item-tipo="' + esc(i.tipo) +
       '" data-item-id="' + esc(i.id) + '">' +
-      '<button class="photo photo-btn" type="button" data-view-tipo="' + esc(i.tipo) +
+      '<div class="photo-wrap"><button class="photo photo-btn" type="button" data-view-tipo="' + esc(i.tipo) +
         '" data-view-id="' + esc(i.id) + '" aria-label="Visualizar ' + esc(i.nome) + '">' +
-        foto + "</button>" +
+        foto + "</button>" + compartilhar + "</div>" +
       '<div class="body">' +
         (i.categoria ? '<div class="cat">' + esc(i.categoria) + "</div>" : "") +
         "<h3>" + esc(i.nome) + "</h3>" + meta +
         (i.descricao ? '<div class="desc">' + esc(i.descricao) + "</div>" : "") +
-        '<div class="foot"><div class="price-row">' + preco + badge + compartilhar + "</div>" + acao +
+        '<div class="foot"><div class="price-row">' + preco + badge + "</div>" + acao +
         "</div></div></article>";
   }
   function noImgSVG(){
@@ -2116,14 +2126,15 @@
     var alvo = e.target.closest ? e.target.closest(
       "[data-add],[data-inc],[data-dec],[data-view-id],[data-share-id]") : null;
     if (!alvo) return;
-    if (alvo.hasAttribute("data-view-id")){
-      var itemVer = itemPorTipoId(alvo.getAttribute("data-view-tipo"),
-        alvo.getAttribute("data-view-id"));
-      if (itemVer) abrirDetalhe(itemVer, { empurrarHistorico: true });
-    } else if (alvo.hasAttribute("data-share-id")){
+    if (alvo.hasAttribute("data-share-id")){
+      e.stopPropagation();
       var itemCompartilhar = itemPorTipoId(alvo.getAttribute("data-share-tipo"),
         alvo.getAttribute("data-share-id"));
       if (itemCompartilhar) compartilharItem(itemCompartilhar);
+    } else if (alvo.hasAttribute("data-view-id")){
+      var itemVer = itemPorTipoId(alvo.getAttribute("data-view-tipo"),
+        alvo.getAttribute("data-view-id"));
+      if (itemVer) abrirDetalhe(itemVer, { empurrarHistorico: true });
     }
     else if (alvo.hasAttribute("data-add")) adicionarAoCarrinho(alvo.getAttribute("data-add"), 1);
     else if (alvo.hasAttribute("data-inc")) adicionarAoCarrinho(alvo.getAttribute("data-inc"), 1);
