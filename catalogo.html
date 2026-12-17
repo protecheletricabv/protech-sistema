@@ -1081,6 +1081,23 @@
     return '<span class="badge warn">Consultar disponibilidade</span>';
   }
 
+  /* catalogo-cobranca-2026-12-17: tipo de cobrança do serviço vai
+     DEPOIS do valor (R$ 7,00/metro), menor, para não induzir o
+     cliente ao erro. "preço fixo" não tem sufixo. */
+  function sufixoCobranca(i){
+    if (!i || i.tipo !== "servico") return "";
+    var c = String(i.cobranca || "").toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    if (!c || c === "preco fixo" || c === "fixo") return "";
+    var mapa = { "por metro":"/metro", "metro":"/metro", "m":"/metro",
+      "por ponto":"/ponto", "ponto":"/ponto",
+      "por hora":"/hora", "hora":"/hora", "h":"/hora",
+      "diaria":"/diária", "por diaria":"/diária" };
+    if (mapa[c]) return mapa[c];
+    c = c.replace(/^por\s+/, "");
+    return c ? "/" + c : "";
+  }
+
   function cardHTML(i){
     var foto = noImgSVG() + (i.foto
       ? '<img src="' + esc(i.foto) + '" alt="' + esc(i.nome) + '" loading="lazy" onerror="this.remove()" />'
@@ -1090,7 +1107,9 @@
     var preco;
     if (i.preco !== null && i.preco > 0){
       var prefixo = i.tipo === "servico" ? "<small>a partir de</small> " : "";
-      var sufixo = (i.tipo === "produto" && i.unidade) ? ' <small>/ ' + esc(i.unidade) + "</small>" : "";
+      var sufixo = i.tipo === "servico"
+        ? (sufixoCobranca(i) ? "<small>" + esc(sufixoCobranca(i)) + "</small>" : "")
+        : (i.unidade ? ' <small>/ ' + esc(i.unidade) + "</small>" : "");
       preco = '<span class="price">' + prefixo + moeda(i.preco) + sufixo + "</span>";
     } else {
       preco = '<span class="price consulta">Preço sob consulta</span>';
@@ -2149,7 +2168,7 @@
   function precoTextoItem(i){
     if (!i || i.preco === null || i.preco <= 0) return "Preço sob consulta";
     var texto = moeda(i.preco);
-    if (i.tipo === "servico") texto = "a partir de " + texto;
+    if (i.tipo === "servico") texto = "a partir de " + texto + sufixoCobranca(i);
     else if (i.unidade) texto += " / " + i.unidade;
     return texto;
   }
@@ -2302,15 +2321,17 @@
     var meta = [];
     if (i.tipo === "produto" && i.marca) meta.push(i.marca);
     if (i.tipo === "produto" && i.codigo) meta.push("Cód. " + i.codigo);
-    if (i.tipo === "servico" && i.cobranca) meta.push(i.cobranca);
     var badge = i.tipo === "produto" ? badgeProduto(i)
       : (i.duracao ? '<span class="badge dur">' + esc(i.duracao) + "</span>" : "");
     var preco = (i.preco !== null && i.preco > 0)
       ? '<span class="detail-price">' +
           (i.tipo === "servico" ? "<small>a partir de</small> " : "") +
           moeda(i.preco) +
-          (i.tipo === "produto" && i.unidade
-            ? " <small>/ " + esc(i.unidade) + "</small>" : "") + "</span>"
+          (i.tipo === "servico"
+            ? (sufixoCobranca(i)
+                ? "<small>" + esc(sufixoCobranca(i)) + "</small>" : "")
+            : (i.unidade
+                ? " <small>/ " + esc(i.unidade) + "</small>" : "")) + "</span>"
       : '<span class="detail-price consulta">Preço sob consulta</span>';
     $("detailContent").innerHTML =
       '<div class="detail-photo">' + foto + "</div>" +
