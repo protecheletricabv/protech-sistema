@@ -849,7 +849,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           <li>O projeto <b>protech-sistema</b> já está criado e a configuração dele já vem embutida neste sistema — <b>não precisa colar nada</b>. Abra <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> com a conta Google da empresa e entre no projeto <b>protech-sistema</b> (plano gratuito <b>Spark</b>, sem cartão).</li>
           <li>No menu do projeto, abra <b>Firestore Database → Criar banco de dados</b>, escolha <b>modo de produção</b> e a região <b>southamerica-east1 (São Paulo)</b>, se aparecer. Se o banco já existir, pule este passo.</li>
           <li>Abra <b>Authentication → Vamos começar → Método de login</b> e ative <b>E-mail/senha</b>. Em <b>Authentication → Configurações → Domínios autorizados</b>, adicione <code>protecheletricabv.github.io</code>.</li>
-          <li>Abra <b>Firestore Database → Regras</b>, apague o que estiver lá, cole as <b>regras de segurança</b> abaixo (botão <b>Copiar regras de segurança</b>) e toque em <b>Publicar</b>. <b>Atenção:</b> hoje as regras publicadas são combinadas com a Água Ilha Bela — para republicar sem apagar a Ilha Bela, use o arquivo combinado atualizado (ProTech + Água Ilha Bela), não só o texto copiado abaixo.</li>
+          <li>Abra <b>Firestore Database → Regras</b>, apague o que estiver lá, cole as <b>regras de segurança</b> abaixo (botão <b>Copiar regras de segurança</b>) e toque em <b>Publicar</b>.</li>
           <li>Volte aqui, toque em <b>Testar conexão</b> e depois crie o administrador na caixa <b>Primeiro acesso e migração</b> acima — os dados deste aparelho sobem para o Firestore na hora.</li>
           <li>Nos outros aparelhos, é só abrir o sistema e entrar com seu e-mail e senha — a configuração já vem embutida. O <b>link de acesso</b> (botão acima) continua servindo para levar a configuração junto, se um dia trocar de projeto.</li>
         </ol>
@@ -862,7 +862,6 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
           <button type="button" class="btn primary" data-action="fb-copiar-regras">Copiar regras de segurança</button>
         </div>
-        <p class="hint"><b>Aviso:</b> o texto acima é só a parte ProTech. As regras publicadas hoje no projeto são combinadas com a Água Ilha Bela; a publicação deve usar o arquivo combinado atualizado (ProTech + Água Ilha Bela), senão a parte da Ilha Bela é apagada.</p>
       </div>
     </section>
 
@@ -4814,10 +4813,7 @@ var FIRESTORE_RULES = `rules_version = '2';
 // só sobem (nunca voltam) e só por quem emite orçamento/lista/OS/recibo;
 // tombstones (excluidos) só por quem pode excluir naquele módulo; o
 // bootstrap não expõe mais o UID do administrador para quem está de fora.
-// ATENÇÃO: as regras PUBLICADAS hoje no projeto protech-sistema são
-// COMBINADAS com a Água Ilha Bela. Este texto é só a parte ProTech;
-// para publicar sem apagar a Ilha Bela, use o arquivo combinado
-// atualizado (ProTech + Água Ilha Bela), nunca este texto sozinho.
+// Este texto é o conjunto completo das regras do projeto protech-sistema.
 service cloud.firestore {
   match /databases/{database}/documents {
 

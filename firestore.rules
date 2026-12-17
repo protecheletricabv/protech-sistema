@@ -12,10 +12,7 @@ rules_version = '2';
 // só sobem (nunca voltam) e só por quem emite orçamento/lista/OS/recibo;
 // tombstones (excluidos) só por quem pode excluir naquele módulo; o
 // bootstrap não expõe mais o UID do administrador para quem está de fora.
-// ATENÇÃO: as regras PUBLICADAS hoje no projeto protech-sistema são
-// COMBINADAS com a Água Ilha Bela. Este texto é só a parte ProTech;
-// para publicar sem apagar a Ilha Bela, use o arquivo combinado
-// atualizado (ProTech + Água Ilha Bela), nunca este texto sozinho.
+// Este texto é o conjunto completo das regras do projeto protech-sistema.
 service cloud.firestore {
   match /databases/{database}/documents {
 
