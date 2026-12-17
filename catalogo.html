@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="protech-versao" content="catalogo-economia-2026-12-17" />
+<meta name="protech-versao-compartilhar" content="catalogo-compartilhar-2026-12-17" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" href="data:," />
@@ -178,6 +179,54 @@
   .card .btn{width:100%}
   .card-actions{display:flex;gap:8px;align-items:stretch}
   .card-actions .btn{flex:1;width:auto;padding-left:10px;padding-right:10px}
+  .card .photo-btn{border:0;padding:0;width:100%;cursor:pointer;color:inherit;font:inherit}
+  .card .photo-btn img{pointer-events:none}
+  .card-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .card-tools .btn{flex:1 1 118px;width:auto;min-height:44px;padding:9px 8px;font-size:.92rem;white-space:nowrap}
+  .btn-outline{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn-outline:hover{border-color:var(--orange);color:var(--orange-strong)}
+  html[data-theme="dark"] .btn-outline:hover{color:#ffa25e}
+  .card.destaque{outline:3px solid var(--orange);outline-offset:2px}
+  /* ---------- Card maior do item ---------- */
+  .detail-overlay{z-index:55;align-items:stretch}
+  .detail-sheet{
+    background:var(--surface);width:100%;max-width:720px;height:100dvh;max-height:100dvh;
+    overflow-y:auto;position:relative;margin:0 auto;
+    padding-bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  @media(min-width:760px){
+    .detail-overlay{align-items:center;padding:20px}
+    .detail-sheet{height:auto;max-height:94dvh;border-radius:22px}
+  }
+  .detail-close{
+    position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    display:grid;place-items:center;box-shadow:0 6px 18px rgba(20,22,26,.22);cursor:pointer;
+  }
+  .detail-photo{aspect-ratio:4/3;max-height:46dvh;width:100%;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;position:relative}
+  .detail-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .detail-photo .noimg{color:var(--ink-2);opacity:.55}
+  .detail-body{padding:20px 20px 4px;display:flex;flex-direction:column;gap:9px}
+  .detail-body .cat{font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--orange-strong)}
+  html[data-theme="dark"] .detail-body .cat{color:#ffa25e}
+  .detail-body h2{font-size:clamp(1.65rem,6vw,2.35rem);line-height:1.08;font-weight:700;overflow-wrap:anywhere;padding-right:38px}
+  .detail-meta{color:var(--ink-2);font-size:.96rem;overflow-wrap:anywhere}
+  .detail-desc{color:var(--ink-2);font-size:1rem;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+  .detail-price-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .detail-price{font-family:"Barlow Condensed",sans-serif;font-size:2.15rem;font-weight:700;line-height:1}
+  .detail-price small{font-size:.85rem;font-weight:600;color:var(--ink-2);font-family:"Barlow",sans-serif}
+  .detail-price.consulta{font-size:1.15rem;color:var(--ink-2);font-family:"Barlow",sans-serif;font-weight:600}
+  .detail-actions{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+  .detail-actions .btn{width:100%;min-height:48px;padding:12px 14px}
+  .detail-qty-row{display:flex;gap:9px;align-items:stretch}
+  .detail-qty-row .stepper{min-height:48px}
+  .detail-qty-row .btn{flex:1.6;width:auto}
+  @media(max-width:380px){
+    .detail-body{padding-left:16px;padding-right:16px}
+    .detail-qty-row{flex-direction:column}
+    .detail-qty-row .btn{width:100%}
+    .card-tools .btn{font-size:.88rem;padding-left:5px;padding-right:5px}
+  }
   .stepper{
     flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px;
     background:var(--orange-soft);border-radius:12px;padding:3px;
@@ -741,6 +790,16 @@
   </div>
 </div>
 
+<!-- ---------- Card maior do produto/serviço ---------- -->
+<div class="overlay detail-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="detail-sheet" id="detailSheet">
+    <button class="detail-close" type="button" data-detail-close aria-label="Fechar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -809,6 +868,7 @@
     servicos: [],
     empresa: { nome: "ProTech", whatsapp: WHATS_EMPRESA, logo: "" },
     carregou: false,      // Firestore respondeu
+    cargaCatalogoFinal: false, // cache fresco ou leitura da rede concluída
     falhou: false,        // sem config ou leitura falhou
     erroCarga: ""         // mensagem clara do erro de leitura
   };
@@ -917,8 +977,9 @@
       foto: fotoValida(pick(p,["foto","imagem","image","fotoUrl","urlFoto"]))
     };
   }
-  function normServico(s){
+  function normServico(s, id){
     return {
+      id: String(id || pick(s,["id"]) || pick(s,["nome","name","servico","titulo"]) || "servico"),
       tipo: "servico",
       nome: String(pick(s,["nome","name","servico","titulo"]) || "Serviço"),
       categoria: String(pick(s,["categoria","category","grupo"]) || ""),
@@ -1010,13 +1071,23 @@
     var acao = i.tipo === "produto"
       ? '<div class="card-actions" data-cart-action="' + esc(i.id) + '">' + acaoProdutoHTML(i) + "</div>"
       : '<button class="btn btn-soft" type="button" data-agendar-interesse="' + esc("Serviço: " + i.nome) + '">Agendar visita</button>';
-    return '<article class="card">' +
-      '<div class="photo">' + foto + "</div>" +
+    var ferramentas = '<div class="card-tools">' +
+      '<button class="btn btn-outline" type="button" data-view-tipo="' + esc(i.tipo) +
+        '" data-view-id="' + esc(i.id) + '" aria-label="Visualizar ' + esc(i.nome) + '">' +
+        ICO_OLHO + "Visualizar</button>" +
+      '<button class="btn btn-outline" type="button" data-share-tipo="' + esc(i.tipo) +
+        '" data-share-id="' + esc(i.id) + '" aria-label="Compartilhar ' + esc(i.nome) + '">' +
+        ICO_COMPARTILHAR + "Compartilhar</button></div>";
+    return '<article class="card" data-item-tipo="' + esc(i.tipo) +
+      '" data-item-id="' + esc(i.id) + '">' +
+      '<button class="photo photo-btn" type="button" data-view-tipo="' + esc(i.tipo) +
+        '" data-view-id="' + esc(i.id) + '" aria-label="Visualizar ' + esc(i.nome) + '">' +
+        foto + "</button>" +
       '<div class="body">' +
         (i.categoria ? '<div class="cat">' + esc(i.categoria) + "</div>" : "") +
         "<h3>" + esc(i.nome) + "</h3>" + meta +
         (i.descricao ? '<div class="desc">' + esc(i.descricao) + "</div>" : "") +
-        '<div class="foot"><div class="price-row">' + preco + badge + "</div>" + acao +
+        '<div class="foot"><div class="price-row">' + preco + badge + "</div>" + ferramentas + acao +
         "</div></div></article>";
   }
   function noImgSVG(){
@@ -1078,6 +1149,7 @@
         retry.textContent = "Tentar novamente";
         retry.addEventListener("click", function(){
           state.falhou = false; state.carregou = false; state.erroCarga = "";
+          state.cargaCatalogoFinal = false;
           carregar();
         });
         acts.insertBefore(retry, acts.firstChild);
@@ -1135,7 +1207,7 @@
     var curto = nomeEmpresaCurto();
     $("footName").textContent = nome;
     if (semAcento(curto) !== "protech") $("brandName").textContent = curto;
-    document.title = "Catálogo " + curto + " — Soluções Elétricas e Segurança Eletrônica";
+    if (!itemDetalhe) document.title = tituloCatalogoPadrao();
     var logo = fotoValida(state.empresa.logo);
     if (logo){ $("logoImg").style.display = ""; $("footLogo").style.display = ""; $("logoImg").src = logo; $("footLogo").src = logo; }
     var wa = linkWhats("Olá! Vim pelo catálogo da " + curto + " e quero mais informações.");
@@ -1643,7 +1715,10 @@
       state.empresa.logo = fotoCache[state.empresa.logoId];
       aplicarEmpresa();
     }
-    if (mudou){ sincronizarFotosCarrinho(); renderGrid(); }
+    if (mudou){
+      sincronizarFotosCarrinho(); renderGrid();
+      if (itemDetalhe) renderDetalhe();
+    }
   }
   function carregarFotos(db){
     var ids = {};
@@ -1671,7 +1746,7 @@
       else if (tipo === "produto" || doc.id.indexOf("produto-") === 0)
         produtos.push(normProduto(dados, doc.id));
       else if (tipo === "servico" || doc.id.indexOf("servico-") === 0)
-        servicos.push(normServico(dados));
+        servicos.push(normServico(dados, doc.id));
     });
     var porNome = function(a, b){ return a.nome.localeCompare(b.nome, "pt-BR"); };
     state.produtos = produtos.sort(porNome);
@@ -1692,6 +1767,7 @@
     aplicarFotos();
     reconciliarCarrinho();
     renderCats(); renderGrid();
+    processarLinkDiretoOuAtualizarDetalhe();
     if (db) carregarFotos(db);
   }
   /* Mantido para testes/depuração: aceita o snapshot do Firestore. */
@@ -1705,6 +1781,8 @@
     montarInteresses();
     lerCacheFotos();
     var cache = lerCacheCatalogo();
+    state.cargaCatalogoFinal = !firestoreConfigurado() ||
+      !!(cache && cache.fresco);
     if (cache) receberDocsCatalogo(null, cache.docs);
     if (!firestoreConfigurado()){
       if (!cache){
@@ -1734,15 +1812,18 @@
             docs.push({ id: doc.id, dados: doc.data() || {} });
           });
           salvarCacheCatalogo(docs);
+          state.cargaCatalogoFinal = true;
           receberDocsCatalogo(db, docs);
         }).catch(function(e){
-          if (cache) return;   // rede falhou: fica o cache já na tela
+          state.cargaCatalogoFinal = true;
+          if (cache){ processarLinkDiretoOuAtualizarDetalhe(); return; }
           state.falhou = true;
           state.erroCarga = erroFirestoreTexto(e);
           renderCats(); renderGrid();
         });
     }).catch(function(e){
-      if (cache) return;   // sem SDK/rede, mas com cache na tela
+      state.cargaCatalogoFinal = true;
+      if (cache){ processarLinkDiretoOuAtualizarDetalhe(); return; }
       state.falhou = true;
       state.erroCarga = erroFirestoreTexto(e);
       renderCats(); renderGrid();
@@ -1825,6 +1906,8 @@
     return itensCarrinho().reduce(function(s, i){ return s + i.preco * i.qty; }, 0);
   }
 
+  var ICO_OLHO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var ICO_COMPARTILHAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
   var ICO_CARRINHO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>';
 
   /* Produto não tem botão de visita: ou entra no carrinho (só com
@@ -1920,12 +2003,14 @@
               : "Abrir o carrinho de compras");
     var bar = $("cartBar");
     var mostrar = qtd > 0 && cartOverlay.className.indexOf("open") === -1 &&
-                  overlay.className.indexOf("open") === -1;
+                  overlay.className.indexOf("open") === -1 &&
+                  $("detailOverlay").className.indexOf("open") === -1;
     bar.className = "cart-bar" + (mostrar ? " show" : "");
     document.body.classList.toggle("tem-carrinho", mostrar);
     $("cartBarCount").textContent = qtd + (qtd === 1 ? " item" : " itens");
     $("cartBarTotal").textContent = moeda(total);
     atualizarAcoesCards();
+    if (itemDetalhe) renderDetalhe();
     if (cartOverlay.className.indexOf("open") > -1 &&
         $("cartView").className.indexOf("hidden") === -1)
       renderCarrinho();
@@ -1978,11 +2063,390 @@
 
   /* Cliques nos cards (delegação: sobrevive à troca da grade) */
   area.addEventListener("click", function(e){
-    var alvo = e.target.closest ? e.target.closest("[data-add],[data-inc],[data-dec]") : null;
+    var alvo = e.target.closest ? e.target.closest(
+      "[data-add],[data-inc],[data-dec],[data-view-id],[data-share-id]") : null;
     if (!alvo) return;
-    if (alvo.hasAttribute("data-add")) adicionarAoCarrinho(alvo.getAttribute("data-add"), 1);
+    if (alvo.hasAttribute("data-view-id")){
+      var itemVer = itemPorTipoId(alvo.getAttribute("data-view-tipo"),
+        alvo.getAttribute("data-view-id"));
+      if (itemVer) abrirDetalhe(itemVer, { empurrarHistorico: true });
+    } else if (alvo.hasAttribute("data-share-id")){
+      var itemCompartilhar = itemPorTipoId(alvo.getAttribute("data-share-tipo"),
+        alvo.getAttribute("data-share-id"));
+      if (itemCompartilhar) compartilharItem(itemCompartilhar);
+    }
+    else if (alvo.hasAttribute("data-add")) adicionarAoCarrinho(alvo.getAttribute("data-add"), 1);
     else if (alvo.hasAttribute("data-inc")) adicionarAoCarrinho(alvo.getAttribute("data-inc"), 1);
     else adicionarAoCarrinho(alvo.getAttribute("data-dec"), -1);
+  });
+
+  /* ===== Compartilhar, link direto e card maior (2026-12-17) =====
+     Cada produto/serviço tem link próprio no endereço curto:
+       https://protecheletricabv.github.io/catalogo-protech/?produto=<id>
+       https://protecheletricabv.github.io/catalogo-protech/?servico=<id>
+     O <id> é o id do cadastro (documento catalogoPublico/produto-<id>
+     ou servico-<id>, sem o prefixo). O redirect do endereço curto
+     preserva a query (location.search) ao cair neste catalogo.html.
+     Quem abre o link cai direto no card maior do item. Página
+     estática não tem prévia rica dinâmica (Open Graph por item):
+     ajustamos o título da aba ao abrir o item, e o texto do
+     compartilhamento leva nome e preço. */
+  var CATALOGO_CURTO = "https://protecheletricabv.github.io/catalogo-protech/";
+  var itemDetalhe = null;
+  var detalheQtd = 1;
+  var detalheHistoricoEmpurrado = false;
+  var ultimoFocoDetalhe = null;
+  var linkDiretoPendente = analisarLinkDireto(
+    typeof location !== "undefined" ? location.search : "");
+  var linkDiretoResolvido = !linkDiretoPendente;
+
+  function tituloCatalogoPadrao(){
+    return "Catálogo " + nomeEmpresaCurto() +
+      " — Soluções Elétricas e Segurança Eletrônica";
+  }
+  function idCompartilhavel(i){
+    return String((i && i.id) || "").replace(/^(produto|servico)-/, "");
+  }
+  function parametroDoItem(i){
+    return i && i.tipo === "servico" ? "servico" : "produto";
+  }
+  function linkDiretoItem(i){
+    return CATALOGO_CURTO + "?" + parametroDoItem(i) + "=" +
+      encodeURIComponent(idCompartilhavel(i));
+  }
+  function precoTextoItem(i){
+    if (!i || i.preco === null || i.preco <= 0) return "Preço sob consulta";
+    var texto = moeda(i.preco);
+    if (i.tipo === "servico") texto = "a partir de " + texto;
+    else if (i.unidade) texto += " / " + i.unidade;
+    return texto;
+  }
+  function textoCompartilharItem(i){
+    return i.nome + " — " + precoTextoItem(i) +
+      " no catálogo da " + nomeEmpresaCurto() + ":";
+  }
+  function itemPorTipoId(tipo, id){
+    var lista = tipo === "servico" ? state.servicos : state.produtos;
+    var alvo = String(id || "");
+    if (!alvo) return null;
+    for (var k = 0; k < lista.length; k++){
+      var i = lista[k];
+      if (i.id === alvo || idCompartilhavel(i) === alvo ||
+          (i.refId && i.refId === alvo) || (i.codigo && i.codigo === alvo))
+        return i;
+    }
+    return null;
+  }
+  function analisarLinkDireto(search){
+    var texto = String(search || "");
+    var produto = null, servico = null;
+    try{
+      var params = new URLSearchParams(texto);
+      produto = params.get("produto");
+      servico = params.get("servico");
+    }catch(e){
+      var mp = /[?&]produto=([^&#]*)/.exec(texto);
+      var ms = /[?&]servico=([^&#]*)/.exec(texto);
+      produto = mp ? decodeURIComponent(mp[1].replace(/\+/g, " ")) : null;
+      servico = ms ? decodeURIComponent(ms[1].replace(/\+/g, " ")) : null;
+    }
+    var tipo = produto !== null ? "produto"
+      : (servico !== null ? "servico" : "");
+    if (!tipo) return null;
+    var id = String(tipo === "produto" ? produto : servico).trim();
+    return { tipo: tipo, id: id.slice(0, 200) };
+  }
+  function copiarTexto(texto){
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      return navigator.clipboard.writeText(texto).then(
+        function(){ return true; }, function(){ return copiarTextoReserva(texto); });
+    return Promise.resolve(copiarTextoReserva(texto));
+  }
+  function copiarTextoReserva(texto){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = texto;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand && document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    }catch(e){ return false; }
+  }
+  function compartilharItem(i){
+    if (!i) return Promise.resolve(false);
+    var url = linkDiretoItem(i);
+    var texto = textoCompartilharItem(i);
+    if (navigator.share){
+      return navigator.share({
+        title: i.nome + " — Catálogo " + nomeEmpresaCurto(),
+        text: texto,
+        url: url
+      }).then(function(){ return true; }, function(e){
+        if (e && e.name === "AbortError") return false; // cliente desistiu
+        return copiarLinkCompartilhado(texto, url);
+      });
+    }
+    return copiarLinkCompartilhado(texto, url);
+  }
+  function copiarLinkCompartilhado(texto, url){
+    return copiarTexto(url).then(function(ok){
+      if (ok){ toast("Link copiado! É só colar e enviar."); return true; }
+      window.open("https://wa.me/?text=" +
+        encodeURIComponent(texto + "\n" + url), "_blank", "noopener");
+      return false;
+    });
+  }
+
+  function urlAtualDoItem(i){
+    return location.pathname + "?" + parametroDoItem(i) + "=" +
+      encodeURIComponent(idCompartilhavel(i));
+  }
+  function urlSemItem(){
+    try{
+      var params = new URLSearchParams(location.search);
+      params.delete("produto");
+      params.delete("servico");
+      var q = params.toString();
+      return location.pathname + (q ? "?" + q : "");
+    }catch(e){ return location.pathname; }
+  }
+  function atualizarUrlDetalhe(i, empurrar){
+    try{
+      var metodo = empurrar ? "pushState" : "replaceState";
+      history[metodo]({ protechItem: parametroDoItem(i) + ":" +
+        idCompartilhavel(i) }, "", urlAtualDoItem(i));
+    }catch(e){ /* file:// ou navegador antigo: card abre do mesmo jeito */ }
+  }
+  function limparUrlDetalhe(){
+    try{ history.replaceState({}, "", urlSemItem()); }catch(e){}
+  }
+
+  function detalheAcaoHTML(i){
+    if (i.tipo === "servico"){
+      return '<button class="btn btn-primary" type="button" data-detail-agendar>' +
+        "Agendar visita</button>";
+    }
+    if (!produtoCompravel(i))
+      return '<div class="card-actions">' + acaoProdutoHTML(i) + "</div>";
+    var item = carrinho[i.id];
+    if (item && item.qty > 0){
+      return '<div class="detail-qty-row">' +
+        '<div class="stepper" role="group" aria-label="Quantidade de ' +
+          esc(i.nome) + ' no carrinho">' +
+          '<button type="button" data-detail-dec aria-label="Diminuir quantidade">−</button>' +
+          '<span class="qty">' + item.qty + "<small>no carrinho</small></span>" +
+          '<button type="button" data-detail-inc aria-label="Aumentar quantidade">+</button>' +
+        "</div>" +
+        '<button class="btn btn-primary" type="button" data-detail-cart>' +
+          ICO_CARRINHO + "Ver carrinho • " + moeda(i.preco * item.qty) +
+        "</button></div>";
+    }
+    var teto = tetoCarrinho(i);
+    detalheQtd = Math.max(1, Math.min(detalheQtd || 1, teto || 1));
+    return '<div class="detail-qty-row">' +
+      '<div class="stepper" role="group" aria-label="Quantidade de ' +
+        esc(i.nome) + '">' +
+        '<button type="button" data-detail-qty-dec aria-label="Diminuir quantidade">−</button>' +
+        '<span class="qty">' + detalheQtd + "<small>quantidade</small></span>" +
+        '<button type="button" data-detail-qty-inc aria-label="Aumentar quantidade">+</button>' +
+      "</div>" +
+      '<button class="btn btn-primary" type="button" data-detail-add>' +
+        ICO_CARRINHO + "Adicionar ao carrinho • " +
+        moeda(i.preco * detalheQtd) +
+      "</button></div>";
+  }
+  function renderDetalhe(){
+    var i = itemDetalhe;
+    if (!i) return;
+    var foto = noImgSVG() + (i.foto
+      ? '<img src="' + esc(i.foto) + '" alt="' + esc(i.nome) +
+        '" onerror="this.remove()" />' : "");
+    var meta = [];
+    if (i.tipo === "produto" && i.marca) meta.push(i.marca);
+    if (i.tipo === "produto" && i.codigo) meta.push("Cód. " + i.codigo);
+    if (i.tipo === "servico" && i.cobranca) meta.push(i.cobranca);
+    var badge = i.tipo === "produto" ? badgeProduto(i)
+      : (i.duracao ? '<span class="badge dur">' + esc(i.duracao) + "</span>" : "");
+    var preco = (i.preco !== null && i.preco > 0)
+      ? '<span class="detail-price">' +
+          (i.tipo === "servico" ? "<small>a partir de</small> " : "") +
+          moeda(i.preco) +
+          (i.tipo === "produto" && i.unidade
+            ? " <small>/ " + esc(i.unidade) + "</small>" : "") + "</span>"
+      : '<span class="detail-price consulta">Preço sob consulta</span>';
+    $("detailContent").innerHTML =
+      '<div class="detail-photo">' + foto + "</div>" +
+      '<div class="detail-body">' +
+        (i.categoria ? '<div class="cat">' + esc(i.categoria) + "</div>" : "") +
+        '<h2 id="detailTitle">' + esc(i.nome) + "</h2>" +
+        (meta.length ? '<div class="detail-meta">' +
+          esc(meta.join(" • ")) + "</div>" : "") +
+        (i.descricao ? '<div class="detail-desc">' + esc(i.descricao) + "</div>"
+          : '<div class="detail-desc">Fale com a ' +
+            esc(nomeEmpresaCurto()) + " pelo WhatsApp para mais detalhes.</div>") +
+        '<div class="detail-price-row">' + preco + badge + "</div>" +
+        '<div class="detail-actions">' + detalheAcaoHTML(i) +
+          '<button class="btn btn-outline" type="button" data-detail-share ' +
+            'aria-label="Compartilhar ' + esc(i.nome) + '">' +
+            ICO_COMPARTILHAR + "Compartilhar</button>" +
+        "</div>" +
+      "</div>";
+    document.title = i.nome + " — Catálogo " + nomeEmpresaCurto();
+  }
+  function destacarCardDoItem(i){
+    var cards = area.querySelectorAll("[data-item-id]");
+    Array.prototype.forEach.call(cards, function(card){
+      var mesmo = card.getAttribute("data-item-tipo") === i.tipo &&
+        card.getAttribute("data-item-id") === i.id;
+      card.classList.toggle("destaque", mesmo);
+      if (mesmo && card.scrollIntoView)
+        card.scrollIntoView({ block: "center" });
+    });
+  }
+  function abrirDetalhe(i, opcoes){
+    if (!i) return;
+    opcoes = opcoes || {};
+    var jaAberto = !!itemDetalhe;
+    itemDetalhe = i;
+    var noCarrinho = i.tipo === "produto" && carrinho[i.id]
+      ? carrinho[i.id].qty : 0;
+    detalheQtd = noCarrinho > 0 ? noCarrinho : 1;
+    if (opcoes.linkDireto){
+      /* Quem veio pelo link cai direto no item: grade atrás já na
+         aba certa, sem busca/filtro escondendo o card. */
+      state.tab = i.tipo === "servico" ? "servicos" : "produtos";
+      state.busca = "";
+      state.categoria = "";
+      $("searchInput").value = "";
+      $("tabProdutos").setAttribute("aria-selected",
+        state.tab === "produtos" ? "true" : "false");
+      $("tabServicos").setAttribute("aria-selected",
+        state.tab === "servicos" ? "true" : "false");
+      renderCats(); renderGrid();
+      destacarCardDoItem(i);
+    }
+    if (!jaAberto) ultimoFocoDetalhe = document.activeElement;
+    renderDetalhe();
+    $("detailOverlay").className = "overlay detail-overlay open";
+    document.body.style.overflow = "hidden";
+    atualizarCarrinhoUI(false);
+    if (opcoes.empurrarHistorico){
+      atualizarUrlDetalhe(i, true);
+      detalheHistoricoEmpurrado = true;
+    } else {
+      atualizarUrlDetalhe(i, false);
+      detalheHistoricoEmpurrado = false;
+    }
+    var fechar = $("detailOverlay").querySelector("[data-detail-close]");
+    setTimeout(function(){ if (fechar) fechar.focus(); }, 60);
+  }
+  function fecharDetalheInterno(){
+    itemDetalhe = null;
+    detalheHistoricoEmpurrado = false;
+    $("detailOverlay").className = "overlay detail-overlay";
+    if (overlay.className.indexOf("open") === -1 &&
+        cartOverlay.className.indexOf("open") === -1)
+      document.body.style.overflow = "";
+    document.title = tituloCatalogoPadrao();
+    atualizarCarrinhoUI(false);
+    if (ultimoFocoDetalhe && ultimoFocoDetalhe.focus)
+      ultimoFocoDetalhe.focus();
+  }
+  /* Fechar pelo X/toque fora/Esc: se abrimos empurrando o histórico,
+     voltar do navegador fecha e a URL limpa sozinha; vindo de link
+     direto, só limpamos a URL sem sair da página. */
+  function fecharDetalhe(){
+    if (!itemDetalhe) return;
+    if (detalheHistoricoEmpurrado){
+      detalheHistoricoEmpurrado = false;
+      history.back();
+      return;
+    }
+    fecharDetalheInterno();
+    limparUrlDetalhe();
+  }
+  function fecharDetalheSemHistorico(){
+    if (!itemDetalhe) return;
+    fecharDetalheInterno();
+    limparUrlDetalhe();
+  }
+  function processarLinkDiretoOuAtualizarDetalhe(){
+    if (linkDiretoPendente && !linkDiretoResolvido){
+      var item = itemPorTipoId(linkDiretoPendente.tipo, linkDiretoPendente.id);
+      if (item){
+        linkDiretoResolvido = true;
+        abrirDetalhe(item, { linkDireto: true });
+        return;
+      }
+      if (state.cargaCatalogoFinal){
+        linkDiretoResolvido = true;
+        limparUrlDetalhe();
+        toast("Esse item não está mais no catálogo. " +
+          "Veja os produtos e serviços disponíveis.", true);
+        return;
+      }
+      return; // cache velho sem o item: espera a leitura da rede
+    }
+    if (itemDetalhe){
+      var atual = itemPorTipoId(itemDetalhe.tipo, itemDetalhe.id);
+      if (!atual){
+        fecharDetalheSemHistorico();
+        toast("Esse item não está mais no catálogo.", true);
+      } else {
+        itemDetalhe = atual;
+        renderDetalhe();
+      }
+    }
+  }
+  $("detailOverlay").addEventListener("click", function(e){
+    if (e.target === $("detailOverlay")){ fecharDetalhe(); return; }
+    var alvo = e.target.closest ? e.target.closest(
+      "[data-detail-close],[data-detail-share],[data-detail-add]," +
+      "[data-detail-inc],[data-detail-dec],[data-detail-qty-inc]," +
+      "[data-detail-qty-dec],[data-detail-cart],[data-detail-agendar]") : null;
+    if (!alvo || !itemDetalhe) return;
+    var i = itemDetalhe;
+    if (alvo.hasAttribute("data-detail-close")) fecharDetalhe();
+    else if (alvo.hasAttribute("data-detail-share")) compartilharItem(i);
+    else if (alvo.hasAttribute("data-detail-qty-inc")){
+      detalheQtd = Math.min(tetoCarrinho(i) || 1, detalheQtd + 1);
+      renderDetalhe();
+    } else if (alvo.hasAttribute("data-detail-qty-dec")){
+      detalheQtd = Math.max(1, detalheQtd - 1);
+      renderDetalhe();
+    } else if (alvo.hasAttribute("data-detail-add")){
+      adicionarAoCarrinho(i.id, detalheQtd);
+    } else if (alvo.hasAttribute("data-detail-inc")){
+      adicionarAoCarrinho(i.id, 1);
+    } else if (alvo.hasAttribute("data-detail-dec")){
+      adicionarAoCarrinho(i.id, -1);
+    } else if (alvo.hasAttribute("data-detail-cart")){
+      fecharDetalheSemHistorico();
+      abrirCarrinho();
+    } else if (alvo.hasAttribute("data-detail-agendar")){
+      fecharDetalheSemHistorico();
+      abrirFormulario("Serviço: " + i.nome);
+    }
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && itemDetalhe &&
+        overlay.className.indexOf("open") === -1 &&
+        cartOverlay.className.indexOf("open") === -1)
+      fecharDetalhe();
+  });
+  window.addEventListener("popstate", function(){
+    var pedido = analisarLinkDireto(location.search);
+    if (pedido){
+      var item = itemPorTipoId(pedido.tipo, pedido.id);
+      if (item) abrirDetalhe(item, { linkDireto: true });
+      else if (itemDetalhe) fecharDetalheInterno();
+      return;
+    }
+    if (itemDetalhe) fecharDetalheInterno();
   });
 
   /* ----- Tela do carrinho ----- */
@@ -2629,6 +3093,15 @@
       lerCacheCatalogo: lerCacheCatalogo,
       salvarCacheCatalogo: salvarCacheCatalogo,
       cacheCatalogoTtlMs: CACHE_CATALOGO_TTL_MS,
+      normServico: normServico,
+      cardHTML: cardHTML,
+      linkDiretoItem: linkDiretoItem,
+      analisarLinkDireto: analisarLinkDireto,
+      itemPorTipoId: itemPorTipoId,
+      textoCompartilharItem: textoCompartilharItem,
+      compartilharItem: compartilharItem,
+      abrirDetalhe: abrirDetalhe,
+      fecharDetalhe: fecharDetalhe,
       estado: state,
       carrinho: function(){ return carrinho; }
     };
