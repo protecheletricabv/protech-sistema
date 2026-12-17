@@ -1,0 +1,1186 @@
+rules_version = '2';
+// =====================================================================
+// REGRAS COMBINADAS DO PROJETO protech-sistema: ProTech + Água Ilha Bela
+// ATENÇÃO: publicar este arquivo no console do Firebase SUBSTITUI as
+// regras inteiras do projeto. Por isso ele contém, preservadas
+// integralmente, todas as regras atuais da ProTech (seção 1) e, em
+// seguida, as regras do Água Ilha Bela (seção 2), cujas coleções são
+// prefixadas com ilhaBela_ e isoladas das coleções da ProTech: cargo da
+// ProTech não dá acesso à Ilha Bela e cargo da Ilha Bela não dá acesso
+// à ProTech. Sem login, na Ilha Bela só é público o get de
+// ilhaBela_publico/bootstrap e o get da logo/tema em ilhaBela_imagens.
+// =====================================================================
+// ProTech — regras de segurança do Firestore (revisão de segurança 2026-12-16)
+// Cole em: console.firebase.google.com -> Firestore Database -> Regras -> Publicar
+// Dados internos: só usuário logado (Firebase Authentication) com perfil
+// ativo, respeitando o cargo, E com documento em formato válido (schema:
+// campos conhecidos nos documentos de espelho/configuração, tipos e
+// tamanhos nos registros, foto só data:image ou https com limite).
+// Catálogo público: lê apenas catalogoPublico e imagens públicas, e só
+// pode CRIAR um agendamento de visita válido ou um pedido de compra
+// pendente válido, sem ler visitas nem pedidos dos outros.
+// Quem só CRIA produto/serviço não apaga catálogo nem imagens; contadores
+// só sobem (nunca voltam) e só por quem emite orçamento/lista/OS/recibo;
+// tombstones (excluidos) só por quem pode excluir naquele módulo; o
+// bootstrap não expõe mais o UID do administrador para quem está de fora.
+// ATENÇÃO: as regras PUBLICADAS hoje no projeto protech-sistema são
+// COMBINADAS com a Água Ilha Bela. Este texto é só a parte ProTech;
+// para publicar sem apagar a Ilha Bela, use o arquivo combinado
+// atualizado (ProTech + Água Ilha Bela), nunca este texto sozinho.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =================================================================
+    // SEÇÃO 1 — ProTech (regras originais, preservadas integralmente)
+    // =================================================================
+
+    function logado() { return request.auth != null; }
+    function perfilPath() {
+      return /databases/$(database)/documents/perfis/$(request.auth.uid);
+    }
+    function temPerfil() { return logado() && exists(perfilPath()); }
+    function perfil() { return get(perfilPath()).data; }
+    function ativo() {
+      return temPerfil() && perfil().get('ativo', true) == true;
+    }
+    function admin() {
+      return ativo() && perfil().get('cargo', '') == 'Administrador';
+    }
+    function pode(modulo, nivel) {
+      return ativo() && (
+        perfil().get('cargo', '') == 'Administrador' ||
+        perfil().get('permissoes', {}).get(modulo, {}).get(nivel, false) == true
+      );
+    }
+    function bootstrapPath() {
+      return /databases/$(database)/documents/sistema/bootstrap;
+    }
+    // Primeiro administrador: só nasce junto com o documento
+    // sistema/bootstrap, na mesma gravação. Depois que o bootstrap
+    // existe, ninguém mais se promove a administrador sozinho.
+    function criandoPrimeiroAdmin(uid) {
+      return logado() && request.auth.uid == uid &&
+        !exists(bootstrapPath()) &&
+        getAfter(bootstrapPath()).data.get('adminUid', '') == request.auth.uid &&
+        request.resource.data.get('cargo', '') == 'Administrador' &&
+        request.resource.data.get('ativo', false) == true;
+    }
+
+    // ---------- schema (tipos e tamanhos) ----------
+    function textoOk(v, max) { return v is string && v.size() <= max; }
+    function textoOpcional(d, campo, max) {
+      return !(campo in d) || textoOk(d[campo], max);
+    }
+    function numeroOpcional(d, campo) {
+      return !(campo in d) || d[campo] is number;
+    }
+    function boolOpcional(d, campo) {
+      return !(campo in d) || d[campo] is bool;
+    }
+    function semSenha(d) {
+      return !('senha' in d) && !('senhaHash' in d);
+    }
+    // Registro interno (cliente, produto, orçamento...): sem senha,
+    // campos de texto/número/booleano conhecidos com tipo e tamanho
+    // certos, lista de itens limitada. Campos novos do sistema entram
+    // sem quebrar, mas o que já existe não pode vir adulterado.
+    function registroValido(d) {
+      return d.keys().size() <= 80 && semSenha(d) &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'nome', 300) &&
+        textoOpcional(d, 'clienteNome', 300) &&
+        textoOpcional(d, 'titulo', 300) &&
+        textoOpcional(d, 'descricao', 5000) &&
+        textoOpcional(d, 'obs', 5000) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'documento', 40) &&
+        textoOpcional(d, 'clienteDocumento', 40) &&
+        textoOpcional(d, 'clienteId', 160) &&
+        textoOpcional(d, 'categoria', 160) &&
+        textoOpcional(d, 'codigo', 80) &&
+        textoOpcional(d, 'marca', 160) &&
+        textoOpcional(d, 'unidade', 40) &&
+        textoOpcional(d, 'status', 60) &&
+        textoOpcional(d, 'tipo', 60) &&
+        textoOpcional(d, 'origem', 60) &&
+        textoOpcional(d, 'data', 40) &&
+        textoOpcional(d, 'horario', 60) &&
+        textoOpcional(d, 'validade', 40) &&
+        textoOpcional(d, 'pagamento', 200) &&
+        textoOpcional(d, 'formaPagamento', 80) &&
+        textoOpcional(d, 'referente', 500) &&
+        textoOpcional(d, 'cobranca', 80) &&
+        textoOpcional(d, 'duracao', 80) &&
+        textoOpcional(d, 'fotoId', 200) &&
+        textoOpcional(d, 'interesse', 200) &&
+        textoOpcional(d, 'cidade', 160) &&
+        textoOpcional(d, 'criadoEm', 40) &&
+        textoOpcional(d, 'atualizadoEm', 40) &&
+        numeroOpcional(d, 'preco') &&
+        numeroOpcional(d, 'precoVenda') &&
+        numeroOpcional(d, 'precoCusto') &&
+        numeroOpcional(d, 'estoque') &&
+        numeroOpcional(d, 'estoqueMinimo') &&
+        numeroOpcional(d, 'desconto') &&
+        numeroOpcional(d, 'numero') &&
+        numeroOpcional(d, 'total') &&
+        boolOpcional(d, 'exibirCatalogo') &&
+        boolOpcional(d, 'ativo') &&
+        (!('itens' in d) || (d.itens is list && d.itens.size() <= 500)) &&
+        (!('permissoes' in d) || d.permissoes is map);
+    }
+    function perfilValido(d) {
+      return d.keys().hasOnly(['id', 'nome', 'login', 'email', 'cargo',
+          'ativo', 'permissoes', 'criadoEm', 'atualizadoEm']) &&
+        semSenha(d) &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'nome', 300) &&
+        textoOpcional(d, 'login', 200) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'cargo', 80) &&
+        boolOpcional(d, 'ativo') &&
+        (!('permissoes' in d) || d.permissoes is map) &&
+        textoOpcional(d, 'criadoEm', 40) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    function categoriaValida(d) {
+      return d.keys().hasOnly(['id', 'nome', 'tipo', 'ordem', 'atualizadoEm']) &&
+        d.get('nome', '') is string && d.get('nome', '').size() >= 1 &&
+        d.get('nome', '').size() <= 160 &&
+        d.get('tipo', '') in ['produto', 'servico', 'ambos'] &&
+        numeroOpcional(d, 'ordem') &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    function configValida(d) {
+      return d.keys().hasOnly(['id', 'empresa', 'cnpj', 'telefone', 'email',
+          'responsavel', 'site', 'instagram', 'pix', 'endereco', 'logo',
+          'categoriasJson', 'atualizadoEm']) &&
+        semSenha(d) &&
+        textoOpcional(d, 'empresa', 300) &&
+        textoOpcional(d, 'cnpj', 40) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'responsavel', 200) &&
+        textoOpcional(d, 'site', 300) &&
+        textoOpcional(d, 'instagram', 200) &&
+        textoOpcional(d, 'pix', 200) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'logo', 800000) &&
+        textoOpcional(d, 'categoriasJson', 20000) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    // Foto: só data:image (jpeg/png/webp, formato que o sistema grava)
+    // ou URL https, com limite de tamanho. http:// e outros esquemas
+    // não entram nem chamando o banco direto.
+    function imagemValida(d) {
+      return d.keys().hasOnly(['id', 'tipo', 'produtoId', 'servicoId',
+          'dados', 'publico', 'atualizadoEm']) &&
+        d.get('tipo', '') in ['produto', 'servico', 'logo'] &&
+        d.get('dados', '') is string &&
+        d.get('dados', '').size() >= 1 &&
+        d.get('dados', '').size() <= 800000 &&
+        (d.get('dados', '').matches(
+           'data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+') ||
+         d.get('dados', '').matches('https://[^ ]+')) &&
+        boolOpcional(d, 'publico') &&
+        textoOpcional(d, 'produtoId', 160) &&
+        textoOpcional(d, 'servicoId', 160) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    function catalogoValido(d) {
+      return d.keys().hasOnly(['id', 'tipo', 'refId', 'nome', 'categoria',
+          'preco', 'unidade', 'marca', 'disponivel', 'fotoId', 'empresa',
+          'telefone', 'whatsapp', 'email', 'endereco', 'instagram', 'site',
+          'logoId', 'cobranca', 'duracao', 'descricao', 'atualizadoEm']) &&
+        d.get('tipo', '') in ['empresa', 'produto', 'servico'] &&
+        textoOpcional(d, 'refId', 160) &&
+        textoOpcional(d, 'nome', 300) &&
+        textoOpcional(d, 'categoria', 160) &&
+        textoOpcional(d, 'unidade', 40) &&
+        textoOpcional(d, 'marca', 160) &&
+        textoOpcional(d, 'fotoId', 200) &&
+        textoOpcional(d, 'empresa', 300) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'whatsapp', 40) &&
+        textoOpcional(d, 'email', 200) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'instagram', 200) &&
+        textoOpcional(d, 'site', 300) &&
+        textoOpcional(d, 'logoId', 200) &&
+        textoOpcional(d, 'cobranca', 80) &&
+        textoOpcional(d, 'duracao', 80) &&
+        textoOpcional(d, 'descricao', 5000) &&
+        textoOpcional(d, 'atualizadoEm', 40) &&
+        (!('preco' in d) || (d.preco is number && d.preco >= 0)) &&
+        boolOpcional(d, 'disponivel');
+    }
+    function moduloDaColecao(colecao) {
+      return colecao == 'agendamentos' ? 'visitas' : colecao;
+    }
+    function tombstoneValido(d) {
+      return d.keys().hasOnly(['id', 'colecao', 'refId', 'em']) &&
+        d.get('colecao', '') in ['clientes', 'produtos', 'servicos',
+          'categorias', 'orcamentos', 'materiais', 'ordens', 'recibos',
+          'agendamentos', 'pedidos', 'usuarios', 'perfisPendentes'] &&
+        d.get('refId', '') is string &&
+        d.get('refId', '').size() >= 1 && d.get('refId', '').size() <= 160 &&
+        textoOpcional(d, 'em', 40);
+    }
+    function emissor() {
+      return pode('orcamentos', 'criar') || pode('orcamentos', 'editar') ||
+        pode('materiais', 'criar') || pode('materiais', 'editar') ||
+        pode('ordens', 'criar') || pode('ordens', 'editar') ||
+        pode('recibos', 'criar') || pode('recibos', 'editar');
+    }
+    function contadorOk(v) {
+      return v is number && v >= 1 && v <= 10000000;
+    }
+    function contadoresValidos(d) {
+      return d.keys().hasOnly(['id', 'orc', 'mat', 'os', 'rec', 'atualizadoEm']) &&
+        (!('orc' in d) || contadorOk(d.orc)) &&
+        (!('mat' in d) || contadorOk(d.mat)) &&
+        (!('os' in d) || contadorOk(d.os)) &&
+        (!('rec' in d) || contadorOk(d.rec)) &&
+        textoOpcional(d, 'atualizadoEm', 40);
+    }
+    // Contador nunca volta (número de orçamento/recibo não repete) e
+    // não pula longe de uma vez; campo existente não pode sumir.
+    function contadorSoSobe(campo) {
+      return request.resource.data.get(campo, resource.data.get(campo, 1)) >=
+          resource.data.get(campo, 1) &&
+        request.resource.data.get(campo, resource.data.get(campo, 1)) <=
+          resource.data.get(campo, 1) + 1000;
+    }
+    function visitaPublicaValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nome','telefone','endereco','interesse',
+          'data','horario','descricao','status','origem','criadoEm','atualizadoEm']) &&
+        d.keys().hasAll(['nome','telefone','status','origem']) &&
+        d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 120 &&
+        d.telefone is string && d.telefone.size() >= 8 && d.telefone.size() <= 20 &&
+        d.get('endereco', '') is string && d.get('endereco', '').size() <= 300 &&
+        d.get('interesse', '') is string && d.get('interesse', '').size() <= 160 &&
+        d.get('data', '') is string && d.get('data', '').size() <= 10 &&
+        d.get('horario', '') is string && d.get('horario', '').size() <= 40 &&
+        d.get('descricao', '') is string && d.get('descricao', '').size() <= 1000 &&
+        d.get('criadoEm', '') is string && d.get('criadoEm', '').size() <= 40 &&
+        d.get('atualizadoEm', '') is string && d.get('atualizadoEm', '').size() <= 40 &&
+        d.status == 'pendente' && d.origem == 'catalogo';
+    }
+
+    // Pedido do catálogo: visitante sem login só CRIA pedido pendente,
+    // com os campos exatos do contrato e tetos de tamanho/valor. Ele
+    // nunca lê, edita nem apaga pedido. Limite da linguagem de regras:
+    // não há laço para validar item a item da lista, então aqui só o
+    // tamanho da lista (1 a 50) é conferido; nome/preço/quantidade de
+    // cada item precisam ser conferidos na aprovação, contra o
+    // cadastro de produtos, antes de baixar o estoque.
+    function pedidoPublicoValido(docId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['id', 'numero', 'clienteNome', 'telefone',
+          'endereco', 'formaEntrega', 'pagamento', 'troco', 'obs', 'itens',
+          'total', 'desconto', 'status', 'origem', 'clienteId', 'criadoEm',
+          'atualizadoEm', 'aprovadoEm', 'estoqueBaixado']) &&
+        d.keys().hasAll(['id', 'numero', 'clienteNome', 'telefone',
+          'endereco', 'formaEntrega', 'pagamento', 'troco', 'obs', 'itens',
+          'total', 'desconto', 'status', 'origem', 'clienteId', 'criadoEm',
+          'atualizadoEm', 'aprovadoEm', 'estoqueBaixado']) &&
+        d.id is string && d.id == docId &&
+        d.numero is string && d.numero.matches('^PED-[A-Z0-9]{6,24}$') &&
+        d.clienteNome is string && d.clienteNome.size() >= 2 &&
+        d.clienteNome.size() <= 120 &&
+        d.telefone is string && d.telefone.size() >= 8 &&
+        d.telefone.size() <= 20 &&
+        d.endereco is string && d.endereco.size() <= 300 &&
+        d.formaEntrega in ['retirada', 'entrega'] &&
+        ((d.formaEntrega == 'retirada' && d.endereco == '') ||
+         (d.formaEntrega == 'entrega' && d.endereco.size() >= 8)) &&
+        d.pagamento in ['pix', 'cartao', 'dinheiro'] &&
+        d.troco is number && d.troco >= 0 && d.troco <= 100000 &&
+        (d.pagamento == 'dinheiro' || d.troco == 0) &&
+        d.obs is string && d.obs.size() <= 1000 &&
+        d.itens is list && d.itens.size() >= 1 && d.itens.size() <= 50 &&
+        d.total is number && d.total > 0 && d.total <= 1000000 &&
+        d.desconto is number && d.desconto == 0 &&
+        d.status == 'pendente' && d.origem == 'catalogo' &&
+        d.clienteId == '' && d.aprovadoEm == '' &&
+        d.estoqueBaixado == false &&
+        d.criadoEm is string && d.criadoEm.size() >= 10 &&
+        d.criadoEm.size() <= 40 &&
+        d.atualizadoEm is string && d.atualizadoEm.size() >= 10 &&
+        d.atualizadoEm.size() <= 40;
+    }
+    // Pedido gravado/editado pela equipe (aprovação, venda avulsa):
+    // mesmo espírito do registroValido, mas numero é texto (PED-...) e
+    // os campos próprios do pedido têm tipo/tamanho conferidos. Campos
+    // novos da operação (quem aprovou etc.) entram sem quebrar.
+    function pedidoValido(d) {
+      return d.keys().size() <= 80 && semSenha(d) &&
+        textoOpcional(d, 'id', 160) &&
+        textoOpcional(d, 'numero', 40) &&
+        textoOpcional(d, 'clienteNome', 300) &&
+        textoOpcional(d, 'clienteId', 160) &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'endereco', 500) &&
+        textoOpcional(d, 'formaEntrega', 20) &&
+        textoOpcional(d, 'pagamento', 80) &&
+        textoOpcional(d, 'obs', 5000) &&
+        textoOpcional(d, 'status', 60) &&
+        textoOpcional(d, 'origem', 60) &&
+        textoOpcional(d, 'criadoEm', 40) &&
+        textoOpcional(d, 'atualizadoEm', 40) &&
+        textoOpcional(d, 'aprovadoEm', 40) &&
+        numeroOpcional(d, 'troco') &&
+        numeroOpcional(d, 'total') &&
+        numeroOpcional(d, 'desconto') &&
+        boolOpcional(d, 'estoqueBaixado') &&
+        (!('itens' in d) || (d.itens is list && d.itens.size() <= 500));
+    }
+
+    match /sistema/bootstrap {
+      // Sem expor o UID do administrador: de fora, só dá para saber se
+      // o primeiro acesso ainda está aberto (documento não existe).
+      allow get: if admin() || !exists(bootstrapPath());
+      allow create: if logado() && !exists(bootstrapPath()) &&
+        request.resource.data.keys().hasOnly(
+          ['adminUid', 'criadoEm', 'atualizadoEm']) &&
+        request.resource.data.get('adminUid', '') == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/perfis/$(request.auth.uid))
+          .data.get('cargo', '') == 'Administrador';
+      allow update: if admin() &&
+        request.resource.data.keys().hasOnly(
+          ['adminUid', 'criadoEm', 'atualizadoEm']) &&
+        request.resource.data.get('adminUid', '') ==
+          resource.data.get('adminUid', '');
+      allow delete: if admin();
+    }
+    match /sistema/contadores {
+      allow read: if ativo();
+      allow create: if emissor() && contadoresValidos(request.resource.data);
+      allow update: if emissor() && contadoresValidos(request.resource.data) &&
+        request.resource.data.keys().hasAll(resource.data.keys()) &&
+        contadorSoSobe('orc') && contadorSoSobe('mat') &&
+        contadorSoSobe('os') && contadorSoSobe('rec');
+      allow delete: if admin();
+    }
+    match /sistema/{doc} {
+      allow read, write: if admin();
+    }
+
+    match /perfis/{uid} {
+      allow get: if logado() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create: if (criandoPrimeiroAdmin(uid) || admin()) &&
+        perfilValido(request.resource.data);
+      // Administrador não se rebaixa nem se desativa pelas regras.
+      allow update: if admin() && perfilValido(request.resource.data) &&
+        !(request.auth.uid == uid &&
+          (request.resource.data.get('cargo', '') != 'Administrador' ||
+           request.resource.data.get('ativo', true) == false));
+      allow delete: if admin() && request.auth.uid != uid;
+    }
+    match /perfisPendentes/{id} {
+      allow read: if admin();
+      allow create, update: if admin() && perfilValido(request.resource.data);
+      allow delete: if admin();
+    }
+
+    match /clientes/{id} {
+      allow read: if pode('clientes', 'ver');
+      allow create: if pode('clientes', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('clientes', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('clientes', 'excluir');
+    }
+    match /produtos/{id} {
+      allow read: if pode('produtos', 'ver');
+      allow create: if pode('produtos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('produtos', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('produtos', 'excluir');
+    }
+    match /servicos/{id} {
+      allow read: if pode('servicos', 'ver');
+      allow create: if pode('servicos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('servicos', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('servicos', 'excluir');
+    }
+    match /categorias/{id} {
+      allow read: if pode('categorias', 'ver');
+      allow create: if pode('categorias', 'criar') &&
+        categoriaValida(request.resource.data);
+      allow update: if pode('categorias', 'editar') &&
+        categoriaValida(request.resource.data);
+      allow delete: if pode('categorias', 'excluir');
+    }
+    match /orcamentos/{id} {
+      allow read: if pode('orcamentos', 'ver');
+      allow create: if pode('orcamentos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('orcamentos', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('orcamentos', 'excluir');
+    }
+    match /materiais/{id} {
+      allow read: if pode('materiais', 'ver');
+      allow create: if pode('materiais', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('materiais', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('materiais', 'excluir');
+    }
+    match /ordens/{id} {
+      allow read: if pode('ordens', 'ver');
+      allow create: if pode('ordens', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('ordens', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('ordens', 'excluir');
+    }
+    match /recibos/{id} {
+      allow read: if pode('recibos', 'ver');
+      allow create: if pode('recibos', 'criar') &&
+        registroValido(request.resource.data);
+      allow update: if pode('recibos', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('recibos', 'excluir');
+    }
+    match /agendamentos/{id} {
+      allow read: if pode('visitas', 'ver');
+      allow create: if visitaPublicaValida() ||
+        (pode('visitas', 'criar') && registroValido(request.resource.data));
+      allow update: if pode('visitas', 'editar') &&
+        registroValido(request.resource.data);
+      allow delete: if pode('visitas', 'excluir');
+    }
+    match /pedidos/{id} {
+      // Pedido do catálogo nasce pendente pela regra pública acima;
+      // ler/aprovar/editar/excluir é da equipe com permissão de
+      // pedidos (ou de orçamentos, enquanto o cargo não tiver a guia
+      // nova). Público nunca lê pedido.
+      allow read: if pode('pedidos', 'ver') || pode('orcamentos', 'ver');
+      allow create: if pedidoPublicoValido(id) ||
+        ((pode('pedidos', 'criar') || pode('orcamentos', 'criar')) &&
+         pedidoValido(request.resource.data));
+      allow update: if (pode('pedidos', 'editar') ||
+          pode('orcamentos', 'editar')) &&
+        pedidoValido(request.resource.data);
+      allow delete: if pode('pedidos', 'excluir') ||
+        pode('orcamentos', 'excluir');
+    }
+    match /configuracoes/{id} {
+      allow read: if pode('configuracoes', 'ver');
+      allow create, update: if pode('configuracoes', 'editar') &&
+        configValida(request.resource.data);
+      allow delete: if admin();
+    }
+    match /imagens/{id} {
+      // Foto de produto/serviço do catálogo e logo são públicas uma a uma;
+      // listar todas as imagens exige login. Quem só cria não apaga:
+      // apagar foto é de quem edita/exclui o cadastro (ou a configuração).
+      allow get: if resource.data.get('publico', false) == true || ativo();
+      allow list: if ativo();
+      allow create: if (pode('produtos', 'criar') ||
+          pode('servicos', 'criar') || pode('configuracoes', 'editar')) &&
+        imagemValida(request.resource.data);
+      allow update: if (pode('produtos', 'editar') ||
+          pode('servicos', 'editar') || pode('configuracoes', 'editar')) &&
+        imagemValida(request.resource.data);
+      allow delete: if pode('produtos', 'editar') ||
+        pode('produtos', 'excluir') || pode('servicos', 'editar') ||
+        pode('servicos', 'excluir') || pode('configuracoes', 'editar');
+    }
+    match /catalogoPublico/{id} {
+      allow read: if true;
+      allow create: if (pode('produtos', 'criar') ||
+          pode('servicos', 'criar') || pode('configuracoes', 'editar')) &&
+        catalogoValido(request.resource.data);
+      allow update: if (pode('produtos', 'editar') ||
+          pode('servicos', 'editar') || pode('configuracoes', 'editar')) &&
+        catalogoValido(request.resource.data);
+      allow delete: if pode('produtos', 'editar') ||
+        pode('produtos', 'excluir') || pode('servicos', 'editar') ||
+        pode('servicos', 'excluir') || pode('configuracoes', 'editar');
+    }
+    match /excluidos/{id} {
+      allow read: if ativo();
+      // Tombstone só nasce de quem pode excluir naquele módulo...
+      allow create, update: if tombstoneValido(request.resource.data) &&
+        pode(moduloDaColecao(request.resource.data.get('colecao', '')), 'excluir');
+      // ...e só some quando quem cria/edita/exclui recria o registro.
+      allow delete: if ativo() &&
+        (pode(moduloDaColecao(resource.data.get('colecao', '')), 'criar') ||
+         pode(moduloDaColecao(resource.data.get('colecao', '')), 'editar') ||
+         pode(moduloDaColecao(resource.data.get('colecao', '')), 'excluir'));
+    }
+
+
+    // =================================================================
+    // SEÇÃO 2 — Água Ilha Bela (coleções ilhaBela_*, isoladas)
+    // Cargo e ativo são conferidos no documento ilhaBela_usuarios do
+    // próprio usuário; sem esse documento (ou inativo) não há acesso,
+    // mesmo tendo perfil na ProTech. Valores em centavos (int), tempos
+    // em milissegundos (int). atualizadoPor/criadoPor/registradoPor
+    // guardam o UID de quem gravou e são conferidos contra o login.
+    // =================================================================
+    function ibLogado() { return request.auth != null; }
+    function ibUsuarioPath(uid) {
+      return /databases/$(database)/documents/ilhaBela_usuarios/$(uid);
+    }
+    function ibBootstrapPath() {
+      return /databases/$(database)/documents/ilhaBela_publico/bootstrap;
+    }
+    function ibConfigPath() {
+      return /databases/$(database)/documents/ilhaBela_configuracoes/geral;
+    }
+    function ibTemUsuario() {
+      return ibLogado() && exists(ibUsuarioPath(request.auth.uid));
+    }
+    function ibUsuario() {
+      return get(ibUsuarioPath(request.auth.uid)).data;
+    }
+    function ibAtivo() {
+      return ibTemUsuario() && ibUsuario().get('ativo', false) == true;
+    }
+    function ibCargo() { return ibUsuario().get('cargo', ''); }
+    function ibCargoAtual() { return ibAtivo() ? ibCargo() : ''; }
+    function ibEh(cargo) { return ibCargoAtual() == cargo; }
+    function ibAdmin() { return ibEh('administrador'); }
+    function ibCargoEm(cargos) { return ibCargoAtual() in cargos; }
+    function ibTexto(v, max) { return v is string && v.size() <= max; }
+    function ibTextoEntre(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+    function ibIntEntre(v, min, max) {
+      return v is int && v >= min && v <= max;
+    }
+    // Tempo em ms desde a epoch; 0 = etapa ainda não aconteceu.
+    function ibTempo(v) { return ibIntEntre(v, 0, 4102444800000); }
+    function ibTempoPositivo(v) { return ibIntEntre(v, 1, 4102444800000); }
+    function ibSemRemover() {
+      return request.resource.data.keys().hasAll(resource.data.keys());
+    }
+    function ibClienteExiste(uid) {
+      return exists(ibUsuarioPath(uid)) &&
+        get(ibUsuarioPath(uid)).data.get('cargo', '') == 'cliente';
+    }
+    // Primeiro administrador: só nasce na mesma transação/lote que cria
+    // ilhaBela_publico/bootstrap. Depois que o bootstrap existe,
+    // ninguém mais se promove sozinho.
+    function ibCriandoPrimeiroAdmin() {
+      let depois = getAfter(ibUsuarioPath(request.auth.uid)).data;
+      return ibLogado() && !exists(ibBootstrapPath()) &&
+        getAfter(ibBootstrapPath()).data.get('adminCriado', false) == true &&
+        depois.get('cargo', '') == 'administrador' &&
+        depois.get('ativo', false) == true;
+    }
+
+    // ---------- schema Ilha Bela (campos, tipos e tamanhos) ----------
+    function ibUsuarioValido(d) {
+      return d.keys().hasOnly(['nome', 'email', 'cargo', 'ativo', 'cpf',
+          'telefone', 'placa', 'precoProprioCentavos', 'fiadoAutorizado',
+          'limiteFiadoCentavos', 'prazoFiadoDias', 'saldoCascos',
+          'dividaCentavos', 'criadoEm', 'atualizadoEm']) &&
+        d.keys().hasAll(['nome', 'email', 'cargo', 'ativo', 'criadoEm',
+          'atualizadoEm']) &&
+        ibTextoEntre(d.get('nome', ''), 1, 120) &&
+        ibTextoEntre(d.get('email', ''), 3, 200) &&
+        d.get('email', '').matches('.+@.+[.].+') &&
+        d.get('cargo', '') in ['administrador', 'cliente', 'porteiro',
+          'producao', 'caixa'] &&
+        d.get('ativo', false) is bool &&
+        ibTexto(d.get('cpf', ''), 14) &&
+        d.get('cpf', '').matches('[0-9.-]*') &&
+        // Cliente precisa de CPF: é o que o porteiro confere no check-in.
+        (d.get('cargo', '') != 'cliente' || d.get('cpf', '').size() >= 11) &&
+        ibTexto(d.get('telefone', ''), 20) &&
+        d.get('telefone', '').matches('[0-9+() -]*') &&
+        ibTexto(d.get('placa', ''), 8) &&
+        d.get('placa', '').matches('[A-Za-z0-9-]*') &&
+        ibIntEntre(d.get('precoProprioCentavos', 0), 0, 100000000) &&
+        d.get('fiadoAutorizado', false) is bool &&
+        ibIntEntre(d.get('limiteFiadoCentavos', 0), 0, 100000000) &&
+        ibIntEntre(d.get('prazoFiadoDias', 0), 0, 3650) &&
+        ibIntEntre(d.get('saldoCascos', 0), -100000, 100000) &&
+        ibIntEntre(d.get('dividaCentavos', 0), 0, 100000000) &&
+        ibTempoPositivo(d.get('criadoEm', 0)) &&
+        ibTempoPositivo(d.get('atualizadoEm', 0));
+    }
+    function ibFilaValida(d) {
+      return d.keys().hasOnly(['clienteUid', 'clienteNome', 'cpf',
+          'telefone', 'placa', 'qtdPretendida', 'codigo', 'status',
+          'criadoEm', 'chamadoEm', 'prazoChamadaEm', 'checkinEm',
+          'qtdVaziosInformada', 'qtdVaziosReal', 'descargaEm',
+          'qtdCheiosReal', 'cargaEm', 'precoCentavos', 'valorCentavos',
+          'pagamentoForma', 'pagamentoEm', 'pagoPorUid', 'fechamentoId',
+          'saidaEm', 'canceladoMotivo', 'atualizadoEm']) &&
+        d.keys().hasAll(['clienteUid', 'clienteNome', 'cpf', 'placa',
+          'qtdPretendida', 'codigo', 'status', 'criadoEm', 'atualizadoEm']) &&
+        ibTextoEntre(d.get('clienteUid', ''), 1, 128) &&
+        ibTextoEntre(d.get('clienteNome', ''), 1, 120) &&
+        ibTextoEntre(d.get('cpf', ''), 11, 14) &&
+        d.get('cpf', '').matches('[0-9.-]*') &&
+        ibTexto(d.get('telefone', ''), 20) &&
+        d.get('telefone', '').matches('[0-9+() -]*') &&
+        ibTextoEntre(d.get('placa', ''), 1, 8) &&
+        d.get('placa', '').matches('[A-Za-z0-9-]*') &&
+        ibIntEntre(d.get('qtdPretendida', 0), 1, 10000) &&
+        d.get('codigo', '') is string &&
+        d.get('codigo', '').matches('[A-Za-z0-9-]{8}') &&
+        d.get('status', '') in ['na_fila', 'chamado', 'checkin',
+          'descarregado', 'carregado', 'pago', 'finalizado', 'cancelado',
+          'nao_compareceu'] &&
+        ibTempoPositivo(d.get('criadoEm', 0)) &&
+        ibTempo(d.get('chamadoEm', 0)) &&
+        ibTempo(d.get('prazoChamadaEm', 0)) &&
+        ibTempo(d.get('checkinEm', 0)) &&
+        ibIntEntre(d.get('qtdVaziosInformada', 0), 0, 10000) &&
+        ibIntEntre(d.get('qtdVaziosReal', 0), 0, 10000) &&
+        ibTempo(d.get('descargaEm', 0)) &&
+        ibIntEntre(d.get('qtdCheiosReal', 0), 0, 10000) &&
+        ibTempo(d.get('cargaEm', 0)) &&
+        ibIntEntre(d.get('precoCentavos', 0), 0, 1000000) &&
+        ibIntEntre(d.get('valorCentavos', 0), 0, 10000000000) &&
+        d.get('pagamentoForma', '') in ['', 'pix', 'dinheiro', 'cartao',
+          'fiado'] &&
+        ibTempo(d.get('pagamentoEm', 0)) &&
+        ibTexto(d.get('pagoPorUid', ''), 128) &&
+        ibTexto(d.get('fechamentoId', ''), 160) &&
+        ibTexto(d.get('canceladoMotivo', ''), 300) &&
+        ibTempoPositivo(d.get('atualizadoEm', 0)) &&
+        // Coerência do estado: etapa alcançada exige seus dados, e o
+        // valor é sempre quantidade real vezes preço (vale p/ admin).
+        (!(d.status in ['chamado', 'checkin', 'descarregado', 'carregado',
+            'pago', 'finalizado', 'nao_compareceu']) ||
+          d.get('chamadoEm', 0) > 0) &&
+        (!(d.status in ['checkin', 'descarregado', 'carregado', 'pago',
+            'finalizado']) || d.get('checkinEm', 0) > 0) &&
+        (!(d.status in ['descarregado', 'carregado', 'pago',
+            'finalizado']) || d.get('descargaEm', 0) > 0) &&
+        (!(d.status in ['carregado', 'pago', 'finalizado']) ||
+          (d.get('cargaEm', 0) > 0 && d.get('qtdCheiosReal', 0) >= 1 &&
+           d.get('precoCentavos', 0) >= 1 &&
+           d.get('valorCentavos', 0) ==
+             d.get('qtdCheiosReal', 0) * d.get('precoCentavos', 0))) &&
+        (!(d.status in ['pago', 'finalizado']) ||
+          (d.get('pagamentoForma', '') in ['pix', 'dinheiro', 'cartao',
+             'fiado'] &&
+           d.get('pagamentoEm', 0) > 0 &&
+           d.get('pagoPorUid', '').size() >= 1)) &&
+        (d.status != 'finalizado' || d.get('saidaEm', 0) > 0);
+    }
+    function ibConfigValida(d) {
+      return d.keys().hasOnly(['empresa', 'slogan', 'precoCentavos',
+          'prazoChamadaMin', 'docas', 'estoqueMinimo', 'estoqueCheios',
+          'estoqueVazios', 'atualizadoEm', 'atualizadoPor']) &&
+        d.keys().hasAll(['empresa', 'precoCentavos', 'prazoChamadaMin',
+          'docas', 'atualizadoEm', 'atualizadoPor']) &&
+        ibTextoEntre(d.get('empresa', ''), 1, 160) &&
+        ibTexto(d.get('slogan', ''), 200) &&
+        ibIntEntre(d.get('precoCentavos', 0), 1, 1000000) &&
+        ibIntEntre(d.get('prazoChamadaMin', 0), 1, 240) &&
+        ibIntEntre(d.get('docas', 0), 1, 50) &&
+        ibIntEntre(d.get('estoqueMinimo', 0), 0, 1000000) &&
+        ibIntEntre(d.get('estoqueCheios', 0), 0, 1000000) &&
+        ibIntEntre(d.get('estoqueVazios', 0), 0, 1000000) &&
+        ibTempoPositivo(d.get('atualizadoEm', 0)) &&
+        ibTextoEntre(d.get('atualizadoPor', ''), 1, 128);
+    }
+    function ibAvisoValido(d) {
+      return d.keys().hasOnly(['tipo', 'mensagem', 'previsaoRetornoEm',
+          'inicioEm', 'ativo', 'pausarChamadas', 'atualizadoEm',
+          'atualizadoPor']) &&
+        d.keys().hasAll(['tipo', 'mensagem', 'previsaoRetornoEm',
+          'inicioEm', 'ativo', 'pausarChamadas', 'atualizadoEm',
+          'atualizadoPor']) &&
+        d.get('tipo', '') in ['manutencao', 'reduzida', 'outro'] &&
+        ibTextoEntre(d.get('mensagem', ''), 1, 500) &&
+        ibTempo(d.get('previsaoRetornoEm', 0)) &&
+        ibTempoPositivo(d.get('inicioEm', 0)) &&
+        d.get('ativo', false) is bool &&
+        d.get('pausarChamadas', false) is bool &&
+        ibTempoPositivo(d.get('atualizadoEm', 0)) &&
+        ibTextoEntre(d.get('atualizadoPor', ''), 1, 128);
+    }
+    function ibDividaValida(d) {
+      return d.keys().hasOnly(['clienteUid', 'filaId', 'valorCentavos',
+          'saldoCentavos', 'vencimentoEm', 'status', 'criadoEm',
+          'atualizadoEm']) &&
+        d.keys().hasAll(['clienteUid', 'filaId', 'valorCentavos',
+          'saldoCentavos', 'vencimentoEm', 'status', 'criadoEm',
+          'atualizadoEm']) &&
+        ibTextoEntre(d.get('clienteUid', ''), 1, 128) &&
+        ibTextoEntre(d.get('filaId', ''), 1, 160) &&
+        ibIntEntre(d.get('valorCentavos', 0), 1, 10000000000) &&
+        ibIntEntre(d.get('saldoCentavos', -1), 0, 10000000000) &&
+        d.get('saldoCentavos', -1) <= d.get('valorCentavos', 0) &&
+        ibTempoPositivo(d.get('vencimentoEm', 0)) &&
+        d.get('status', '') in ['aberta', 'quitada'] &&
+        // Quitada se, e somente se, o saldo zerou.
+        ((d.get('saldoCentavos', -1) == 0 &&
+          d.get('status', '') == 'quitada') ||
+         (d.get('saldoCentavos', -1) > 0 &&
+          d.get('status', '') == 'aberta')) &&
+        ibTempoPositivo(d.get('criadoEm', 0)) &&
+        ibTempoPositivo(d.get('atualizadoEm', 0));
+    }
+    function ibBaixaValida(d) {
+      return d.keys().hasOnly(['dividaId', 'clienteUid', 'valorCentavos',
+          'forma', 'registradoPor', 'criadoEm']) &&
+        d.keys().hasAll(['dividaId', 'clienteUid', 'valorCentavos',
+          'forma', 'registradoPor', 'criadoEm']) &&
+        ibTextoEntre(d.get('dividaId', ''), 1, 160) &&
+        ibTextoEntre(d.get('clienteUid', ''), 1, 128) &&
+        ibIntEntre(d.get('valorCentavos', 0), 1, 10000000000) &&
+        d.get('forma', '') in ['pix', 'dinheiro', 'cartao'] &&
+        ibTextoEntre(d.get('registradoPor', ''), 1, 128) &&
+        ibTempoPositivo(d.get('criadoEm', 0));
+    }
+    function ibFechamentoValido(d) {
+      return d.keys().hasOnly(['operadorUid', 'operadorNome', 'inicioEm',
+          'fimEm', 'pixCentavos', 'dinheiroCentavos', 'cartaoCentavos',
+          'fiadoCentavos', 'totalCentavos', 'atendimentos', 'criadoEm']) &&
+        d.keys().hasAll(['operadorUid', 'operadorNome', 'inicioEm',
+          'fimEm', 'pixCentavos', 'dinheiroCentavos', 'cartaoCentavos',
+          'fiadoCentavos', 'totalCentavos', 'atendimentos', 'criadoEm']) &&
+        ibTextoEntre(d.get('operadorUid', ''), 1, 128) &&
+        ibTextoEntre(d.get('operadorNome', ''), 1, 120) &&
+        ibTempoPositivo(d.get('inicioEm', 0)) &&
+        ibTempoPositivo(d.get('fimEm', 0)) &&
+        d.get('fimEm', 0) >= d.get('inicioEm', 0) &&
+        ibIntEntre(d.get('pixCentavos', -1), 0, 10000000000) &&
+        ibIntEntre(d.get('dinheiroCentavos', -1), 0, 10000000000) &&
+        ibIntEntre(d.get('cartaoCentavos', -1), 0, 10000000000) &&
+        ibIntEntre(d.get('fiadoCentavos', -1), 0, 10000000000) &&
+        ibIntEntre(d.get('totalCentavos', -1), 0, 10000000000) &&
+        d.get('totalCentavos', -1) == d.get('pixCentavos', 0) +
+          d.get('dinheiroCentavos', 0) + d.get('cartaoCentavos', 0) +
+          d.get('fiadoCentavos', 0) &&
+        ibIntEntre(d.get('atendimentos', -1), 0, 100000) &&
+        ibTempoPositivo(d.get('criadoEm', 0));
+    }
+    function ibCascoValido(d) {
+      return d.keys().hasOnly(['clienteUid', 'delta', 'saldoApos',
+          'motivo', 'filaId', 'criadoPor', 'criadoEm']) &&
+        d.keys().hasAll(['clienteUid', 'delta', 'saldoApos', 'motivo',
+          'filaId', 'criadoPor', 'criadoEm']) &&
+        ibTextoEntre(d.get('clienteUid', ''), 1, 128) &&
+        ibIntEntre(d.get('delta', 0), -100000, 100000) &&
+        d.get('delta', 0) != 0 &&
+        ibIntEntre(d.get('saldoApos', 0), -100000, 100000) &&
+        ibTexto(d.get('motivo', ''), 200) &&
+        ibTexto(d.get('filaId', ''), 160) &&
+        ibTextoEntre(d.get('criadoPor', ''), 1, 128) &&
+        ibTempoPositivo(d.get('criadoEm', 0));
+    }
+    function ibEstoqueValido(d) {
+      return d.keys().hasOnly(['tipo', 'deltaCheios', 'deltaVazios',
+          'motivo', 'filaId', 'criadoPor', 'criadoEm']) &&
+        d.keys().hasAll(['tipo', 'deltaCheios', 'deltaVazios', 'motivo',
+          'filaId', 'criadoPor', 'criadoEm']) &&
+        d.get('tipo', '') in ['entrada', 'ajuste', 'descarga', 'carga'] &&
+        ibIntEntre(d.get('deltaCheios', 0), -1000000, 1000000) &&
+        ibIntEntre(d.get('deltaVazios', 0), -1000000, 1000000) &&
+        (d.get('deltaCheios', 0) != 0 || d.get('deltaVazios', 0) != 0) &&
+        ibTexto(d.get('motivo', ''), 200) &&
+        ibTexto(d.get('filaId', ''), 160) &&
+        ibTextoEntre(d.get('criadoPor', ''), 1, 128) &&
+        ibTempoPositivo(d.get('criadoEm', 0));
+    }
+    function ibAuditoriaValida(d) {
+      return d.keys().hasOnly(['atorUid', 'atorNome', 'cargo', 'acao',
+          'entidadeId', 'detalhe', 'criadoEm']) &&
+        d.keys().hasAll(['atorUid', 'atorNome', 'cargo', 'acao',
+          'entidadeId', 'detalhe', 'criadoEm']) &&
+        ibTextoEntre(d.get('atorUid', ''), 1, 128) &&
+        ibTextoEntre(d.get('atorNome', ''), 1, 120) &&
+        d.get('cargo', '') in ['administrador', 'cliente', 'porteiro',
+          'producao', 'caixa'] &&
+        ibTextoEntre(d.get('acao', ''), 1, 80) &&
+        ibTexto(d.get('entidadeId', ''), 160) &&
+        ibTexto(d.get('detalhe', ''), 300) &&
+        ibTempoPositivo(d.get('criadoEm', 0));
+    }
+    function ibImagemValida(d) {
+      // dadosBase64 é o base64 puro (sem prefixo data:), mime à parte.
+      return d.keys().hasOnly(['dadosBase64', 'mime', 'atualizadoEm',
+          'atualizadoPor']) &&
+        d.keys().hasAll(['dadosBase64', 'mime', 'atualizadoEm',
+          'atualizadoPor']) &&
+        ibTextoEntre(d.get('dadosBase64', ''), 1, 900000) &&
+        d.get('dadosBase64', '').matches('[A-Za-z0-9+/=]+') &&
+        d.get('mime', '') in ['image/png', 'image/jpeg', 'image/webp'] &&
+        ibTempoPositivo(d.get('atualizadoEm', 0)) &&
+        ibTextoEntre(d.get('atualizadoPor', ''), 1, 128);
+    }
+
+    // ---------- leitura Ilha Bela (cargo conferido uma vez) ----------
+    function ibPodeLerUsuario(uid) {
+      let cargo = ibCargoAtual();
+      return cargo in ['administrador', 'porteiro', 'producao', 'caixa'] ||
+        (cargo == 'cliente' && request.auth.uid == uid);
+    }
+    function ibPodeLerFila() {
+      let cargo = ibCargoAtual();
+      return cargo in ['administrador', 'porteiro', 'producao', 'caixa'] ||
+        (cargo == 'cliente' &&
+         resource.data.get('clienteUid', '') == request.auth.uid);
+    }
+    function ibPodeLerDivida() {
+      let cargo = ibCargoAtual();
+      return cargo in ['administrador', 'caixa'] ||
+        (cargo == 'cliente' &&
+         resource.data.get('clienteUid', '') == request.auth.uid);
+    }
+    function ibPodeLerFechamento() {
+      let cargo = ibCargoAtual();
+      return cargo == 'administrador' ||
+        (cargo == 'caixa' &&
+         resource.data.get('operadorUid', '') == request.auth.uid);
+    }
+    function ibPodeLerCasco() {
+      let cargo = ibCargoAtual();
+      return cargo in ['administrador', 'porteiro', 'caixa'] ||
+        (cargo == 'cliente' &&
+         resource.data.get('clienteUid', '') == request.auth.uid);
+    }
+
+    // ---------- escrita Ilha Bela ----------
+    function ibBootstrapCreate() {
+      let d = request.resource.data;
+      let depois = getAfter(ibUsuarioPath(request.auth.uid)).data;
+      return ibLogado() &&
+        d.keys().hasOnly(['adminCriado', 'criadoEm']) &&
+        d.keys().hasAll(['adminCriado', 'criadoEm']) &&
+        d.get('adminCriado', false) == true &&
+        ibTempoPositivo(d.get('criadoEm', 0)) &&
+        depois.get('cargo', '') == 'administrador' &&
+        depois.get('ativo', false) == true;
+    }
+    function ibUsuarioCreate(uid) {
+      let d = request.resource.data;
+      return ibUsuarioValido(d) && (
+        // Bootstrap do primeiro administrador (mesma transação/lote).
+        (request.auth.uid == uid &&
+         d.get('cargo', '') == 'administrador' &&
+         d.get('ativo', false) == true &&
+         d.get('saldoCascos', 0) == 0 &&
+         d.get('dividaCentavos', 0) == 0 &&
+         ibCriandoPrimeiroAdmin()) ||
+        ibAdmin());
+    }
+    function ibUsuarioUpdate(uid) {
+      let antes = resource.data;
+      let depois = request.resource.data;
+      let diff = depois.diff(antes).affectedKeys();
+      let cargo = ibCargoAtual();
+      return ibUsuarioValido(depois) && ibSemRemover() &&
+        depois.get('criadoEm', 0) == antes.get('criadoEm', 0) && (
+        // Administrador edita todos, mas ninguém muda o próprio cargo
+        // nem o próprio ativo (não se rebaixa nem se desativa).
+        (cargo == 'administrador' &&
+         !(request.auth.uid == uid &&
+           (depois.get('cargo', '') != antes.get('cargo', '') ||
+            depois.get('ativo', false) != antes.get('ativo', false)))) ||
+        // Porteiro, na saída: só saldo de cascos do cliente.
+        (cargo == 'porteiro' && antes.get('cargo', '') == 'cliente' &&
+         diff.hasOnly(['saldoCascos', 'atualizadoEm']) &&
+         depois.get('saldoCascos', 0) - antes.get('saldoCascos', 0) >= -10000 &&
+         depois.get('saldoCascos', 0) - antes.get('saldoCascos', 0) <= 10000) ||
+        // Caixa, no fiado/baixa: só a dívida do cliente.
+        (cargo == 'caixa' && antes.get('cargo', '') == 'cliente' &&
+         diff.hasOnly(['dividaCentavos', 'atualizadoEm'])));
+    }
+    function ibFilaCreate() {
+      let d = request.resource.data;
+      let u = ibUsuario();
+      return ibEh('cliente') && ibFilaValida(d) &&
+        d.get('clienteUid', '') == request.auth.uid &&
+        // Nome e CPF vêm do cadastro: cliente não entra na fila no
+        // nome/CPF de outra pessoa. Placa/telefone são da visita.
+        d.get('clienteNome', '') == u.get('nome', '') &&
+        d.get('cpf', '') == u.get('cpf', '') &&
+        d.get('status', '') == 'na_fila' &&
+        // Etapas futuras nascem zeradas/vazias.
+        d.get('chamadoEm', 0) == 0 && d.get('prazoChamadaEm', 0) == 0 &&
+        d.get('checkinEm', 0) == 0 &&
+        d.get('qtdVaziosInformada', 0) == 0 &&
+        d.get('qtdVaziosReal', 0) == 0 && d.get('descargaEm', 0) == 0 &&
+        d.get('qtdCheiosReal', 0) == 0 && d.get('cargaEm', 0) == 0 &&
+        d.get('precoCentavos', 0) == 0 && d.get('valorCentavos', 0) == 0 &&
+        d.get('pagamentoForma', '') == '' &&
+        d.get('pagamentoEm', 0) == 0 && d.get('pagoPorUid', '') == '' &&
+        d.get('fechamentoId', '') == '' && d.get('saidaEm', 0) == 0 &&
+        d.get('canceladoMotivo', '') == '';
+    }
+    // Preço que vale na carga: preço próprio do cliente, senão o geral.
+    function ibPrecoEsperado(clienteUid) {
+      let u = get(ibUsuarioPath(clienteUid)).data;
+      return u.get('precoProprioCentavos', 0) is int &&
+          u.get('precoProprioCentavos', 0) > 0
+        ? u.get('precoProprioCentavos', 0)
+        : get(ibConfigPath()).data.get('precoCentavos', 0);
+    }
+    function ibFiadoLiberado(clienteUid, valorCentavos) {
+      let c = get(ibUsuarioPath(clienteUid)).data;
+      return c.get('cargo', '') == 'cliente' &&
+        c.get('fiadoAutorizado', false) == true &&
+        c.get('dividaCentavos', 0) is int &&
+        c.get('limiteFiadoCentavos', 0) is int &&
+        c.get('dividaCentavos', 0) + valorCentavos <=
+          c.get('limiteFiadoCentavos', 0);
+    }
+    function ibFilaUpdate() {
+      let antes = resource.data;
+      let depois = request.resource.data;
+      let diff = depois.diff(antes).affectedKeys();
+      let cargo = ibCargoAtual();
+      // clienteUid, codigo, criadoEm e qtdPretendida são imutáveis
+      // para todos: nenhuma lista de diff abaixo os inclui.
+      return ibFilaValida(depois) && ibSemRemover() && (
+        // Administrador: qualquer transição entre status válidos e
+        // correção de campos (a coerência do estado continua valendo).
+        (cargo == 'administrador' && diff.hasOnly(['clienteNome', 'cpf',
+          'telefone', 'placa', 'status', 'chamadoEm', 'prazoChamadaEm',
+          'checkinEm', 'qtdVaziosInformada', 'qtdVaziosReal',
+          'descargaEm', 'qtdCheiosReal', 'cargaEm', 'precoCentavos',
+          'valorCentavos', 'pagamentoForma', 'pagamentoEm', 'pagoPorUid',
+          'fechamentoId', 'saidaEm', 'canceladoMotivo', 'atualizadoEm'])) ||
+        // Cliente: só cancela a própria entrada antes do check-in.
+        (cargo == 'cliente' &&
+         antes.get('clienteUid', '') == request.auth.uid &&
+         antes.get('status', '') in ['na_fila', 'chamado'] &&
+         depois.get('status', '') == 'cancelado' &&
+         diff.hasOnly(['status', 'canceladoMotivo', 'atualizadoEm'])) ||
+        // Porteiro: chama, dá mais tempo, check-in, não compareceu e
+        // libera a saída de quem já pagou.
+        (cargo == 'porteiro' && (
+          (antes.get('status', '') == 'na_fila' &&
+           depois.get('status', '') == 'chamado' &&
+           diff.hasOnly(['status', 'chamadoEm', 'prazoChamadaEm',
+             'atualizadoEm']) &&
+           depois.get('prazoChamadaEm', 0) >
+             depois.get('chamadoEm', 0)) ||
+          (antes.get('status', '') == 'chamado' &&
+           depois.get('status', '') == 'chamado' &&
+           diff.hasOnly(['prazoChamadaEm', 'atualizadoEm']) &&
+           depois.get('prazoChamadaEm', 0) >
+             antes.get('prazoChamadaEm', 0)) ||
+          (antes.get('status', '') == 'chamado' &&
+           depois.get('status', '') == 'checkin' &&
+           diff.hasOnly(['status', 'checkinEm', 'qtdVaziosInformada',
+             'atualizadoEm'])) ||
+          (antes.get('status', '') == 'chamado' &&
+           depois.get('status', '') == 'nao_compareceu' &&
+           diff.hasOnly(['status', 'atualizadoEm'])) ||
+          (antes.get('status', '') == 'pago' &&
+           depois.get('status', '') == 'finalizado' &&
+           diff.hasOnly(['status', 'saidaEm', 'atualizadoEm'])))) ||
+        // Produção: descarga e carga com preço conferido no cadastro
+        // (preço próprio do cliente ou preço geral) e valor exato.
+        (cargo == 'producao' && (
+          (antes.get('status', '') == 'checkin' &&
+           depois.get('status', '') == 'descarregado' &&
+           diff.hasOnly(['status', 'qtdVaziosReal', 'descargaEm',
+             'atualizadoEm'])) ||
+          (antes.get('status', '') == 'descarregado' &&
+           depois.get('status', '') == 'carregado' &&
+           diff.hasOnly(['status', 'qtdCheiosReal', 'cargaEm',
+             'precoCentavos', 'valorCentavos', 'atualizadoEm']) &&
+           depois.get('precoCentavos', 0) ==
+             ibPrecoEsperado(antes.get('clienteUid', ''))))) ||
+        // Caixa: pagamento (fiado só com autorização e dentro do
+        // limite, conferidos no cadastro do cliente) e fechamento.
+        (cargo == 'caixa' && (
+          (antes.get('status', '') == 'carregado' &&
+           depois.get('status', '') == 'pago' &&
+           diff.hasOnly(['status', 'pagamentoForma', 'pagamentoEm',
+             'pagoPorUid', 'atualizadoEm']) &&
+           depois.get('pagoPorUid', '') == request.auth.uid &&
+           (depois.get('pagamentoForma', '') != 'fiado' ||
+            ibFiadoLiberado(antes.get('clienteUid', ''),
+              antes.get('valorCentavos', 0)))) ||
+          (antes.get('status', '') == 'pago' &&
+           depois.get('status', '') == 'pago' &&
+           antes.get('fechamentoId', '') == '' &&
+           depois.get('fechamentoId', '').size() >= 1 &&
+           diff.hasOnly(['fechamentoId', 'atualizadoEm'])))));
+    }
+    function ibConfigCreate() {
+      // Administrador, ou o primeiro administrador no mesmo lote do
+      // bootstrap (ainda sem documento de usuário no estado anterior).
+      return (ibAdmin() || ibCriandoPrimeiroAdmin()) &&
+        ibConfigValida(request.resource.data) &&
+        request.resource.data.get('atualizadoPor', '') == request.auth.uid;
+    }
+    function ibConfigUpdate() {
+      let diff = request.resource.data.diff(resource.data).affectedKeys();
+      let cargo = ibCargoAtual();
+      return ibConfigValida(request.resource.data) && ibSemRemover() &&
+        request.resource.data.get('atualizadoPor', '') ==
+          request.auth.uid && (
+        cargo == 'administrador' ||
+        // Produção só mexe no estoque (nunca fica negativo: a schema
+        // exige estoqueCheios/estoqueVazios >= 0).
+        (cargo == 'producao' && diff.hasOnly(['estoqueCheios',
+          'estoqueVazios', 'atualizadoEm', 'atualizadoPor'])));
+    }
+    function ibAvisoWrite() {
+      return ibCargoEm(['administrador', 'producao']) &&
+        ibAvisoValido(request.resource.data) &&
+        request.resource.data.get('atualizadoPor', '') == request.auth.uid;
+    }
+    function ibDividaCreate() {
+      let d = request.resource.data;
+      return ibCargoEm(['administrador', 'caixa']) && ibDividaValida(d) &&
+        d.get('status', '') == 'aberta' &&
+        d.get('saldoCentavos', -1) == d.get('valorCentavos', 0) &&
+        ibClienteExiste(d.get('clienteUid', ''));
+    }
+    function ibDividaUpdate() {
+      let diff = request.resource.data.diff(resource.data).affectedKeys();
+      return ibCargoEm(['administrador', 'caixa']) &&
+        ibDividaValida(request.resource.data) && ibSemRemover() &&
+        diff.hasOnly(['saldoCentavos', 'status', 'atualizadoEm']) &&
+        request.resource.data.get('saldoCentavos', -1) <=
+          resource.data.get('saldoCentavos', -1);
+    }
+    function ibBaixaCreate() {
+      let d = request.resource.data;
+      let dividaId = d.get('dividaId', '');
+      let dividaPath = /databases/$(database)/documents/ilhaBela_dividas/$(dividaId);
+      return ibCargoEm(['administrador', 'caixa']) && ibBaixaValida(d) &&
+        d.get('registradoPor', '') == request.auth.uid &&
+        exists(dividaPath) &&
+        get(dividaPath).data.get('clienteUid', '') ==
+          d.get('clienteUid', '');
+    }
+    function ibFechamentoCreate() {
+      let d = request.resource.data;
+      return ibCargoEm(['administrador', 'caixa']) &&
+        ibFechamentoValido(d) &&
+        d.get('operadorUid', '') == request.auth.uid &&
+        d.get('operadorNome', '') == ibUsuario().get('nome', '');
+    }
+    function ibCascoCreate() {
+      let d = request.resource.data;
+      let cargo = ibCargoAtual();
+      let filaId = d.get('filaId', '');
+      return (cargo == 'administrador' || cargo == 'porteiro') &&
+        ibCascoValido(d) &&
+        d.get('criadoPor', '') == request.auth.uid &&
+        ibClienteExiste(d.get('clienteUid', '')) &&
+        // Porteiro só lança casco amarrado a uma saída da fila;
+        // administrador pode lançar ajuste sem fila.
+        (cargo == 'administrador' || filaId.size() >= 1) &&
+        (filaId == '' ||
+         exists(/databases/$(database)/documents/ilhaBela_fila/$(filaId)));
+    }
+    function ibEstoqueCreate() {
+      let d = request.resource.data;
+      let filaId = d.get('filaId', '');
+      return ibCargoEm(['administrador', 'producao']) &&
+        ibEstoqueValido(d) &&
+        d.get('criadoPor', '') == request.auth.uid &&
+        (filaId == '' ||
+         exists(/databases/$(database)/documents/ilhaBela_fila/$(filaId)));
+    }
+    function ibAuditoriaCreate() {
+      let d = request.resource.data;
+      let cargo = ibCargoAtual();
+      return cargo != '' && ibAuditoriaValida(d) &&
+        d.get('atorUid', '') == request.auth.uid &&
+        d.get('cargo', '') == cargo &&
+        d.get('atorNome', '') == ibUsuario().get('nome', '');
+    }
+    function ibImagemWrite() {
+      return ibAdmin() && ibImagemValida(request.resource.data) &&
+        request.resource.data.get('atualizadoPor', '') == request.auth.uid;
+    }
+
+    match /ilhaBela_publico/bootstrap {
+      // Público só para o app saber se já existe administrador.
+      allow get: if true;
+      allow list: if false;
+      allow create: if ibBootstrapCreate();
+      allow update, delete: if false;
+    }
+    match /ilhaBela_usuarios/{uid} {
+      allow get: if ibPodeLerUsuario(uid);
+      allow list: if ibCargoEm(['administrador', 'porteiro', 'producao',
+        'caixa']);
+      allow create: if ibUsuarioCreate(uid);
+      allow update: if ibUsuarioUpdate(uid);
+      allow delete: if false;
+    }
+    match /ilhaBela_fila/{id} {
+      allow read: if ibPodeLerFila();
+      allow create: if ibFilaCreate();
+      allow update: if ibFilaUpdate();
+      allow delete: if false;
+    }
+    match /ilhaBela_configuracoes/{id} {
+      allow read: if id == 'geral' && ibAtivo();
+      allow create: if id == 'geral' && ibConfigCreate();
+      allow update: if id == 'geral' && ibConfigUpdate();
+      allow delete: if false;
+    }
+    match /ilhaBela_avisos/{id} {
+      allow read: if ibAtivo();
+      allow create: if ibAvisoWrite();
+      allow update: if ibAvisoWrite() && ibSemRemover();
+      allow delete: if false;
+    }
+    match /ilhaBela_dividas/{id} {
+      allow read: if ibPodeLerDivida();
+      allow create: if ibDividaCreate();
+      allow update: if ibDividaUpdate();
+      allow delete: if false;
+    }
+    match /ilhaBela_baixas/{id} {
+      allow read: if ibPodeLerDivida();
+      allow create: if ibBaixaCreate();
+      allow update, delete: if false;
+    }
+    match /ilhaBela_fechamentos/{id} {
+      allow read: if ibPodeLerFechamento();
+      allow create: if ibFechamentoCreate();
+      allow update, delete: if false;
+    }
+    match /ilhaBela_cascos/{id} {
+      allow read: if ibPodeLerCasco();
+      allow create: if ibCascoCreate();
+      allow update, delete: if false;
+    }
+    match /ilhaBela_estoque/{id} {
+      allow read: if ibCargoEm(['administrador', 'producao', 'caixa']);
+      allow create: if ibEstoqueCreate();
+      allow update, delete: if false;
+    }
+    match /ilhaBela_auditoria/{id} {
+      allow read: if ibAdmin();
+      allow create: if ibAuditoriaCreate();
+      allow update, delete: if false;
+    }
+    match /ilhaBela_imagens/{id} {
+      // Logo/tema públicos um a um (tela de login); listar, só admin.
+      allow get: if id in ['logo', 'tema'];
+      allow list: if ibAdmin();
+      allow create: if id in ['logo', 'tema'] && ibImagemWrite();
+      allow update: if id in ['logo', 'tema'] && ibImagemWrite() &&
+        ibSemRemover();
+      allow delete: if id in ['logo', 'tema'] && ibAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
