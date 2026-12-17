@@ -174,7 +174,8 @@ service cloud.firestore {
     }
     function catalogoValido(d) {
       return d.keys().hasOnly(['id', 'tipo', 'refId', 'nome', 'categoria',
-          'preco', 'unidade', 'marca', 'disponivel', 'fotoId', 'empresa',
+          'preco', 'unidade', 'marca', 'disponivel', 'estoqueDisponivel',
+          'fotoId', 'empresa',
           'telefone', 'whatsapp', 'email', 'endereco', 'instagram', 'site',
           'logoId', 'cobranca', 'duracao', 'descricao', 'atualizadoEm']) &&
         d.get('tipo', '') in ['empresa', 'produto', 'servico'] &&
@@ -197,6 +198,8 @@ service cloud.firestore {
         textoOpcional(d, 'descricao', 5000) &&
         textoOpcional(d, 'atualizadoEm', 40) &&
         (!('preco' in d) || (d.preco is number && d.preco >= 0)) &&
+        (!('estoqueDisponivel' in d) ||
+          (d.estoqueDisponivel is number && d.estoqueDisponivel >= 0)) &&
         boolOpcional(d, 'disponivel');
     }
     function moduloDaColecao(colecao) {

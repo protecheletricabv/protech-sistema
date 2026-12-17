@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="protech-versao" content="catalogo-pedidos-2026-12-16" />
+<meta name="protech-versao" content="catalogo-estoque-2026-12-16" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" href="data:," />
@@ -171,7 +171,7 @@
   .price{font-family:"Barlow Condensed",sans-serif;font-size:1.5rem;font-weight:700;line-height:1}
   .price small{font-size:.8rem;font-weight:600;color:var(--ink-2);font-family:"Barlow",sans-serif}
   .price.consulta{font-size:1.05rem;color:var(--ink-2);font-family:"Barlow",sans-serif;font-weight:600}
-  .badge{font-size:.76rem;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .badge{font-size:.76rem;font-weight:700;padding:3px 9px;border-radius:999px;max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
   .badge.ok{background:var(--ok-soft);color:var(--ok)}
   .badge.warn{background:var(--warn-soft);color:var(--warn)}
   .badge.dur{background:var(--surface-2);color:var(--ink-2)}
@@ -761,7 +761,7 @@
                                           whatsapp, logoId }
        catalogoPublico/produto-{id}     { tipo:"produto", nome, categoria,
                                           marca, preco, unidade, disponivel,
-                                          fotoId }
+                                          estoqueDisponivel, fotoId }
        catalogoPublico/servico-{id}     { tipo:"servico", nome, categoria,
                                           preco, cobranca, duracao, descricao }
        imagens/{fotoId}                 { dados:"data:image/...", publico:true }
@@ -773,7 +773,8 @@
 
      As coleções internas (produtos, servicos, configuracoes...) NÃO são
      legíveis sem login pelas regras — quem alimenta o catálogo é a coleção
-     espelhada catalogoPublico, sem custo e sem estoque exato. Ler
+     espelhada catalogoPublico, sem custo e com a quantidade em
+     estoque (estoqueDisponivel) para só vender o que tem. Ler
      "produtos"/"servicos" aqui devolve permission-denied e o catálogo
      aparece vazio. O agendamento precisa seguir o formato validado nas
      regras: só os campos permitidos, criadoEm/atualizadoEm como texto ISO
@@ -907,6 +908,9 @@
       disponibilidade: String(pick(p,["disponibilidade"]) || ""),
       disponivel: p.disponivel === true,
       disponivelConhecido: typeof p.disponivel === "boolean",
+      estoqueDisponivel: (typeof p.estoqueDisponivel === "number" &&
+        isFinite(p.estoqueDisponivel) && p.estoqueDisponivel >= 0)
+        ? p.estoqueDisponivel : null,
       fotoId: String(pick(p,["fotoId"]) || ""),
       refId: String(pick(p,["refId"]) || ""),
       codigo: String(pick(p,["codigo","sku"]) || ""),
@@ -968,15 +972,20 @@
     });
   }
 
+  /* Selo do card a partir do estoque conhecido (estadoEstoque, abaixo):
+     com quantidade conhecida mostra "Em estoque: X un"; sem estoque,
+     "Sem estoque"; disponibilidade desconhecida, "Consultar
+     disponibilidade". Só vende quem está "ok" (produtoCompravel). */
   function badgeProduto(p){
-    if (p.disponibilidade){
-      var d = p.disponibilidade.toLowerCase();
-      var cls = /(indispon|encomenda|esgotad|sem estoque|falta|acabou)/.test(semAcento(d)) ? "warn" : "ok";
-      return '<span class="badge ' + cls + '">' + esc(p.disponibilidade) + "</span>";
-    }
-    if (p.disponivel) return '<span class="badge ok">Disponível</span>';
-    if (p.disponivelConhecido) return '<span class="badge warn">Consultar disponibilidade</span>';
-    return "";
+    var estado = estadoEstoque(p);
+    if (estado === "ok" && estoqueConhecido(p))
+      return '<span class="badge ok">Em estoque: ' +
+        esc(formatarEstoque(p.estoqueDisponivel)) + " " +
+        esc(p.unidade || "un") + "</span>";
+    if (estado === "ok") return '<span class="badge ok">Disponível</span>';
+    if (estado === "sem-estoque")
+      return '<span class="badge warn">Sem estoque</span>';
+    return '<span class="badge warn">Consultar disponibilidade</span>';
   }
 
   function cardHTML(i){
@@ -1659,13 +1668,44 @@
       if (state.produtos[i].id === id) return state.produtos[i];
     return null;
   }
-  function produtoCompravel(p){
-    if (!p || p.preco === null || p.preco <= 0) return false;
-    if (p.disponivelConhecido && !p.disponivel) return false;
+  /* ===== Estoque: o catálogo só vende o que tem =====
+     Produto só entra no carrinho com preço > 0 E estoque disponível
+     conhecido maior que zero. O espelho catalogoPublico traz a
+     quantidade em estoqueDisponivel; enquanto esse campo não existir
+     num documento antigo, disponivel=true conhecido conta como
+     disponível (sem teto conhecido, vale o limite de 99 por pedido) e
+     disponivel ausente/false NÃO vende. Com estoqueDisponivel
+     conhecido, a quantidade inteira do stepper nunca passa do estoque
+     real (teto = piso do estoque): estoque fracionário 2,7 aceita no
+     máximo 2, e estoque menor que 1 não vende pelo carrinho. */
+  function estoqueConhecido(p){
+    return !!p && typeof p.estoqueDisponivel === "number" &&
+      isFinite(p.estoqueDisponivel) && p.estoqueDisponivel >= 0;
+  }
+  function formatarEstoque(v){
+    return (Number(v) || 0).toLocaleString("pt-BR",
+      { maximumFractionDigits: 3 });
+  }
+  function tetoCarrinho(p){
+    if (!p) return 0;
+    if (estoqueConhecido(p))
+      return Math.min(99, Math.floor(p.estoqueDisponivel));
+    return p.disponivel === true ? 99 : 0;
+  }
+  function estadoEstoque(p){
+    if (!p) return "desconhecido";
     if (p.disponibilidade &&
         /(indispon|esgotad|sem estoque|falta|acabou)/.test(semAcento(p.disponibilidade)))
-      return false;
-    return true;
+      return "sem-estoque";
+    if (estoqueConhecido(p))
+      return Math.floor(p.estoqueDisponivel) >= 1 &&
+        !(p.disponivelConhecido && !p.disponivel) ? "ok" : "sem-estoque";
+    if (p.disponivelConhecido) return p.disponivel ? "ok" : "sem-estoque";
+    return "desconhecido";
+  }
+  function produtoCompravel(p){
+    if (!p || p.preco === null || p.preco <= 0) return false;
+    return estadoEstoque(p) === "ok";
   }
   function itensCarrinho(){
     return Object.keys(carrinho).map(function(id){ return carrinho[id]; })
@@ -1680,15 +1720,21 @@
 
   var ICO_CARRINHO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>';
 
-  /* Produto não tem botão de visita: ou entra no carrinho, ou — sem preço
-     ou indisponível — a consulta é pelo WhatsApp da empresa. */
+  /* Produto não tem botão de visita: ou entra no carrinho (só com
+     estoque, ver produtoCompravel), ou — sem preço, sem estoque ou com
+     disponibilidade desconhecida — a consulta é pelo WhatsApp. */
   function acaoProdutoHTML(p){
     if (!produtoCompravel(p)){
       var semPreco = p.preco === null || p.preco <= 0;
-      var rotulo = semPreco ? "Consultar preço" : "Consultar disponibilidade";
+      var estado = estadoEstoque(p);
+      var rotulo = semPreco ? "Consultar preço"
+        : (estado === "sem-estoque" ? "Consultar no WhatsApp"
+           : "Consultar disponibilidade");
+      var assunto = semPreco ? "saber o preço"
+        : (estado === "sem-estoque" ? "saber quando volta ao estoque"
+           : "saber a disponibilidade");
       var wa = linkWhats("Olá, " + nomeEmpresaCurto() + "! Vim pelo catálogo e quero " +
-        (semPreco ? "saber o preço" : "saber a disponibilidade") +
-        " do produto: " + p.nome + ".");
+        assunto + " do produto: " + p.nome + ".");
       if (wa)
         return '<a class="btn btn-soft" href="' + esc(wa) + '" target="_blank" rel="noopener" ' +
           'aria-label="' + rotulo + " de " + esc(p.nome) + ' pelo WhatsApp">' + rotulo + "</a>";
@@ -1720,21 +1766,38 @@
     });
   }
   /* Quando o catálogo atualiza em tempo real, o carrinho acompanha preço,
-     nome e foto — e tira o que saiu do catálogo ou ficou indisponível. */
+     nome e foto — tira o que saiu do catálogo ou ficou sem estoque e,
+     se o estoque cair abaixo da quantidade no carrinho, ajusta a
+     quantidade para o teto novo avisando o cliente. */
   function reconciliarCarrinho(){
-    var removeu = false;
+    var avisos = [];
     Object.keys(carrinho).forEach(function(id){
-      var p = produtoPorId(id);
-      if (!produtoCompravel(p)){ delete carrinho[id]; removeu = true; return; }
-      carrinho[id].nome = p.nome;
-      carrinho[id].preco = p.preco;
-      carrinho[id].unidade = p.unidade;
-      carrinho[id].produtoId = produtoIdInterno(p);
-      carrinho[id].codigo = p.codigo || carrinho[id].codigo || "";
-      if (p.foto) carrinho[id].foto = p.foto;
+      var p = produtoPorId(id), item = carrinho[id];
+      if (!produtoCompravel(p)){
+        delete carrinho[id];
+        avisos.push(p && estadoEstoque(p) !== "ok"
+          ? item.nome + " ficou sem estoque e foi removido do carrinho."
+          : "Um item do carrinho saiu do catálogo e foi removido.");
+        return;
+      }
+      item.nome = p.nome;
+      item.preco = p.preco;
+      item.unidade = p.unidade;
+      item.produtoId = produtoIdInterno(p);
+      item.codigo = p.codigo || item.codigo || "";
+      item.estoqueDisponivel = estoqueConhecido(p) ? p.estoqueDisponivel : null;
+      if (p.foto) item.foto = p.foto;
+      var teto = tetoCarrinho(p);
+      if (item.qty > teto){
+        item.qty = teto;
+        avisos.push("Estoque de " + p.nome + " caiu: quantidade ajustada para " +
+          teto + " (só restam " + formatarEstoque(p.estoqueDisponivel) + " " +
+          (p.unidade || "un") + " em estoque).");
+      }
     });
-    if (removeu && qtdCarrinho() >= 0)
-      toast("Um item do carrinho saiu do catálogo e foi removido.", true);
+    if (avisos.length)
+      toast(avisos[0] + (avisos.length > 1
+        ? " (+" + (avisos.length - 1) + " outro(s) item(ns) ajustado(s).)" : ""), true);
     atualizarCarrinhoUI(false);
   }
 
@@ -1761,21 +1824,48 @@
   }
 
   function adicionarAoCarrinho(id, delta){
+    if (enviandoPedido) return;   // fechamento conferindo o estoque
     var p = produtoPorId(id);
-    if (!produtoCompravel(p)) return;
     var item = carrinho[id];
+    if (delta < 0){
+      if (!item) return;
+      item.qty = Math.max(0, item.qty + delta);
+      if (item.qty === 0) delete carrinho[id];
+      atualizarCarrinhoUI(false);
+      return;
+    }
+    if (!produtoCompravel(p)){
+      if (p && estadoEstoque(p) === "sem-estoque")
+        toast(p.nome + " está sem estoque no momento.", true);
+      else if (p)
+        toast("Disponibilidade de " + p.nome +
+          " ainda não confirmada — consulte pelo WhatsApp.", true);
+      return;
+    }
+    /* Stepper para no teto do estoque, com aviso claro. */
+    var teto = tetoCarrinho(p);
+    if (item && item.qty >= teto){
+      toast(estoqueConhecido(p) && Math.floor(p.estoqueDisponivel) <= 99
+        ? "Só restam " + formatarEstoque(p.estoqueDisponivel) + " " +
+          (p.unidade || "un") + " em estoque."
+        : "Quantidade máxima por pedido: 99.", true);
+      return;
+    }
     if (!item){
-      if (delta <= 0) return;
       item = carrinho[id] = {
         id: p.id, produtoId: produtoIdInterno(p), codigo: p.codigo || "",
         nome: p.nome, preco: p.preco,
-        unidade: p.unidade, foto: p.foto, qty: 0
+        unidade: p.unidade, foto: p.foto,
+        estoqueDisponivel: estoqueConhecido(p) ? p.estoqueDisponivel : null,
+        qty: 0
       };
     }
-    item.qty = Math.max(0, Math.min(99, item.qty + delta));
-    if (item.qty === 0) delete carrinho[id];
-    atualizarCarrinhoUI(delta > 0);
-    if (delta > 0 && item.qty === 1) toast("✓ " + p.nome + " no carrinho!");
+    item.qty = Math.min(teto, item.qty + delta);
+    atualizarCarrinhoUI(true);
+    if (item.qty === 1) toast("✓ " + p.nome + " no carrinho!");
+    else if (item.qty >= teto && estoqueConhecido(p))
+      toast("Só restam " + formatarEstoque(p.estoqueDisponivel) + " " +
+        (p.unidade || "un") + " em estoque — quantidade máxima no carrinho.");
   }
 
   /* Cliques nos cards (delegação: sobrevive à troca da grade) */
@@ -1841,6 +1931,11 @@
         '<div class="ci-info"><div class="ci-name">' + esc(i.nome) + "</div>" +
         '<div class="ci-unit">' + moeda(i.preco) +
           (i.unidade ? " / " + esc(i.unidade) : "") + "</div>" +
+        (typeof i.estoqueDisponivel === "number"
+          ? '<div class="ci-unit">Em estoque: ' +
+            esc(formatarEstoque(i.estoqueDisponivel)) + " " +
+            esc(i.unidade || "un") + "</div>"
+          : "") +
         '<button class="ci-remove" type="button" data-cart-remove="' + esc(i.id) +
           '" aria-label="Remover ' + esc(i.nome) + ' do carrinho">Remover</button></div>' +
         '<div class="ci-controls">' +
@@ -1858,6 +1953,7 @@
     atualizarFechamento();
   }
   $("cartItems").addEventListener("click", function(e){
+    if (enviandoPedido) return;
     var alvo = e.target.closest
       ? e.target.closest("[data-cart-inc],[data-cart-dec],[data-cart-remove]") : null;
     if (!alvo) return;
@@ -2192,6 +2288,95 @@
     });
   }
 
+  /* ----- Revalidação de estoque no fechamento -----
+     Antes de gravar o pedido, confere de novo o estoque de cada item
+     no espelho catalogoPublico (leitura pública pela API REST, a
+     mesma via da gravação do pedido): o estoque pode ter caído com o
+     item já no carrinho. Sem estoque suficiente, NÃO grava o pedido:
+     ajusta/remove o item, avisa o cliente e ele confere o carrinho
+     antes de finalizar de novo. Se a leitura falhar (sem rede), vale
+     o estado em tempo real que o catálogo já mantém na tela — a
+     gravação do pedido em si segue o caminho de sempre (Pix/WhatsApp
+     com aviso honesto se não registrar). */
+  function valorCampoRest(campo){
+    if (!campo) return null;
+    if (typeof campo.doubleValue === "number") return campo.doubleValue;
+    if (campo.integerValue !== undefined) return Number(campo.integerValue);
+    if (typeof campo.booleanValue === "boolean") return campo.booleanValue;
+    if (typeof campo.stringValue === "string") return campo.stringValue;
+    return null;
+  }
+  function revalidarEstoqueFechamento(itens){
+    function conferir(prod, item){
+      return produtoCompravel(prod) && item.qty <= tetoCarrinho(prod);
+    }
+    function ajustar(prod, item){
+      var teto = prod ? tetoCarrinho(prod) : 0;
+      if (!prod || !produtoCompravel(prod) || teto < 1){
+        delete carrinho[item.id];
+        return item.nome + " ficou sem estoque e foi removido do carrinho.";
+      }
+      carrinho[item.id].qty = teto;
+      carrinho[item.id].estoqueDisponivel =
+        estoqueConhecido(prod) ? prod.estoqueDisponivel : null;
+      return "Só restam " + formatarEstoque(prod.estoqueDisponivel) + " " +
+        (prod.unidade || "un") + " de " + item.nome +
+        " em estoque — quantidade ajustada para " + teto + ".";
+    }
+    if (!firestoreConfigurado() || typeof fetch !== "function"){
+      var problemasLocal = [];
+      itens.forEach(function(item){
+        var prod = produtoPorId(item.id);
+        if (!conferir(prod, item)) problemasLocal.push(ajustar(prod, item));
+      });
+      return Promise.resolve(problemasLocal);
+    }
+    return Promise.all(itens.map(function(item){
+      var url = "https://firestore.googleapis.com/v1/projects/" +
+        encodeURIComponent(FIREBASE_CONFIG.projectId) +
+        "/databases/(default)/documents/catalogoPublico/" +
+        encodeURIComponent(item.id);
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
+      return fetch(url, { signal: ctrl ? ctrl.signal : undefined })
+        .then(function(resp){
+          if (timer) clearTimeout(timer);
+          if (resp.status === 404) return { item: item, prod: null };
+          if (!resp.ok) return { item: item, prod: produtoPorId(item.id) };
+          return resp.json().then(function(doc){
+            var f = (doc && doc.fields) || {};
+            var prod = normProduto({
+              nome: valorCampoRest(f.nome) || item.nome,
+              preco: valorCampoRest(f.preco),
+              unidade: valorCampoRest(f.unidade) || item.unidade || "",
+              disponivel: valorCampoRest(f.disponivel),
+              estoqueDisponivel: valorCampoRest(f.estoqueDisponivel)
+            }, item.id);
+            var local = produtoPorId(item.id);
+            if (local){
+              local.estoqueDisponivel = prod.estoqueDisponivel;
+              local.disponivel = prod.disponivel;
+              local.disponivelConhecido = prod.disponivelConhecido;
+            }
+            return { item: item, prod: prod };
+          }, function(){
+            return { item: item, prod: produtoPorId(item.id) };
+          });
+        }, function(){
+          if (timer) clearTimeout(timer);
+          return { item: item, prod: produtoPorId(item.id) };
+        });
+    })).then(function(resultados){
+      var problemas = [];
+      resultados.forEach(function(r){
+        if (!conferir(r.prod, r.item)) problemas.push(ajustar(r.prod, r.item));
+        else if (carrinho[r.item.id] && estoqueConhecido(r.prod))
+          carrinho[r.item.id].estoqueDisponivel = r.prod.estoqueDisponivel;
+      });
+      return problemas;
+    });
+  }
+
   $("cartForm").addEventListener("submit", function(e){
     e.preventDefault();
     var itens = itensCarrinho();
@@ -2222,64 +2407,102 @@
       return;
     }
 
-    /* Mesmo pedido revisado sem mudanças reaproveita id, número e código
-       Pix, pra não duplicar o pedido nem gerar dois pagamentos. */
-    var assinatura = JSON.stringify([
-      itens.map(function(i){ return [i.id, i.qty, i.preco]; }),
-      nome, telefone, entrega, endereco, pagamento, troco,
-      cObs.value.trim()]);
-    if (!pedidoAtual || assinatura !== pedidoAssinatura){
-      var agora = new Date();
-      var numeroPedido = gerarNumeroPedido(agora.getTime(),
-        Math.random().toString(36).slice(2, 6));
-      pedidoAtual = {
-        id: numeroPedido,
-        numero: numeroPedido,
-        itens: itens.map(function(i){
-          return {
-            produtoId: i.produtoId || i.id, nome: i.nome,
-            codigo: i.codigo || "", unidade: i.unidade || "",
-            preco: i.preco, qtd: i.qty,
-            subtotal: arredondarMoeda(i.preco * i.qty)
-          };
-        }),
-        total: total,
-        nome: nome, telefone: telefone,
-        entrega: entrega, endereco: endereco,
-        pagamento: pagamento, troco: troco,
-        obs: cObs.value.trim(),
-        criadoEm: agora.toISOString(),
-        codigoPix: pagamento === "pix"
-          ? gerarCodigoPix(total, numeroPedido.replace(/[^A-Za-z0-9]/g, ""))
-          : ""
-      };
-      pedidoAssinatura = assinatura;
-    }
     if (enviandoPedido) return;
     enviandoPedido = true;
     var btnFinalizar = $("cFinalizar");
     btnFinalizar.disabled = true;
-    btnFinalizar.textContent = "Registrando pedido…";
-    var concluir = function(registrado){
-      enviandoPedido = false;
-      btnFinalizar.disabled = false;
-      atualizarFechamento();
-      mostrarPedido(pedidoAtual, registrado);
-      toast(registrado
-        ? (pagamento === "pix"
-            ? "✓ Pedido registrado! Pague no Pix e confirme no WhatsApp."
-            : "✓ Pedido registrado! Confirme no WhatsApp.")
-        : "Pedido pronto! Confirme pelo WhatsApp abaixo.");
-    };
-    /* Grava primeiro e aguarda; se falhar, segue pelo WhatsApp sem
-       travar a venda (a tela avisa que não registrou). */
-    if (!firestoreConfigurado()){ concluir(false); return; }
-    gravarPedido(pedidoAtual).then(function(){
-      concluir(true);
-    }, function(){
-      concluir(false);
+    btnFinalizar.textContent = "Conferindo estoque…";
+    /* Revalida o estoque antes de gravar: sem estoque suficiente o
+       pedido NÃO é gravado — o carrinho é ajustado e o cliente
+       confere antes de finalizar de novo. */
+    revalidarEstoqueFechamento(itens).then(function(problemas){
+      if (problemas.length){
+        enviandoPedido = false;
+        btnFinalizar.disabled = false;
+        atualizarCarrinhoUI(false);
+        renderCarrinho();
+        renderGrid();
+        atualizarFechamento();
+        toast(problemas[0] +
+          " Confira o carrinho e finalize de novo — o pedido ainda não foi gravado.",
+          true);
+        return;
+      }
+      btnFinalizar.textContent = "Registrando pedido…";
+      /* Mesmo pedido revisado sem mudanças reaproveita id, número e
+         código Pix, pra não duplicar o pedido nem gerar dois
+         pagamentos. */
+      var assinatura = JSON.stringify([
+        itens.map(function(i){ return [i.id, i.qty, i.preco]; }),
+        nome, telefone, entrega, endereco, pagamento, troco,
+        cObs.value.trim()]);
+      if (!pedidoAtual || assinatura !== pedidoAssinatura){
+        var agora = new Date();
+        var numeroPedido = gerarNumeroPedido(agora.getTime(),
+          Math.random().toString(36).slice(2, 6));
+        pedidoAtual = {
+          id: numeroPedido,
+          numero: numeroPedido,
+          itens: itens.map(function(i){
+            return {
+              produtoId: i.produtoId || i.id, nome: i.nome,
+              codigo: i.codigo || "", unidade: i.unidade || "",
+              preco: i.preco, qtd: i.qty,
+              subtotal: arredondarMoeda(i.preco * i.qty)
+            };
+          }),
+          total: total,
+          nome: nome, telefone: telefone,
+          entrega: entrega, endereco: endereco,
+          pagamento: pagamento, troco: troco,
+          obs: cObs.value.trim(),
+          criadoEm: agora.toISOString(),
+          codigoPix: pagamento === "pix"
+            ? gerarCodigoPix(total, numeroPedido.replace(/[^A-Za-z0-9]/g, ""))
+            : ""
+        };
+        pedidoAssinatura = assinatura;
+      }
+      var concluir = function(registrado){
+        enviandoPedido = false;
+        btnFinalizar.disabled = false;
+        atualizarFechamento();
+        mostrarPedido(pedidoAtual, registrado);
+        toast(registrado
+          ? (pagamento === "pix"
+              ? "✓ Pedido registrado! Pague no Pix e confirme no WhatsApp."
+              : "✓ Pedido registrado! Confirme no WhatsApp.")
+          : "Pedido pronto! Confirme pelo WhatsApp abaixo.");
+      };
+      /* Grava primeiro e aguarda; se falhar, segue pelo WhatsApp sem
+         travar a venda (a tela avisa que não registrou). */
+      if (!firestoreConfigurado()){ concluir(false); return; }
+      gravarPedido(pedidoAtual).then(function(){
+        concluir(true);
+      }, function(){
+        concluir(false);
+      });
     });
   });
+
+  /* Exposto para testes e depuração no console (mesmo padrão do
+     sistema web); nenhuma função aqui grava dado por conta própria. */
+  if (typeof window !== "undefined"){
+    window.ProTechCatalogo = {
+      normProduto: normProduto,
+      estadoEstoque: estadoEstoque,
+      tetoCarrinho: tetoCarrinho,
+      produtoCompravel: produtoCompravel,
+      badgeProduto: badgeProduto,
+      acaoProdutoHTML: acaoProdutoHTML,
+      adicionarAoCarrinho: adicionarAoCarrinho,
+      reconciliarCarrinho: reconciliarCarrinho,
+      revalidarEstoqueFechamento: revalidarEstoqueFechamento,
+      receberCatalogo: receberCatalogo,
+      estado: state,
+      carrinho: function(){ return carrinho; }
+    };
+  }
 
   atualizarCarrinhoUI(false);
 

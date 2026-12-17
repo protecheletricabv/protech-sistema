@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="protech-versao" content="web-pedidos-2026-12-16" />
+<meta name="protech-versao" content="web-estoque-catalogo-2026-12-16" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <script type="importmap">{"integrity":{"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js":"sha384-cB901C0jnWultb8ZAaei2mehR8EQfJQfMBokc5Z5dc56nSWK3DgeQCJsIkE7DJg8","https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js":"sha384-nAwz6HvSTJ343VaB9sqZFItIinAPkFyiRV2sk7FSMgfcNPSltnISTMD7RQz8yEBf","https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js":"sha384-D9sv3kF5iLMmc0vLazG8S4gM2bVmmBw+lb+7Cn0pIpfdMOpWTVrLBLrweEmES+YZ"}}</script>
@@ -791,7 +791,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
       </div>
       <div class="panel" id="catalogoPanel" data-panel="configuracoes" style="margin-top:16px">
         <h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 6h8"/><path d="M8 10h5"/></svg>Catálogo público</h2>
-        <p class="hint" style="margin-top:0">Compartilhe este link com os clientes: eles veem os produtos e serviços marcados como <b>“Exibir no catálogo público”</b> (sem custo e sem estoque exato) e agendam uma <b>visita técnica</b> sem precisar de login. Ao enviar, a visita cai na aba <b>Visitas agendadas</b> e no <b>Painel</b> — e o catálogo também abre o <b>WhatsApp da empresa</b> (<span id="catalogoWhats">número cadastrado acima</span>) com a mensagem pronta: nome, telefone, endereço, interesse, data, horário e descrição.</p>
+        <p class="hint" style="margin-top:0">Compartilhe este link com os clientes: eles veem os produtos e serviços marcados como <b>“Exibir no catálogo público”</b> (sem custo, com a quantidade em estoque para só vender o que tem) e agendam uma <b>visita técnica</b> sem precisar de login. Ao enviar, a visita cai na aba <b>Visitas agendadas</b> e no <b>Painel</b> — e o catálogo também abre o <b>WhatsApp da empresa</b> (<span id="catalogoWhats">número cadastrado acima</span>) com a mensagem pronta: nome, telefone, endereço, interesse, data, horário e descrição.</p>
         <div class="catalog-link-row">
           <input id="catalogoLink" readonly aria-label="Link do catálogo público" />
           <button type="button" class="btn primary" data-action="catalogo-copiar">Copiar link</button>
@@ -854,7 +854,7 @@ body,.card,.panel,.doc-row,.stat,.modal-card,.login-card,.topbar,.empty{
           <li>Nos outros aparelhos, é só abrir o sistema e entrar com seu e-mail e senha — a configuração já vem embutida. O <b>link de acesso</b> (botão acima) continua servindo para levar a configuração junto, se um dia trocar de projeto.</li>
         </ol>
         <p class="hint"><b>Deu erro?</b> As mensagens do sistema já dizem a causa e o passo em português. Os mais comuns: banco Firestore ainda não criado (passo 2), login por e-mail/senha não ativado ou domínio do GitHub Pages não autorizado (passo 3) e regras ainda não publicadas (passo 4).</p>
-        <p class="hint">Segurança: somente usuários logados com perfil ativo leem e escrevem os dados internos, respeitando as permissões do cargo. O catálogo público lê apenas a coleção espelhada <code>catalogoPublico</code> (produtos/serviços exibíveis, sem custo e sem estoque exato, mais o WhatsApp da empresa) e só consegue <b>criar</b> um agendamento de visita ou um pedido de compra pendente, com campos validados — ele não lê visitas, pedidos, clientes nem nenhum dado interno.</p>
+        <p class="hint">Segurança: somente usuários logados com perfil ativo leem e escrevem os dados internos, respeitando as permissões do cargo. O catálogo público lê apenas a coleção espelhada <code>catalogoPublico</code> (produtos/serviços exibíveis, sem custo e com a quantidade em estoque do produto, mais o WhatsApp da empresa) e só consegue <b>criar</b> um agendamento de visita ou um pedido de compra pendente, com campos validados — ele não lê visitas, pedidos, clientes nem nenhum dado interno.</p>
         <div class="field full" style="margin-top:14px">
           <label for="firestoreRules">Regras de segurança do Firestore (prontas para copiar)</label>
           <textarea id="firestoreRules" class="code-box" readonly spellcheck="false" aria-label="Regras de segurança do Firestore"></textarea>
@@ -2369,7 +2369,7 @@ function openProdutoForm(id){
     field("Estoque atual", inp("estoque",p.estoque==null?0:p.estoque,'type="number" min="0" step="any" placeholder="0"'))+
     field("Estoque mínimo (alerta)", inp("estoqueMinimo",p.estoqueMinimo==null?1:p.estoqueMinimo,'type="number" min="0" step="any"'))+
     field("Descrição", '<textarea name="descricao" placeholder="Ex.: cabo flexível antichama, rolo com 100 m, cor azul — ajuda na busca rápida da lista e do orçamento">'+esc(p.descricao||"")+'</textarea>', true)+
-'<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(p.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome, foto e preço de venda — nunca o custo nem o estoque exato)</span></label>'+
+'<label class="check-line" style="grid-column:1/-1"><input type="checkbox" name="exibirCatalogo" '+(p.exibirCatalogo!==false?"checked":"")+' /> Exibir no catálogo público <span class="hint">(o cliente vê nome, foto, preço de venda e quantidade em estoque — nunca o custo; sem estoque, o produto não vende pelo carrinho)</span></label>'+
     field("Foto do produto",
       fotoPickerHTML("A foto é reduzida automaticamente antes de salvar e aparece no catálogo público."), true)+
   '</div>'+formActions(id?"Salvar alterações":"Cadastrar produto")+'</form>');
@@ -4662,6 +4662,7 @@ var fbUsuarioLocalAnteriorId = "";
 var mapaImagens = { produtos:{}, servicos:{}, logo:"" };
 var remotoCache = null;
 var fbAvisoImagemMostrado = {};
+var fbAvisoEspelhoEstoqueMostrado = false;
 
 function loadFbCfg(){
   var def = { config:null, configOrigem:"", lastSync:"", migradoEm:"" };
@@ -4975,7 +4976,8 @@ service cloud.firestore {
     }
     function catalogoValido(d) {
       return d.keys().hasOnly(['id', 'tipo', 'refId', 'nome', 'categoria',
-          'preco', 'unidade', 'marca', 'disponivel', 'fotoId', 'empresa',
+          'preco', 'unidade', 'marca', 'disponivel', 'estoqueDisponivel',
+          'fotoId', 'empresa',
           'telefone', 'whatsapp', 'email', 'endereco', 'instagram', 'site',
           'logoId', 'cobranca', 'duracao', 'descricao', 'atualizadoEm']) &&
         d.get('tipo', '') in ['empresa', 'produto', 'servico'] &&
@@ -4998,6 +5000,8 @@ service cloud.firestore {
         textoOpcional(d, 'descricao', 5000) &&
         textoOpcional(d, 'atualizadoEm', 40) &&
         (!('preco' in d) || (d.preco is number && d.preco >= 0)) &&
+        (!('estoqueDisponivel' in d) ||
+          (d.estoqueDisponivel is number && d.estoqueDisponivel >= 0)) &&
         boolOpcional(d, 'disponivel');
     }
     function moduloDaColecao(colecao) {
@@ -5308,7 +5312,8 @@ service cloud.firestore {
       allow read, write: if false;
     }
   }
-}`;
+}
+`;
 
 /* ---------- erros do Firebase em português ---------- */
 function traduzErroFirebaseDetalhado(err, contexto){
@@ -6042,6 +6047,21 @@ function imagensEsperadas(){
     atualizadoEm:S.configAtualizadoEm || agoraISO() };
   return mapa;
 }
+/* Espelho público do catálogo. Produto leva disponivel E
+   estoqueDisponivel (quantidade real, número >= 0): é com esse campo
+   que o catálogo só vende o que tem estoque e limita a quantidade do
+   carrinho. Serviço/empresa não levam o campo. Toda gravação do
+   catalogoPublico sai daqui (prepararAlteracoesSync na edição e
+   construirOpsContraRemoto na sincronização), então na primeira
+   carga/sincronização logada após esta atualização o espelho dos
+   produtos existentes é regravado com o campo — mesmo id
+   (produto-{id}), sem duplicar, respeitando tombstones (produto
+   excluído/oculto não entra no mapa e o documento remoto é apagado
+   quando produtos/serviços são legíveis) e permissões
+   (enfileirarOpsFirestore/opPermitidaParaMim). Se as regras do
+   console ainda forem as antigas e recusarem o campo novo,
+   executarOpFirestore regrava sem ele e a próxima sincronização
+   tenta de novo. */
 function catalogoEsperado(){
   var mapa = {};
   var c = S.config || {};
@@ -6053,10 +6073,12 @@ function catalogoEsperado(){
     atualizadoEm:S.configAtualizadoEm || agoraISO() };
   (S.produtos || []).forEach(function(p){
     if(p.exibirCatalogo === false) return;
+    var estoque = Math.max(0, Number(p.estoque) || 0);
     mapa["produto-" + p.id] = { tipo:"produto", refId:p.id,
       nome:p.nome || "", categoria:p.categoria || "",
       preco:Number(p.precoVenda) || 0, unidade:p.unidade || "un",
-      marca:p.marca || "", disponivel:(Number(p.estoque) || 0) > 0,
+      marca:p.marca || "", disponivel:estoque > 0,
+      estoqueDisponivel:estoque,
       fotoId:p.foto ? "produto-" + p.id : "",
       atualizadoEm:p.atualizadoEm || agoraISO() };
   });
@@ -6267,13 +6289,14 @@ function executarOpFirestore(op){
   var ref = fs.doc(fbDb, op.colecao, op.id);
   if(op.tipo === "delete") return fs.deleteDoc(ref);
   var dados = cloneObj(op.dados || {});
-  var gravar = function(){
-    var tamanho = JSON.stringify(dados).length;
+  var gravar = function(dadosGravar){
+    var d = dadosGravar || dados;
+    var tamanho = JSON.stringify(d).length;
     if(tamanho > 950000)
       return Promise.reject(new Error("O registro " + op.colecao + "/" + op.id +
         " ficou grande demais para um documento do Firestore (limite de 1 MB). " +
         "Reduza fotos/textos desse cadastro e salve de novo."));
-    return fs.setDoc(ref, dados);
+    return fs.setDoc(ref, d);
   };
   if(op.colecao === "imagens" && dados.dados &&
      dados.dados.length > FB_LIMITE_IMAGEM){
@@ -6287,7 +6310,28 @@ function executarOpFirestore(op){
       return null; /* não trava o restante da sincronização */
     });
   }
-  return gravar();
+  return gravar().catch(function(err){
+    /* Regras do console ainda antigas recusam o campo novo
+       estoqueDisponivel do espelho (hasOnly sem ele): regrava o
+       documento sem o campo para o catálogo não ficar desatualizado
+       nem a sincronização travar/perder dados. O campo volta a ser
+       tentado na próxima sincronização, porque o espelho remoto
+       continua diferente do esperado. Se a regravação sem o campo
+       também for recusada, o erro aparece como antes. */
+    var semPermissao = err && /permission-denied|PERMISSION_DENIED/.test(
+      String(err.code || err.message || ""));
+    if(op.colecao !== "catalogoPublico" ||
+       !("estoqueDisponivel" in dados) || !semPermissao) throw err;
+    var semCampo = cloneObj(dados);
+    delete semCampo.estoqueDisponivel;
+    return gravar(semCampo).then(function(){
+      if(!fbAvisoEspelhoEstoqueMostrado){
+        fbAvisoEspelhoEstoqueMostrado = true;
+        toast("Catálogo gravado sem a quantidade em estoque: as regras do Firestore ainda são as antigas. Publique as regras novas (Configurações → Banco de dados Firestore → Copiar regras de segurança) e sincronize de novo para o estoque aparecer no catálogo.");
+      }
+      return null;
+    });
+  });
 }
 function flushOpsFirestore(){
   if(fbFlushAtivo || !fbDb || !fbUser || !perfilAtual) return Promise.resolve(false);
@@ -8220,6 +8264,7 @@ if(typeof window !== "undefined"){
     imagensEsperadas:imagensEsperadas,
     registroParaFirestore:registroParaFirestore,
     construirOpsContraRemoto:construirOpsContraRemoto,
+    executarOpFirestore:executarOpFirestore,
     cadastrarProdutosEletricosSeed:cadastrarProdutosEletricosSeed,
     cadastrarProdutosCftvSeed:cadastrarProdutosCftvSeed,
     cadastrarProdutosIniciaisSeed:cadastrarProdutosIniciaisSeed,
