@@ -7,6 +7,7 @@
 <meta name="protech-versao" content="catalogo-economia-2026-12-17" />
 <meta name="protech-versao-compartilhar" content="catalogo-compartilhar-2026-12-17" />
 <meta name="protech-versao-dialogo" content="catalogo-dialogo-fosco-2026-12-17" />
+<meta name="protech-versao-card" content="catalogo-card-icone-2026-12-17" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" href="data:," />
@@ -182,8 +183,11 @@
   .card-actions .btn{flex:1;width:auto;padding-left:10px;padding-right:10px}
   .card .photo-btn{border:0;padding:0;width:100%;cursor:pointer;color:inherit;font:inherit}
   .card .photo-btn img{pointer-events:none}
-  .card-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-  .card-tools .btn{flex:1 1 118px;width:auto;min-height:44px;padding:9px 8px;font-size:.92rem;white-space:nowrap}
+  /* catalogo-card-icone-2026-12-17: sem botão Visualizar no card;
+     compartilhar só com ícone, ao lado do preço. */
+  .btn-share-icon{flex:none;width:44px;height:44px;min-height:44px;margin-left:auto;
+    padding:0;display:grid;place-items:center;border-radius:12px;align-self:center}
+  .btn-share-icon svg{display:block}
   .btn-outline{background:transparent;color:var(--ink);border:1px solid var(--line)}
   .btn-outline:hover{border-color:var(--orange);color:var(--orange-strong)}
   html[data-theme="dark"] .btn-outline:hover{color:#ffa25e}
@@ -257,7 +261,6 @@
     .detail-body{padding-left:16px;padding-right:16px}
     .detail-qty-row{flex-direction:column}
     .detail-qty-row .btn{width:100%}
-    .card-tools .btn{font-size:.88rem;padding-left:5px;padding-right:5px}
   }
   .stepper{
     flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px;
@@ -1122,13 +1125,9 @@
     var acao = i.tipo === "produto"
       ? '<div class="card-actions" data-cart-action="' + esc(i.id) + '">' + acaoProdutoHTML(i) + "</div>"
       : '<button class="btn btn-soft" type="button" data-agendar-interesse="' + esc("Serviço: " + i.nome) + '">Agendar visita</button>';
-    var ferramentas = '<div class="card-tools">' +
-      '<button class="btn btn-outline" type="button" data-view-tipo="' + esc(i.tipo) +
-        '" data-view-id="' + esc(i.id) + '" aria-label="Visualizar ' + esc(i.nome) + '">' +
-        ICO_OLHO + "Visualizar</button>" +
-      '<button class="btn btn-outline" type="button" data-share-tipo="' + esc(i.tipo) +
-        '" data-share-id="' + esc(i.id) + '" aria-label="Compartilhar ' + esc(i.nome) + '">' +
-        ICO_COMPARTILHAR + "Compartilhar</button></div>";
+    var compartilhar = '<button class="btn btn-outline btn-share-icon" type="button" data-share-tipo="' + esc(i.tipo) +
+        '" data-share-id="' + esc(i.id) + '" title="Compartilhar" aria-label="Compartilhar ' + esc(i.nome) + '">' +
+        ICO_COMPARTILHAR + "</button>";
     return '<article class="card" data-item-tipo="' + esc(i.tipo) +
       '" data-item-id="' + esc(i.id) + '">' +
       '<button class="photo photo-btn" type="button" data-view-tipo="' + esc(i.tipo) +
@@ -1138,7 +1137,7 @@
         (i.categoria ? '<div class="cat">' + esc(i.categoria) + "</div>" : "") +
         "<h3>" + esc(i.nome) + "</h3>" + meta +
         (i.descricao ? '<div class="desc">' + esc(i.descricao) + "</div>" : "") +
-        '<div class="foot"><div class="price-row">' + preco + badge + "</div>" + ferramentas + acao +
+        '<div class="foot"><div class="price-row">' + preco + badge + compartilhar + "</div>" + acao +
         "</div></div></article>";
   }
   function noImgSVG(){
