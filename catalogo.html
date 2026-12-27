@@ -10,6 +10,7 @@
 <meta name="protech-versao-card" content="catalogo-card-icone-2026-12-17" />
 <meta name="protech-versao-share" content="catalogo-share-redondo-2026-12-17" />
 <meta name="protech-versao-espaco" content="catalogo-espaco-otimizado-2026-12-17" />
+<meta name="protech-versao-ux-ui" content="catalogo-ux-ui-2026-12-27" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" href="data:," />
@@ -490,7 +491,77 @@
     html{scroll-behavior:auto}
     .toast{transition:none}
   }
-</style>
+
+  /* catalogo-ux-ui-2026-12-27: skills ux_design + ui_design.
+     Contraste AA, alvo >=44px (principal 48), escala 4/8,
+     raio da altura, foco visivel, resposta imediata ao toque.
+     Sem mudanca de funcao, preco ou texto comercial. */
+  :root{
+    --orange:#c25100; --orange-strong:#a84300;
+    --orange-soft:rgba(194,81,0,.12);
+    --wa:#147a3d; --line-strong:#7d838d;
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-6:24px;
+    --radius:16px;
+  }
+  html[data-theme="dark"]{
+    --orange:#ee6a00; --orange-strong:#ffa25e;
+    --orange-soft:rgba(238,106,0,.18); --line-strong:#79818d;
+  }
+  button,[role="button"],select,input:not([type="checkbox"],[type="radio"]){min-height:44px}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .btn{min-height:48px;border-radius:12px;padding:12px 16px;transition:background .12s ease,transform .08s ease}
+  .btn:active{transform:scale(.98)}
+  .btn[disabled]{opacity:.65}
+  .btn-soft{color:var(--orange-strong)}
+  html[data-theme="dark"] .btn-soft{color:#ffa25e}
+  .btn-soft:hover{background:var(--orange);color:#fff}
+  html[data-theme="dark"] .btn-soft:hover{color:#1e2126}
+  .btn-primary:hover{background:var(--orange-strong)}
+  html[data-theme="dark"] .btn-primary{color:#1e2126}
+  html[data-theme="dark"] .btn-primary:hover{background:#ffa25e}
+  .cart-bar{background:var(--orange)}
+  html[data-theme="dark"] .cart-bar{color:#1e2126}
+  .cart-count{background:var(--orange)}
+  html[data-theme="dark"] .cart-count{color:#1e2126}
+  .hero h1 .o{color:#ffa25e}
+  .tabs{border-radius:16px;padding:4px;gap:4px}
+  .tabs button{min-height:48px;border-radius:12px}
+  .tabs button[aria-selected="true"] .tab-ico{color:var(--orange)}
+  .search input{min-height:48px;border:1.5px solid var(--line-strong);border-radius:12px}
+  .cats{gap:8px;padding:2px 2px 6px}
+  .cats button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line-strong);color:var(--ink)}
+  html[data-theme="dark"] .cats button[aria-pressed="true"]{color:#1e2126}
+  .grid{gap:12px}
+  .card .body{padding:12px;gap:4px}
+  .card .cat{font-size:.75rem;color:var(--orange-strong)}
+  .card .meta{font-size:.84rem}
+  .card .desc{font-size:.875rem}
+  .card .foot{padding-top:8px}
+  .price{font-variant-numeric:tabular-nums}
+  .price small{font-size:.84rem;color:var(--ink)}
+  .detail-price small{color:var(--ink)}
+  .badge{font-size:.75rem;padding:4px 8px}
+  .card-actions{gap:8px}
+  .card .btn{min-height:48px;padding:12px 8px}
+  .stepper button{width:44px;height:44px;border-radius:8px;color:var(--orange-strong)}
+  .mini-stepper{gap:4px;padding:4px;border-radius:12px}
+  .mini-stepper button{width:44px;height:44px;min-height:44px;border-radius:8px;color:var(--orange-strong)}
+  .ci-remove{min-height:44px;padding:8px}
+  .close-btn{width:44px;height:44px;border-radius:12px;color:var(--ink)}
+  form .field{margin-top:16px}
+  form label{margin-bottom:8px}
+  form input,form select{min-height:52px}
+  form input,form select,form textarea{border:1.5px solid var(--line-strong);padding:12px}
+  .ferr{margin-top:8px;font-size:.875rem}
+  .opt{border:1.5px solid var(--line-strong);min-height:56px}
+  .opt .opt-tag{font-size:.75rem}
+  .state .s-ico,.cart-empty .s-ico{color:var(--orange-strong)}
+  html[data-theme="dark"] .state .s-ico,html[data-theme="dark"] .cart-empty .s-ico{color:#ffa25e}
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+  </style>
 </head>
 <body>
 
