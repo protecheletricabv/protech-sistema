@@ -11,9 +11,10 @@
 <meta name="protech-versao-share" content="catalogo-share-redondo-2026-12-17" />
 <meta name="protech-versao-espaco" content="catalogo-espaco-otimizado-2026-12-17" />
 <meta name="protech-versao-ux-ui" content="catalogo-ux-ui-2026-12-27" />
+<meta name="protech-versao-logo" content="catalogo-logo-enviada-2026-12-30" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
-<link rel="icon" href="data:," />
+<link rel="icon" id="favicon" href="protech-simbolo.svg?v=20261230-logo" type="image/svg+xml" />
 <title>Catálogo ProTech — Soluções Elétricas e Segurança Eletrônica</title>
 <meta name="description" content="Compre produtos da ProTech pelo carrinho, pague no Pix, cartão ou dinheiro, e agende visita técnica para serviços." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -68,6 +69,8 @@
   .icon-btn svg{display:block}
   .badge svg{vertical-align:-2px;margin-right:3px}
   .brand img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#e8e8e8;flex:none}
+  /* Logo enviada em Configuracoes: inteira, sem corte (contain). */
+  .brand img.logo-enviada,.foot-brand img.logo-enviada{object-fit:contain;border-radius:10px;background:#fff}
   .brand .bname{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.45rem;line-height:1;letter-spacing:.02em;white-space:nowrap}
   .brand .bname .o{color:var(--orange)}
   .brand .bsub{font-size:.72rem;color:#c6cbd4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1342,14 +1345,48 @@
   });
 
   /* ===== Empresa / WhatsApp flutuante ===== */
+  /* Logo enviada (Configuracoes do app): imagens/{logoId} publico,
+     lido junto das fotos, sem leitura extra. Sem logo, com logo
+     invalida ou apos restaurar (logoId limpo), volta a logo padrao
+     embutida e o favicon padrao — nunca fica a logo antiga. */
+  var logoPadraoCab = $("logoImg").getAttribute("src") || "";
+  var logoPadraoRod = $("footLogo").getAttribute("src") || "";
+  var faviconPadrao = "protech-simbolo.svg?v=20261230-logo";
+  var logoRecusada = "";
+  function restaurarLogoPadrao(){
+    var cab = $("logoImg"), rod = $("footLogo"), fav = $("favicon");
+    cab.classList.remove("logo-enviada");
+    rod.classList.remove("logo-enviada");
+    if (cab.getAttribute("src") !== logoPadraoCab) cab.src = logoPadraoCab;
+    if (rod.getAttribute("src") !== logoPadraoRod) rod.src = logoPadraoRod;
+    if (fav && fav.getAttribute("href") !== faviconPadrao){
+      fav.type = "image/svg+xml"; fav.href = faviconPadrao;
+    }
+  }
+  function aplicarLogoEmpresa(logo){
+    if (!logo || logo === logoRecusada){ restaurarLogoPadrao(); return; }
+    var cab = $("logoImg"), rod = $("footLogo"), fav = $("favicon");
+    [cab, rod].forEach(function(img){
+      img.onerror = function(){
+        logoRecusada = logo;
+        if (state.empresa.logo === logo) state.empresa.logo = "";
+        restaurarLogoPadrao();
+      };
+      img.style.display = "";
+      img.classList.add("logo-enviada");
+      if (img.getAttribute("src") !== logo) img.src = logo;
+    });
+    if (fav && fav.getAttribute("href") !== logo){
+      fav.removeAttribute("type"); fav.href = logo;
+    }
+  }
   function aplicarEmpresa(){
     var nome = state.empresa.nome || "ProTech";
     var curto = nomeEmpresaCurto();
     $("footName").textContent = nome;
     if (semAcento(curto) !== "protech") $("brandName").textContent = curto;
     if (!itemDetalhe) document.title = tituloCatalogoPadrao();
-    var logo = fotoValida(state.empresa.logo);
-    if (logo){ $("logoImg").style.display = ""; $("footLogo").style.display = ""; $("logoImg").src = logo; $("footLogo").src = logo; }
+    aplicarLogoEmpresa(fotoValida(state.empresa.logo));
     var wa = linkWhats("Olá! Vim pelo catálogo da " + curto + " e quero mais informações.");
     var float = $("waFloat");
     if (wa){ float.href = wa; float.className = "wa-float show"; }
@@ -1892,11 +1929,15 @@
     state.produtos = produtos.sort(porNome);
     state.servicos = servicos.sort(porNome);
     if (emp){
+      var novoLogoId = String(pick(emp, ["logoId"]) || "");
       state.empresa = {
         nome: String(pick(emp, ["empresa", "nome", "name"]) || "ProTech"),
         whatsapp: String(pick(emp, ["whatsapp", "telefone"]) || WHATS_EMPRESA),
-        logo: state.empresa.logo || "",
-        logoId: String(pick(emp, ["logoId"]) || "")
+        /* So mantem a imagem ja baixada se o logoId for o mesmo;
+           restaurar (logoId limpo) ou trocar volta ao padrao. */
+        logo: (novoLogoId && novoLogoId === state.empresa.logoId)
+          ? (state.empresa.logo || "") : "",
+        logoId: novoLogoId
       };
     }
     state.carregou = true;

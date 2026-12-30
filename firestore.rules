@@ -163,7 +163,10 @@ service cloud.firestore {
         d.get('tipo', '') in ['produto', 'servico', 'logo'] &&
         d.get('dados', '') is string &&
         d.get('dados', '').size() >= 1 &&
-        d.get('dados', '').size() <= 800000 &&
+        // Logo tem teto menor (400 mil): e uma imagem so, exibida
+        // pequena; foto de produto/servico mantem os 800 mil.
+        d.get('dados', '').size() <=
+          (d.get('tipo', '') == 'logo' ? 400000 : 800000) &&
         (d.get('dados', '').matches(
            'data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+') ||
          d.get('dados', '').matches('https://[^ ]+')) &&
@@ -651,29 +654,57 @@ service cloud.firestore {
       // Foto de produto/serviço do catálogo e logo são públicas uma a uma;
       // listar todas as imagens exige login. Quem só cria não apaga:
       // apagar foto é de quem edita/exclui o cadastro (ou a configuração).
+      // Logo da empresa (tipo 'logo' ou o id fixo 'logo-empresa', que e
+      // o que o catalogo/cotacao exibem) so nasce, muda e apaga por
+      // quem edita Configuracoes (administrador incluso): quem cria ou
+      // edita produto/servico nao troca a logo nem ocupa o id dela.
       allow get: if resource.data.get('publico', false) == true || ativo();
       allow list: if ativo();
-      allow create: if (pode('produtos', 'criar') ||
-          pode('servicos', 'criar') || pode('configuracoes', 'editar')) &&
-        imagemValida(request.resource.data);
-      allow update: if (pode('produtos', 'editar') ||
-          pode('servicos', 'editar') || pode('configuracoes', 'editar')) &&
-        imagemValida(request.resource.data);
-      allow delete: if pode('produtos', 'editar') ||
-        pode('produtos', 'excluir') || pode('servicos', 'editar') ||
-        pode('servicos', 'excluir') || pode('configuracoes', 'editar');
+      allow create: if imagemValida(request.resource.data) &&
+        ((request.resource.data.get('tipo', '') == 'logo' ||
+          id == 'logo-empresa')
+          ? pode('configuracoes', 'editar')
+          : (pode('produtos', 'criar') || pode('servicos', 'criar') ||
+             pode('configuracoes', 'editar')));
+      allow update: if imagemValida(request.resource.data) &&
+        ((request.resource.data.get('tipo', '') == 'logo' ||
+          resource.data.get('tipo', '') == 'logo' ||
+          id == 'logo-empresa')
+          ? pode('configuracoes', 'editar')
+          : (pode('produtos', 'editar') || pode('servicos', 'editar') ||
+             pode('configuracoes', 'editar')));
+      allow delete: if (resource.data.get('tipo', '') == 'logo' ||
+          id == 'logo-empresa')
+        ? pode('configuracoes', 'editar')
+        : (pode('produtos', 'editar') || pode('produtos', 'excluir') ||
+           pode('servicos', 'editar') || pode('servicos', 'excluir') ||
+           pode('configuracoes', 'editar'));
     }
     match /catalogoPublico/{id} {
       allow read: if true;
-      allow create: if (pode('produtos', 'criar') ||
-          pode('servicos', 'criar') || pode('configuracoes', 'editar')) &&
-        catalogoValido(request.resource.data);
-      allow update: if (pode('produtos', 'editar') ||
-          pode('servicos', 'editar') || pode('configuracoes', 'editar')) &&
-        catalogoValido(request.resource.data);
-      allow delete: if pode('produtos', 'editar') ||
-        pode('produtos', 'excluir') || pode('servicos', 'editar') ||
-        pode('servicos', 'excluir') || pode('configuracoes', 'editar');
+      // Espelho da empresa: apontar o logoId para outra imagem (ou
+      // apagar o espelho) e so de quem edita Configuracoes; a
+      // sincronizacao de produto/servico segue igual, inclusive
+      // regravando o mesmo logoId ou sem ele.
+      allow create: if catalogoValido(request.resource.data) &&
+        ((id == 'empresa' &&
+          request.resource.data.get('logoId', '') != '')
+          ? pode('configuracoes', 'editar')
+          : (pode('produtos', 'criar') || pode('servicos', 'criar') ||
+             pode('configuracoes', 'editar')));
+      allow update: if catalogoValido(request.resource.data) &&
+        ((id == 'empresa' &&
+          request.resource.data.get('logoId', '') != '' &&
+          request.resource.data.get('logoId', '') !=
+            resource.data.get('logoId', ''))
+          ? pode('configuracoes', 'editar')
+          : (pode('produtos', 'editar') || pode('servicos', 'editar') ||
+             pode('configuracoes', 'editar')));
+      allow delete: if id == 'empresa'
+        ? pode('configuracoes', 'editar')
+        : (pode('produtos', 'editar') || pode('produtos', 'excluir') ||
+           pode('servicos', 'editar') || pode('servicos', 'excluir') ||
+           pode('configuracoes', 'editar'));
     }
     match /excluidos/{id} {
       allow read: if ativo();

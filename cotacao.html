@@ -1,14 +1,14 @@
 <!doctype html>
-<!-- cotacao-2026-12-30-v3-logo-real -->
+<!-- cotacao-2026-12-30-v4-logo-enviada -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="protech-versao" content="cotacao-2026-12-30-v3-logo-real" />
+<meta name="protech-versao" content="cotacao-2026-12-30-v4-logo-enviada" />
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
-<link rel="icon" href="protech-simbolo.svg?v=20261230-logo" type="image/svg+xml" />
+<link rel="icon" id="favicon" href="protech-simbolo.svg?v=20261230-logo" type="image/svg+xml" />
 <title>Pedido de cotação — ProTech</title>
 <meta name="description" content="Responda ao pedido de cotação da ProTech: preços, marcas, prazo e frete, direto pelo celular." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -72,6 +72,10 @@
      recorte otimizado em protech-simbolo.svg sobre o grafite. */
   .marca-icone{flex:none; width:auto; height:50px; display:block;
     border-radius:10px; border:1px solid #363c46; background:#1e2126}
+  /* Logo enviada em Configuracoes: caixa quadrada fixa, imagem
+     inteira (contain), sem empurrar o nome nem estourar a tela. */
+  .marca-icone.logo-enviada{width:50px; object-fit:contain;
+    background:#fff}
   .marca-nome{
     font-family:"Barlow Condensed",sans-serif;
     font-size:1.45rem; font-weight:700; line-height:1;
@@ -105,6 +109,8 @@
     display:block; border-radius:16px;
     border:1px solid rgba(255,255,255,.14);
     box-shadow:0 12px 28px rgba(0,0,0,.35)}
+  .hero-logo.logo-enviada{height:clamp(92px,27vw,148px);
+    object-fit:contain; background:#fff}
   .hero h1{font-size:clamp(1.72rem,7vw,3.2rem); font-weight:700;
     line-height:1.02; text-transform:uppercase; max-width:16ch; margin:0}
   .hero h1 .o{color:#ffa25e}
@@ -298,7 +304,7 @@
 <header class="topo">
   <div class="topo-interno">
     <div class="marca">
-      <img class="marca-icone" src="protech-simbolo.svg?v=20261230-logo"
+      <img class="marca-icone" id="logoCabecalho" src="protech-simbolo.svg?v=20261230-logo"
         alt="" width="160" height="204" />
       <div>
         <div class="marca-nome">Pro<span class="destaque">Tech</span></div>
@@ -319,7 +325,7 @@
         <p>Preencha o preço de cada item que você tem. Se não tiver algum,
           marque “Não tem”. No fim, toque em Enviar cotação.</p>
       </div>
-      <img class="hero-logo" src="protech-logo.svg?v=20261230-logo"
+      <img class="hero-logo" id="logoHero" src="protech-logo.svg?v=20261230-logo"
         alt="Logo da ProTech: lâmpada laranja com raio e sinal de Wi-Fi sobre fundo grafite, com o nome PROTECH"
         width="420" height="458" fetchpriority="high" />
     </div>
@@ -334,7 +340,7 @@
 
 <script>
 "use strict";
-/* cotacao-2026-12-30-v3 — página pública de cotação da ProTech,
+/* cotacao-2026-12-30-v4 — página pública de cotação da ProTech,
    no mesmo tema do catálogo e com miniatura por item.
    Sem login: quem tem o link (token de 48 hex) lê UMA cotação e
    grava UMA resposta. Todo dado vindo do banco entra na tela só
@@ -821,6 +827,89 @@ function buscarDocPublico(colecao, id) {
     return json ? documentoRest(json) : null;
   }).catch(function () { return null; });
 }
+/* ---------- logo enviada em Configuracoes (2026-12-30) ----------
+   Contrato com o app: imagens/logo-empresa {tipo:"logo", dados,
+   publico:true} e catalogoPublico/empresa.logoId = "logo-empresa";
+   restaurar apaga o documento e limpa o logoId.
+   Economia: cache local de 6h (logoId + imagem ja validada) dispensa
+   qualquer leitura; sem cache valido sao no maximo 2 leituras
+   publicas (empresa -> imagens/{logoId}). Qualquer falha, ausencia
+   ou imagem invalida mantem protech-logo.svg/protech-simbolo.svg.
+   A imagem so entra depois de carregar de verdade (Image onload);
+   se quebrar depois, volta o padrao e o cache e apagado. */
+var LOGO_CACHE_KEY = "protech-logo-cache-v1";
+var LOGO_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+var LOGO_MAX_CHARS = 900000;
+function lerCacheLogo(agoraMs) {
+  try {
+    var bruto = localStorage.getItem(LOGO_CACHE_KEY);
+    if (!bruto) return null;
+    var c = JSON.parse(bruto);
+    if (!c || c.v !== 1 || typeof c.em !== "number") return null;
+    var idade = (agoraMs || Date.now()) - c.em;
+    if (idade < 0 || idade > LOGO_CACHE_TTL_MS) return null;
+    var logoId = referenciaValida(c.logoId);
+    var dados = fotoValida(c.dados);
+    if (!logoId || !dados || dados.length > LOGO_MAX_CHARS) return null;
+    return { logoId: logoId, dados: dados };
+  } catch (e) { return null; }
+}
+function salvarCacheLogo(logoId, dados) {
+  try {
+    localStorage.setItem(LOGO_CACHE_KEY, JSON.stringify(
+      { v: 1, em: Date.now(), logoId: logoId, dados: dados }));
+  } catch (e) { /* cache e opcional */ }
+}
+function limparCacheLogo() {
+  try { localStorage.removeItem(LOGO_CACHE_KEY); } catch (e) {}
+}
+function aplicarLogoEnviada(dados) {
+  var cab = document.getElementById("logoCabecalho");
+  var hero = document.getElementById("logoHero");
+  var fav = document.getElementById("favicon");
+  [cab, hero].forEach(function (img) {
+    if (!img) return;
+    if (!img.getAttribute("data-src-padrao"))
+      img.setAttribute("data-src-padrao", img.getAttribute("src") || "");
+    img.onerror = function () {
+      img.onerror = null;
+      img.classList.remove("logo-enviada");
+      img.src = img.getAttribute("data-src-padrao");
+      if (fav) { fav.href = "protech-simbolo.svg?v=20261230-logo";
+                 fav.type = "image/svg+xml"; }
+      limparCacheLogo();
+    };
+    img.classList.add("logo-enviada");
+    img.src = dados;
+  });
+  if (hero) hero.alt = "Logo da ProTech";
+  if (fav) { fav.removeAttribute("type"); fav.href = dados; }
+}
+function validarEAplicarLogo(logoId, dados, gravarCache) {
+  var valida = fotoValida(dados);
+  if (!valida || valida.length > LOGO_MAX_CHARS) return;
+  var sonda = new Image();
+  sonda.onload = function () {
+    aplicarLogoEnviada(valida);
+    if (gravarCache) salvarCacheLogo(logoId, valida);
+  };
+  sonda.onerror = function () { limparCacheLogo(); };
+  sonda.src = valida;
+}
+function carregarLogoEmpresa() {
+  var cache = lerCacheLogo();
+  if (cache) { validarEAplicarLogo(cache.logoId, cache.dados, false); return; }
+  if (typeof fetch !== "function") return;
+  buscarDocPublico("catalogoPublico", "empresa").then(function (emp) {
+    var logoId = emp ? referenciaValida(emp.logoId) : "";
+    if (!logoId) { limparCacheLogo(); return null; }
+    return buscarDocPublico("imagens", logoId).then(function (doc) {
+      var dados = doc ? fotoValida(doc.dados || doc.foto || doc.url) : "";
+      if (dados) validarEAplicarLogo(logoId, dados, true);
+      else limparCacheLogo();
+    });
+  }).catch(function () { /* sem logo enviada: fica o padrao */ });
+}
 function aplicarMiniatura(controle, foto) {
   var valida = fotoValida(foto);
   if (!valida || !controle.fotoBox) return;
@@ -1146,6 +1235,7 @@ function carregar() {
 }
 
 (function iniciar() {
+  carregarLogoEmpresa();
   var params = new URLSearchParams(window.location.search);
   token = params.get("t") || "";
   if (!TOKEN_RE.test(token)) {
