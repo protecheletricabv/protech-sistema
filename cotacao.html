@@ -1,14 +1,14 @@
 <!doctype html>
-<!-- cotacao-2026-12-30-v2-tema-catalogo-miniaturas -->
+<!-- cotacao-2026-12-30-v3-logo-real -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="protech-versao" content="cotacao-2026-12-30-v2-tema-catalogo-miniaturas" />
+<meta name="protech-versao" content="cotacao-2026-12-30-v3-logo-real" />
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
-<link rel="icon" href="data:," />
+<link rel="icon" href="protech-simbolo.svg?v=20261230-logo" type="image/svg+xml" />
 <title>Pedido de cotação — ProTech</title>
 <meta name="description" content="Responda ao pedido de cotação da ProTech: preços, marcas, prazo e frete, direto pelo celular." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -68,8 +68,10 @@
   }
   .marca{display:flex; align-items:center; gap:9px; min-width:0; flex:1}
   .marca>div{min-width:0}
-  .marca-icone{flex:none; width:44px; height:44px; display:block;
-    border-radius:50%; background:#e8e8e8}
+  /* Símbolo real da logo enviada pelo Jackson (lâmpada/raio/Wi-Fi),
+     recorte otimizado em protech-simbolo.svg sobre o grafite. */
+  .marca-icone{flex:none; width:auto; height:50px; display:block;
+    border-radius:10px; border:1px solid #363c46; background:#1e2126}
   .marca-nome{
     font-family:"Barlow Condensed",sans-serif;
     font-size:1.45rem; font-weight:700; line-height:1;
@@ -94,6 +96,15 @@
   }
   .hero-in{max-width:760px; margin:0 auto; padding:18px 12px 16px;
     position:relative}
+  .hero-linha{display:flex; align-items:center; gap:14px}
+  .hero-texto{min-width:0; flex:1}
+  /* Logo completa de verdade (símbolo + PROTECH), arquivo separado
+     protech-logo.svg; fundo grafite da própria logo, legível nos
+     temas claro e escuro. */
+  .hero-logo{flex:none; width:clamp(92px,27vw,148px); height:auto;
+    display:block; border-radius:16px;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 12px 28px rgba(0,0,0,.35)}
   .hero h1{font-size:clamp(1.72rem,7vw,3.2rem); font-weight:700;
     line-height:1.02; text-transform:uppercase; max-width:16ch; margin:0}
   .hero h1 .o{color:#ffa25e}
@@ -287,10 +298,8 @@
 <header class="topo">
   <div class="topo-interno">
     <div class="marca">
-      <svg class="marca-icone" viewBox="0 0 48 48" role="img" aria-label="ProTech">
-        <rect x="0" y="0" width="48" height="48" fill="#1e2126"></rect>
-        <path d="M30.5 10.5a7.5 7.5 0 0 0-9.9 9.4L10 30.5V38h7.5L28.1 27.4a7.5 7.5 0 0 0 9.4-9.9l-5.6 5.6-4.4-1.2-1.2-4.4z" fill="#ee6a00"></path>
-      </svg>
+      <img class="marca-icone" src="protech-simbolo.svg?v=20261230-logo"
+        alt="" width="160" height="204" />
       <div>
         <div class="marca-nome">Pro<span class="destaque">Tech</span></div>
         <div class="marca-sub">Soluções Elétricas e Segurança Eletrônica</div>
@@ -304,9 +313,16 @@
 </header>
 <section class="hero" id="hero">
   <div class="hero-in">
-    <h1>Pedido de <span class="o">cotação</span></h1>
-    <p>Preencha o preço de cada item que você tem. Se não tiver algum,
-      marque “Não tem”. No fim, toque em Enviar cotação.</p>
+    <div class="hero-linha">
+      <div class="hero-texto">
+        <h1>Pedido de <span class="o">cotação</span></h1>
+        <p>Preencha o preço de cada item que você tem. Se não tiver algum,
+          marque “Não tem”. No fim, toque em Enviar cotação.</p>
+      </div>
+      <img class="hero-logo" src="protech-logo.svg?v=20261230-logo"
+        alt="Logo da ProTech: lâmpada laranja com raio e sinal de Wi-Fi sobre fundo grafite, com o nome PROTECH"
+        width="420" height="458" fetchpriority="high" />
+    </div>
     <div class="hero-chips" id="hero-chips"></div>
   </div>
 </section>
@@ -318,7 +334,7 @@
 
 <script>
 "use strict";
-/* cotacao-2026-12-30-v2 — página pública de cotação da ProTech,
+/* cotacao-2026-12-30-v3 — página pública de cotação da ProTech,
    no mesmo tema do catálogo e com miniatura por item.
    Sem login: quem tem o link (token de 48 hex) lê UMA cotação e
    grava UMA resposta. Todo dado vindo do banco entra na tela só
