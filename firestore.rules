@@ -204,14 +204,15 @@ service cloud.firestore {
     }
     function moduloDaColecao(colecao) {
       return colecao == 'agendamentos' ? 'visitas'
-        : colecao == 'contasCliente' ? 'orcamentos' : colecao;
+        : colecao == 'contasCliente' ? 'orcamentos'
+        : colecao == 'fornecedores' ? 'materiais' : colecao;
     }
     function tombstoneValido(d) {
       return d.keys().hasOnly(['id', 'colecao', 'refId', 'em']) &&
         d.get('colecao', '') in ['clientes', 'produtos', 'servicos',
           'categorias', 'orcamentos', 'materiais', 'ordens', 'recibos',
           'agendamentos', 'pedidos', 'contasCliente', 'usuarios',
-          'perfisPendentes'] &&
+          'perfisPendentes', 'fornecedores'] &&
         d.get('refId', '') is string &&
         d.get('refId', '').size() >= 1 && d.get('refId', '').size() <= 160 &&
         textoOpcional(d, 'em', 40);
@@ -355,7 +356,8 @@ service cloud.firestore {
     // que veio da loja.
     function cotacaoCamposOk(d) {
       return d.keys().hasOnly(['id', 'listaId', 'listaNumero', 'titulo',
-          'lojaNome', 'lojaTelefone', 'status', 'itens', 'validadeDias',
+          'lojaNome', 'lojaTelefone', 'fornecedorId', 'fornecedorTipo',
+          'status', 'itens', 'validadeDias',
           'expiraEm', 'criadoEm', 'atualizadoEm', 'encerradoEm']) &&
         d.keys().hasAll(['id', 'listaId', 'listaNumero', 'titulo',
           'lojaNome', 'status', 'itens', 'validadeDias', 'expiraEm',
@@ -368,6 +370,12 @@ service cloud.firestore {
         d.lojaNome is string && d.lojaNome.size() >= 1 &&
         d.lojaNome.size() <= 200 &&
         textoOpcional(d, 'lojaTelefone', 40) &&
+        // Snapshot do cadastro (3.20): id/tipo do fornecedor ou da
+        // loja parceira no momento da cotação; "" ou ausente na
+        // cotação avulsa/antiga. Tipo só os dois códigos conhecidos.
+        textoOpcional(d, 'fornecedorId', 160) &&
+        d.get('fornecedorTipo', '') in ['', 'fornecedor',
+          'loja_parceira'] &&
         d.itens is list && d.itens.size() >= 1 && d.itens.size() <= 100 &&
         d.validadeDias is number && d.validadeDias >= 1 &&
         d.validadeDias <= 30 &&
@@ -394,6 +402,10 @@ service cloud.firestore {
         d.id == docId && d.id == resource.data.id &&
         d.itens == resource.data.itens &&
         d.lojaNome == resource.data.lojaNome &&
+        d.get('fornecedorId', '') ==
+          resource.data.get('fornecedorId', '') &&
+        d.get('fornecedorTipo', '') ==
+          resource.data.get('fornecedorTipo', '') &&
         d.expiraEm == resource.data.expiraEm &&
         d.status in ['aberta', 'encerrada'];
     }
@@ -426,6 +438,32 @@ service cloud.firestore {
         d.totalItens <= 10000000 &&
         d.totalGeral is number && d.totalGeral >= 0 &&
         d.totalGeral <= 10000000 &&
+        d.criadoEm is string && d.criadoEm.size() <= 40 &&
+        d.atualizadoEm is string && d.atualizadoEm.size() <= 40;
+    }
+    // Fornecedores e lojas parceiras (3.20): cadastro interno da
+    // equipe para cotar a partir dos cadastrados, permissão
+    // equivalente à de materiais. Público nunca lê (nem get nem
+    // list). Schema fechado: só os campos do cadastro, nome
+    // obrigatório, tipo só os dois códigos, tetos de texto iguais
+    // aos do aplicativo. Excluir o cadastro não apaga cotação
+    // antiga (ela guarda o snapshot; ver cotacaoCamposOk).
+    function fornecedorValido(d, docId) {
+      return d.keys().hasOnly(['id', 'nome', 'tipo', 'telefone',
+          'contato', 'cidade', 'observacao', 'ativo', 'criadoEm',
+          'atualizadoEm']) &&
+        d.keys().hasAll(['id', 'nome', 'tipo', 'ativo', 'criadoEm',
+          'atualizadoEm']) &&
+        d.id is string && d.id == docId &&
+        d.id.size() >= 1 && d.id.size() <= 160 &&
+        d.nome is string && d.nome.size() >= 1 &&
+        d.nome.size() <= 200 &&
+        d.tipo in ['fornecedor', 'loja_parceira'] &&
+        textoOpcional(d, 'telefone', 40) &&
+        textoOpcional(d, 'contato', 120) &&
+        textoOpcional(d, 'cidade', 120) &&
+        textoOpcional(d, 'observacao', 1000) &&
+        d.ativo is bool &&
         d.criadoEm is string && d.criadoEm.size() <= 40 &&
         d.atualizadoEm is string && d.atualizadoEm.size() <= 40;
     }
@@ -544,6 +582,14 @@ service cloud.firestore {
       // negado). Ler é só da equipe; público nunca lê resposta.
       allow read: if pode('materiais', 'ver');
       allow create: if respostaCotacaoValida(id);
+      allow delete: if pode('materiais', 'excluir');
+    }
+    match /fornecedores/{id} {
+      allow read: if pode('materiais', 'ver');
+      allow create: if pode('materiais', 'criar') &&
+        fornecedorValido(request.resource.data, id);
+      allow update: if pode('materiais', 'editar') &&
+        fornecedorValido(request.resource.data, id);
       allow delete: if pode('materiais', 'excluir');
     }
     match /ordens/{id} {
