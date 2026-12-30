@@ -1,11 +1,11 @@
 <!doctype html>
-<!-- cotacao-2026-12-30-v5-logo-catalogo-desconto -->
+<!-- cotacao-2026-12-30-v6-campos-alinhados -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="protech-versao" content="cotacao-2026-12-30-v5-logo-catalogo-desconto" />
+<meta name="protech-versao" content="cotacao-2026-12-30-v6-campos-alinhados" />
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <link rel="icon" id="favicon" href="protech-logo-catalogo.svg?v=20261230" type="image/svg+xml" />
@@ -188,10 +188,12 @@
     margin:8px 0 0; overflow-wrap:anywhere}
   .tem-grupo{
     display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:8px; margin:14px 0 0;
+    gap:8px; margin:14px 0 0; align-items:stretch;
   }
   .tem-botao{
-    min-height:48px; padding:12px 8px; border-radius:12px; cursor:pointer;
+    min-height:48px; height:100%; padding:12px 8px; border-radius:12px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    text-align:center; line-height:1.2;
     border:1.5px solid var(--line-strong); background:var(--surface);
     color:var(--ink); font:inherit; font-weight:600; font-size:.98rem;
   }
@@ -203,12 +205,21 @@
   }
   .grade-2{
     display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:10px; margin-top:12px;
+    gap:10px; margin-top:12px; align-items:start;
   }
   .campo{min-width:0}
   .campo-inteiro{margin-top:12px}
-  label{display:block; font-weight:600; margin:0 0 6px}
-  label .opcional{font-weight:400; color:var(--ink-2)}
+  label{display:block; font-weight:600; line-height:1.25; margin:0 0 6px}
+  label .opcional{font-size:.85em; font-weight:400; color:var(--ink-2);
+    white-space:nowrap}
+  /* Fileira lado a lado: os dois rótulos reservam a mesma altura
+     (duas linhas) e encostam na base, então os campos começam
+     exatamente na mesma altura mesmo quando um rótulo quebra
+     (ex.: "Prazo de entrega (opcional)" ao lado de "Frete (R$)"). */
+  .grade-2 label{
+    min-height:2.5em; display:flex; flex-wrap:wrap;
+    align-items:flex-end; align-content:flex-end; column-gap:.3em;
+  }
   input,textarea{
     width:100%; min-width:0; min-height:52px; padding:12px;
     border:1.5px solid var(--line-strong); border-radius:12px;
@@ -228,13 +239,15 @@
     margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
     font-weight:600;
   }
-  .subtotal .valor{font-weight:700; white-space:nowrap}
+  .subtotal>span:first-child{min-width:0}
+  .subtotal .valor{font-weight:700; white-space:nowrap; margin-left:auto}
   .erro-item{color:var(--err); font-weight:600; margin:10px 0 0}
   .resumo-linha{
     display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
     padding:4px 0;
   }
-  .resumo-linha .valor{white-space:nowrap; font-weight:600}
+  .resumo-linha>span:first-child{min-width:0}
+  .resumo-linha .valor{white-space:nowrap; font-weight:600; margin-left:auto}
   .resumo-total{
     border-top:2px solid var(--line); margin-top:8px; padding-top:10px;
     font-size:20px; font-weight:700;
@@ -294,6 +307,8 @@
   :focus-visible{outline:3px solid var(--orange); outline-offset:2px}
   @media (max-width:380px){
     .grade-2{grid-template-columns:minmax(0,1fr)}
+    /* Empilhado não precisa reservar altura de rótulo. */
+    .grade-2 label{min-height:0; display:block}
     .barra-interna{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
     .barra-total-valor{font-size:19px}
     .item-foto{width:56px; height:56px}
@@ -311,7 +326,7 @@
     background:var(--surface-2); overflow:hidden}
   .progresso-barra{height:100%; width:0; border-radius:999px;
     background:var(--orange); transition:width .2s ease}
-  .desconto-grupo{display:grid;
+  .desconto-grupo{display:grid; align-items:stretch;
     grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px;
     margin:0 0 10px}
   .desconto-equivalente{font-weight:600; color:var(--ok);
