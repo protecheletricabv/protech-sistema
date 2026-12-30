@@ -1,0 +1,899 @@
+<!doctype html>
+<!-- cotacao-2026-12-30-v1 -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="protech-versao" content="cotacao-2026-12-30-v1" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<link rel="icon" href="data:," />
+<title>Pedido de cotação — ProTech</title>
+<meta name="description" content="Responda ao pedido de cotação da ProTech: preços, marcas, prazo e frete, direto pelo celular." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --orange:#f26a0a; --orange-strong:#c65300; --orange-soft:rgba(242,106,10,.12);
+    --charcoal:#1e2126; --charcoal-2:#262a31;
+    --bg:#f3f4f6; --surface:#ffffff; --surface-2:#eceef1;
+    --ink:#22252b; --ink-2:#4c525c; --line:#d5d9e0;
+    --ok:#177245; --ok-soft:rgba(23,114,69,.12);
+    --err:#b3261e; --err-soft:rgba(179,38,30,.09);
+    --wa:#128c4a;
+    --radius:14px;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px; line-height:1.45;
+  }
+  .topo{
+    background:var(--charcoal); color:#fff;
+    border-bottom:4px solid var(--orange);
+  }
+  .topo-interno{
+    max-width:760px; margin:0 auto; padding:14px 16px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .marca-icone{flex:0 0 auto; width:44px; height:44px; display:block}
+  .marca-nome{
+    font-family:"Barlow Condensed","Barlow",sans-serif;
+    font-size:30px; font-weight:700; line-height:1; letter-spacing:.5px;
+  }
+  .marca-nome .destaque{color:var(--orange)}
+  .marca-sub{font-size:13px; color:#c9ced8; line-height:1.25}
+  main{
+    max-width:760px; margin:0 auto; padding:16px 16px 120px;
+  }
+  h1{
+    font-family:"Barlow Condensed","Barlow",sans-serif;
+    font-size:32px; line-height:1.1; margin:4px 0 6px; font-weight:700;
+  }
+  .intro{margin:0 0 14px; color:var(--ink-2)}
+  .cartao{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:16px; margin:0 0 14px;
+  }
+  .cartao h2{
+    font-family:"Barlow Condensed","Barlow",sans-serif;
+    font-size:25px; line-height:1.15; margin:0 0 10px;
+  }
+  .loja{font-size:19px; font-weight:700; overflow-wrap:anywhere}
+  .meta{color:var(--ink-2); margin-top:2px; overflow-wrap:anywhere}
+  .meta strong{color:var(--ink)}
+  .item-cabeca{display:flex; gap:10px; align-items:flex-start}
+  .item-num{
+    flex:0 0 auto; min-width:32px; height:32px; padding:0 6px;
+    border-radius:999px; background:var(--orange-soft); color:var(--orange-strong);
+    font-weight:700; display:flex; align-items:center; justify-content:center;
+  }
+  .item-nome{font-size:18px; font-weight:700; line-height:1.3; overflow-wrap:anywhere}
+  .item-qtd{color:var(--ink-2); font-weight:600}
+  .item-desc{color:var(--ink-2); margin:6px 0 0 42px; overflow-wrap:anywhere}
+  .tem-grupo{
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:8px; margin:14px 0 0;
+  }
+  .tem-botao{
+    min-height:48px; padding:10px 8px; border-radius:10px; cursor:pointer;
+    border:2px solid var(--line); background:var(--surface); color:var(--ink);
+    font:inherit; font-weight:700; font-size:16px;
+  }
+  .tem-botao[aria-pressed="true"]{
+    border-color:var(--orange); background:var(--orange-soft); color:var(--orange-strong);
+  }
+  .tem-botao.nao[aria-pressed="true"]{
+    border-color:var(--charcoal); background:var(--surface-2); color:var(--ink);
+  }
+  .grade-2{
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:10px; margin-top:12px;
+  }
+  .campo{min-width:0}
+  .campo-inteiro{margin-top:12px}
+  label{display:block; font-weight:600; margin:0 0 6px}
+  label .opcional{font-weight:400; color:var(--ink-2)}
+  input,textarea{
+    width:100%; min-width:0; min-height:48px; padding:11px 12px;
+    border:1.5px solid var(--line); border-radius:10px; background:#fff;
+    color:var(--ink); font:inherit; font-size:17px;
+  }
+  textarea{min-height:76px; resize:vertical}
+  input:focus,textarea:focus{
+    outline:none; border-color:var(--orange);
+    box-shadow:0 0 0 3px var(--orange-soft);
+  }
+  input[aria-invalid="true"]{border-color:var(--err); box-shadow:0 0 0 3px var(--err-soft)}
+  input:disabled{background:var(--surface-2); color:var(--ink-2)}
+  .ajuda{font-size:13px; color:var(--ink-2); margin:5px 0 0}
+  .subtotal{
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
+    font-weight:600;
+  }
+  .subtotal .valor{font-weight:700; white-space:nowrap}
+  .erro-item{color:var(--err); font-weight:600; margin:10px 0 0}
+  .resumo-linha{
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding:4px 0;
+  }
+  .resumo-linha .valor{white-space:nowrap; font-weight:600}
+  .resumo-total{
+    border-top:2px solid var(--line); margin-top:8px; padding-top:10px;
+    font-size:20px; font-weight:700;
+  }
+  .resumo-total .valor{color:var(--orange-strong)}
+  .lgpd{font-size:13px; color:var(--ink-2); margin:14px 2px 0}
+  .botao{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:54px; padding:13px 16px; border-radius:12px;
+    font:inherit; font-size:18px; font-weight:700; cursor:pointer;
+    text-decoration:none; text-align:center; border:2px solid transparent;
+  }
+  .botao-primario{background:var(--orange); color:#fff}
+  .botao-primario:active{background:var(--orange-strong)}
+  .botao-primario:disabled{background:#c9ced8; color:#4c525c; cursor:wait}
+  .botao-whats{background:#fff; color:var(--wa); border-color:var(--wa); margin-top:10px}
+  .botao-secundario{background:#fff; color:var(--ink); border-color:var(--line); margin-top:10px}
+  .barra-envio{
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:var(--surface); border-top:1px solid var(--line);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .barra-interna{
+    max-width:728px; margin:0 auto;
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+    gap:12px; align-items:center;
+  }
+  .barra-total-rotulo{font-size:13px; color:var(--ink-2); line-height:1.2}
+  .barra-total-valor{
+    font-size:22px; font-weight:700; color:var(--orange-strong);
+    line-height:1.2; white-space:nowrap;
+  }
+  .aviso{
+    border-radius:var(--radius); padding:18px 16px; margin:0 0 14px;
+    border:1px solid var(--line); background:var(--surface);
+  }
+  .aviso h2{
+    font-family:"Barlow Condensed","Barlow",sans-serif;
+    font-size:27px; margin:0 0 6px; line-height:1.15;
+  }
+  .aviso p{margin:0 0 6px; color:var(--ink-2)}
+  .aviso-erro{border-color:var(--err); background:var(--err-soft)}
+  .aviso-erro p{color:var(--ink)}
+  .aviso-ok{border-color:var(--ok); background:var(--ok-soft)}
+  .aviso-ok p{color:var(--ink)}
+  .carregando{color:var(--ink-2); font-weight:600; padding:28px 4px}
+  .oculto{display:none !important}
+  :focus-visible{outline:3px solid var(--orange); outline-offset:2px}
+  @media (max-width:380px){
+    .grade-2{grid-template-columns:minmax(0,1fr)}
+    .barra-interna{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+    .barra-total-valor{font-size:19px}
+    h1{font-size:29px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important; animation:none !important}
+  }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-interno">
+    <svg class="marca-icone" viewBox="0 0 48 48" role="img" aria-label="ProTech">
+      <rect x="2" y="2" width="44" height="44" rx="10" fill="#f26a0a"></rect>
+      <path d="M30.5 10.5a7.5 7.5 0 0 0-9.9 9.4L10 30.5V38h7.5L28.1 27.4a7.5 7.5 0 0 0 9.4-9.9l-5.6 5.6-4.4-1.2-1.2-4.4z" fill="#fff"></path>
+    </svg>
+    <div>
+      <div class="marca-nome">Pro<span class="destaque">Tech</span></div>
+      <div class="marca-sub">Soluções Elétricas e Segurança Eletrônica</div>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+  <p class="carregando" id="estado-inicial" role="status">Carregando o pedido de cotação…</p>
+  <div id="area"></div>
+</main>
+
+<script>
+"use strict";
+/* cotacao-2026-12-30-v1 — página pública de cotação da ProTech.
+   Sem login: quem tem o link (token de 48 hex) lê UMA cotação e
+   grava UMA resposta. Todo dado vindo do banco entra na tela só
+   com textContent/createElement (nunca innerHTML). */
+var PROJECT_ID = "protech-sistema";
+var WHATSAPP = "5598988292633";
+var TOKEN_RE = /^[0-9a-f]{48}$/;
+
+/*PURE-BEGIN*/
+/* Valor digitado pela loja, sem máscara de centavos: aceita
+   14,50 / 1.000,00 / 1000,5 / 1000.5 / 14.50 / 1.000 (milhar).
+   Devolve null para campo vazio e NaN para texto inválido. */
+function parseValor(texto) {
+  if (texto === null || texto === undefined) return null;
+  var s = String(texto).trim().replace(/^R\$\s*/i, "").replace(/\s+/g, "");
+  if (s === "") return null;
+  if (!/^[0-9.,]+$/.test(s)) return NaN;
+  var temVirgula = s.indexOf(",") >= 0;
+  var temPonto = s.indexOf(".") >= 0;
+  var normalizado;
+  if (temVirgula && temPonto) {
+    /* O último separador é o decimal; o outro é milhar. */
+    if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
+      normalizado = s.replace(/\./g, "").replace(",", ".");
+      if (normalizado.indexOf(".") !== normalizado.lastIndexOf(".")) return NaN;
+    } else {
+      normalizado = s.replace(/,/g, "");
+      if (normalizado.indexOf(".") !== normalizado.lastIndexOf(".")) return NaN;
+    }
+  } else if (temVirgula) {
+    var partesV = s.split(",");
+    if (partesV.length === 2) {
+      normalizado = partesV[0] + "." + partesV[1];
+    } else if (partesV.slice(1).every(function (p) { return p.length === 3; })) {
+      normalizado = partesV.join(""); /* 1,000,000 = milhar */
+    } else {
+      return NaN;
+    }
+  } else if (temPonto) {
+    var partesP = s.split(".");
+    if (partesP.length === 2) {
+      /* 1.000 / 14.500 = milhar brasileiro; 14.50 / 1000.5 = decimal. */
+      if (partesP[1].length === 3 && partesP[0].length >= 1 &&
+          partesP[0].length <= 3 && partesP[0] !== "0") {
+        normalizado = partesP[0] + partesP[1];
+      } else {
+        normalizado = s;
+      }
+    } else if (partesP.slice(1).every(function (p) { return p.length === 3; })) {
+      normalizado = partesP.join(""); /* 1.000.000 = milhar */
+    } else {
+      return NaN;
+    }
+  } else {
+    normalizado = s;
+  }
+  if (!/^[0-9]+(\.[0-9]+)?$/.test(normalizado)) return NaN;
+  var n = Number(normalizado);
+  return isFinite(n) ? n : NaN;
+}
+function arredondar2(n) {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+function formatarMoeda(n) {
+  var v = arredondar2(Number(n) || 0);
+  try {
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency", currency: "BRL"
+    }).format(v);
+  } catch (e) {
+    return "R$ " + v.toFixed(2).replace(".", ",");
+  }
+}
+function formatarQuantidade(q) {
+  var n = Number(q);
+  if (!isFinite(n)) return "—";
+  if (Math.floor(n) === n) return String(n);
+  return String(n).replace(".", ",");
+}
+function formatarDataBR(data) {
+  if (!(data instanceof Date) || isNaN(data.getTime())) return "";
+  var d = String(data.getDate()).padStart(2, "0");
+  var m = String(data.getMonth() + 1).padStart(2, "0");
+  return d + "/" + m + "/" + data.getFullYear();
+}
+/* Totais ao vivo: só itens com tem=true e preço > 0 entram. */
+function calcularTotais(itensResposta, quantidades, frete) {
+  var totalItens = 0;
+  var subtotais = itensResposta.map(function (item, i) {
+    var q = Number(quantidades[i]);
+    var p = Number(item.precoUnitario);
+    var sub = (item.tem === true && isFinite(q) && q > 0 &&
+               isFinite(p) && p > 0) ? arredondar2(q * p) : 0;
+    totalItens = arredondar2(totalItens + sub);
+    return sub;
+  });
+  var f = isFinite(Number(frete)) && Number(frete) > 0 ? arredondar2(Number(frete)) : 0;
+  return {
+    subtotais: subtotais,
+    totalItens: totalItens,
+    frete: f,
+    totalGeral: arredondar2(totalItens + f)
+  };
+}
+/*PURE-END*/
+
+/* ---------- leitura do documento REST ---------- */
+function valorRest(v) {
+  if (!v || typeof v !== "object") return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("booleanValue" in v) return v.booleanValue === true;
+  if ("timestampValue" in v) return v.timestampValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) {
+    return (v.arrayValue.values || []).map(valorRest);
+  }
+  if ("mapValue" in v) {
+    var saida = {};
+    var campos = v.mapValue.fields || {};
+    Object.keys(campos).forEach(function (k) { saida[k] = valorRest(campos[k]); });
+    return saida;
+  }
+  return null;
+}
+function documentoRest(json) {
+  var saida = {};
+  var campos = (json && json.fields) || {};
+  Object.keys(campos).forEach(function (k) { saida[k] = valorRest(campos[k]); });
+  return saida;
+}
+function textoSeguro(v, max) {
+  return typeof v === "string" ? v.slice(0, max || 500) : "";
+}
+
+/* ---------- montagem da tela (só textContent) ---------- */
+var area = document.getElementById("area");
+var estadoInicial = document.getElementById("estado-inicial");
+var token = "";
+var cotacao = null;
+var controles = []; /* por item: {tem, preco, marca, similar, subtotalEl, erroEl, botoes} */
+var campoFrete = null;
+var refsTotal = null;
+var enviando = false;
+
+function el(tag, classe, texto) {
+  var n = document.createElement(tag);
+  if (classe) n.className = classe;
+  if (texto !== undefined && texto !== null) n.textContent = texto;
+  return n;
+}
+function limparArea() {
+  while (area.firstChild) area.removeChild(area.firstChild);
+  estadoInicial.classList.add("oculto");
+  var barra = document.getElementById("barra-envio");
+  if (barra) barra.parentNode.removeChild(barra);
+}
+function linkWhatsApp(texto) {
+  var a = el("a", "botao botao-whats", "Responder pelo WhatsApp");
+  a.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(texto);
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+function textoWhatsApp() {
+  var loja = cotacao ? textoSeguro(cotacao.lojaNome, 120) : "";
+  var lista = cotacao ? textoSeguro(
+    typeof cotacao.listaNumero === "number"
+      ? String(cotacao.listaNumero) : cotacao.listaNumero, 40) : "";
+  var msg = "Olá, ProTech! Recebi um pedido de cotação";
+  if (loja) msg += " para a loja " + loja;
+  if (lista) msg += " (lista " + lista + ")";
+  msg += " e quero responder por aqui.";
+  return msg;
+}
+function mostrarAviso(titulo, mensagem, tipo, comWhats, comTentarDeNovo) {
+  limparArea();
+  var caixa = el("section", "aviso" + (tipo ? " aviso-" + tipo : ""));
+  caixa.setAttribute("role", tipo === "erro" ? "alert" : "status");
+  caixa.appendChild(el("h2", null, titulo));
+  caixa.appendChild(el("p", null, mensagem));
+  area.appendChild(caixa);
+  if (comTentarDeNovo) {
+    var b = el("button", "botao botao-primario", "Tentar de novo");
+    b.type = "button";
+    b.addEventListener("click", carregar);
+    area.appendChild(b);
+  }
+  if (comWhats) area.appendChild(linkWhatsApp(textoWhatsApp()));
+}
+
+function campoTexto(rotulo, opcional, maxLength, placeholder) {
+  var wrap = el("div", "campo");
+  var id = "campo-" + Math.random().toString(36).slice(2, 9);
+  var lab = el("label", null, rotulo);
+  if (opcional) lab.appendChild(el("span", "opcional", " (opcional)"));
+  lab.htmlFor = id;
+  var input = el("input");
+  input.id = id;
+  input.type = "text";
+  if (maxLength) input.maxLength = maxLength;
+  if (placeholder) input.placeholder = placeholder;
+  input.autocomplete = "off";
+  wrap.appendChild(lab);
+  wrap.appendChild(input);
+  return { wrap: wrap, input: input };
+}
+
+function montarFormulario() {
+  limparArea();
+  controles = [];
+
+  var h1 = el("h1", null, "Pedido de cotação");
+  area.appendChild(h1);
+  area.appendChild(el("p", "intro",
+    "Preencha o preço de cada item que você tem. Se não tiver algum, " +
+    "marque “Não tem”. No fim, toque em Enviar cotação."));
+
+  var cabeca = el("section", "cartao");
+  var loja = textoSeguro(cotacao.lojaNome, 200);
+  if (loja) cabeca.appendChild(el("div", "loja", loja));
+  var titulo = textoSeguro(cotacao.titulo, 200);
+  var listaNumero = typeof cotacao.listaNumero === "number"
+    ? String(cotacao.listaNumero) : textoSeguro(cotacao.listaNumero, 40);
+  var meta1 = [];
+  if (titulo) meta1.push(titulo);
+  if (listaNumero) meta1.push("Lista " + listaNumero);
+  if (meta1.length) cabeca.appendChild(el("div", "meta", meta1.join(" · ")));
+  var expira = new Date(textoSeguro(cotacao.expiraEm, 40));
+  var validadeTxt = formatarDataBR(expira);
+  if (validadeTxt) {
+    var meta2 = el("div", "meta");
+    meta2.appendChild(document.createTextNode("Responda até "));
+    meta2.appendChild(el("strong", null, validadeTxt));
+    cabeca.appendChild(meta2);
+  }
+  area.appendChild(cabeca);
+
+  cotacao.itens.forEach(function (item, i) {
+    var cartao = el("section", "cartao");
+    var cab = el("div", "item-cabeca");
+    cab.appendChild(el("div", "item-num", String(i + 1)));
+    var titulos = el("div");
+    titulos.appendChild(el("div", "item-nome",
+      textoSeguro(item.nome, 300) || "Item " + (i + 1)));
+    var qtd = Number(item.quantidade);
+    var unidade = textoSeguro(item.unidade, 40);
+    titulos.appendChild(el("div", "item-qtd",
+      formatarQuantidade(qtd) + (unidade ? " " + unidade : "")));
+    cab.appendChild(titulos);
+    cartao.appendChild(cab);
+    var descricao = textoSeguro(item.descricao, 1000);
+    if (descricao) cartao.appendChild(el("p", "item-desc", descricao));
+
+    var grupo = el("div", "tem-grupo");
+    grupo.setAttribute("role", "group");
+    grupo.setAttribute("aria-label",
+      "Disponibilidade do item " + (i + 1));
+    var botaoTem = el("button", "tem-botao", "Tem");
+    botaoTem.type = "button";
+    var botaoNao = el("button", "tem-botao nao", "Não tem");
+    botaoNao.type = "button";
+    grupo.appendChild(botaoTem);
+    grupo.appendChild(botaoNao);
+    cartao.appendChild(grupo);
+
+    var grade = el("div", "grade-2");
+    var preco = campoTexto("Preço unitário (R$)", false, 20, "Ex.: 14,50");
+    preco.input.inputMode = "decimal";
+    preco.input.setAttribute("aria-label",
+      "Preço unitário do item " + (i + 1) + " em reais");
+    var ajuda = el("p", "ajuda", "Digite do seu jeito: 14,50 ou 1.000,00");
+    preco.wrap.appendChild(ajuda);
+    var marca = campoTexto("Marca", true, 120, "Ex.: marca do produto");
+    grade.appendChild(preco.wrap);
+    grade.appendChild(marca.wrap);
+    cartao.appendChild(grade);
+
+    var similar = campoTexto("Tem um similar? Qual?", true, 200,
+      "Ex.: outro modelo parecido");
+    similar.wrap.classList.add("campo-inteiro", "oculto");
+    cartao.appendChild(similar.wrap);
+
+    var sub = el("div", "subtotal");
+    sub.appendChild(el("span", null, "Subtotal do item"));
+    var subValor = el("span", "valor", formatarMoeda(0));
+    sub.appendChild(subValor);
+    cartao.appendChild(sub);
+
+    var erro = el("p", "erro-item oculto");
+    erro.setAttribute("role", "alert");
+    cartao.appendChild(erro);
+
+    var controle = {
+      tem: true,
+      preco: preco.input,
+      marca: marca.input,
+      similar: similar.input,
+      similarWrap: similar.wrap,
+      subtotalEl: subValor,
+      erroEl: erro,
+      botaoTem: botaoTem,
+      botaoNao: botaoNao
+    };
+    controles.push(controle);
+
+    function aplicarTem(tem) {
+      controle.tem = tem;
+      botaoTem.setAttribute("aria-pressed", tem ? "true" : "false");
+      botaoNao.setAttribute("aria-pressed", tem ? "false" : "true");
+      preco.input.disabled = !tem;
+      marca.input.disabled = !tem;
+      similar.wrap.classList.toggle("oculto", tem);
+      limparErroItem(controle);
+      atualizarTotais();
+    }
+    botaoTem.addEventListener("click", function () { aplicarTem(true); });
+    botaoNao.addEventListener("click", function () { aplicarTem(false); });
+    preco.input.addEventListener("input", function () {
+      limparErroItem(controle);
+      atualizarTotais();
+    });
+    aplicarTem(true);
+    area.appendChild(cartao);
+  });
+
+  var rodape = el("section", "cartao");
+  rodape.appendChild(el("h2", null, "Entrega e condições"));
+  var gradeRodape = el("div", "grade-2");
+  var prazo = campoTexto("Prazo de entrega", true, 80, "Ex.: 2 dias úteis");
+  var frete = campoTexto("Frete (R$)", true, 20, "Ex.: 30,00");
+  frete.input.inputMode = "decimal";
+  campoFrete = frete.input;
+  gradeRodape.appendChild(prazo.wrap);
+  gradeRodape.appendChild(frete.wrap);
+  rodape.appendChild(gradeRodape);
+  var validade = campoTexto("Validade da cotação", true, 80, "Ex.: 7 dias");
+  validade.wrap.classList.add("campo-inteiro");
+  rodape.appendChild(validade.wrap);
+  var respondente = campoTexto("Seu nome (quem respondeu)", true, 120,
+    "Ex.: nome do vendedor");
+  respondente.wrap.classList.add("campo-inteiro");
+  rodape.appendChild(respondente.wrap);
+  var obsWrap = el("div", "campo campo-inteiro");
+  var obsLab = el("label", null, "Observação");
+  obsLab.appendChild(el("span", "opcional", " (opcional)"));
+  obsLab.htmlFor = "campo-observacao";
+  var obs = el("textarea");
+  obs.id = "campo-observacao";
+  obs.maxLength = 1000;
+  obs.placeholder = "Algo que a ProTech precisa saber?";
+  obsWrap.appendChild(obsLab);
+  obsWrap.appendChild(obs);
+  rodape.appendChild(obsWrap);
+  area.appendChild(rodape);
+
+  var resumo = el("section", "cartao");
+  resumo.appendChild(el("h2", null, "Resumo"));
+  function linhaResumo(rotulo, classe) {
+    var linha = el("div", "resumo-linha" + (classe ? " " + classe : ""));
+    linha.appendChild(el("span", null, rotulo));
+    var valor = el("span", "valor", formatarMoeda(0));
+    linha.appendChild(valor);
+    resumo.appendChild(linha);
+    return valor;
+  }
+  var totalItensEl = linhaResumo("Total dos itens");
+  var freteEl = linhaResumo("Frete");
+  var totalGeralEl = linhaResumo("Total geral", "resumo-total");
+  totalGeralEl.setAttribute("aria-live", "polite");
+  refsTotal = {
+    itens: totalItensEl, frete: freteEl, geral: totalGeralEl,
+    prazo: prazo.input, validade: validade.input,
+    respondente: respondente.input, observacao: obs
+  };
+  area.appendChild(resumo);
+
+  var erroEnvio = el("div", "aviso aviso-erro oculto");
+  erroEnvio.id = "erro-envio";
+  erroEnvio.setAttribute("role", "alert");
+  area.appendChild(erroEnvio);
+
+  area.appendChild(el("p", "lgpd",
+    "Privacidade (LGPD): os dados desta resposta são usados só para " +
+    "esta cotação da ProTech e não são compartilhados com outras lojas. " +
+    "Para corrigir ou apagar sua resposta, fale com a ProTech pelo " +
+    "WhatsApp (98) 98829-2633."));
+  area.appendChild(linkWhatsApp(textoWhatsApp()));
+
+  var barra = el("div", "barra-envio");
+  barra.id = "barra-envio";
+  var interna = el("div", "barra-interna");
+  var totalBarra = el("div");
+  totalBarra.appendChild(el("div", "barra-total-rotulo", "Total geral"));
+  var totalBarraValor = el("div", "barra-total-valor", formatarMoeda(0));
+  totalBarra.appendChild(totalBarraValor);
+  refsTotal.barra = totalBarraValor;
+  var enviar = el("button", "botao botao-primario", "Enviar cotação");
+  enviar.type = "button";
+  enviar.id = "botao-enviar";
+  enviar.addEventListener("click", enviarResposta);
+  interna.appendChild(totalBarra);
+  interna.appendChild(enviar);
+  barra.appendChild(interna);
+  document.body.appendChild(barra);
+
+  campoFrete.addEventListener("input", atualizarTotais);
+  atualizarTotais();
+}
+
+function limparErroItem(controle) {
+  controle.erroEl.classList.add("oculto");
+  controle.erroEl.textContent = "";
+  controle.preco.removeAttribute("aria-invalid");
+}
+function mostrarErroItem(controle, mensagem) {
+  controle.erroEl.textContent = mensagem;
+  controle.erroEl.classList.remove("oculto");
+  controle.preco.setAttribute("aria-invalid", "true");
+}
+function lerRespostaAtual() {
+  var itens = controles.map(function (c) {
+    var preco = parseValor(c.preco.value);
+    return {
+      precoUnitario: (c.tem && isFinite(preco) && preco > 0)
+        ? Math.round(preco * 1000000) / 1000000 : 0,
+      marca: c.tem ? c.marca.value.trim().slice(0, 120) : "",
+      tem: c.tem === true,
+      similar: c.tem ? "" : c.similar.value.trim().slice(0, 200)
+    };
+  });
+  var freteLido = campoFrete ? parseValor(campoFrete.value) : null;
+  var quantidades = cotacao.itens.map(function (item) {
+    return Number(item.quantidade);
+  });
+  var totais = calcularTotais(itens, quantidades,
+    isFinite(freteLido) && freteLido > 0 ? freteLido : 0);
+  return { itens: itens, freteLido: freteLido, totais: totais };
+}
+function atualizarTotais() {
+  if (!cotacao || !refsTotal) return;
+  var atual = lerRespostaAtual();
+  controles.forEach(function (c, i) {
+    c.subtotalEl.textContent = c.tem
+      ? formatarMoeda(atual.totais.subtotais[i]) : "Não tem";
+  });
+  refsTotal.itens.textContent = formatarMoeda(atual.totais.totalItens);
+  refsTotal.frete.textContent = formatarMoeda(atual.totais.frete);
+  refsTotal.geral.textContent = formatarMoeda(atual.totais.totalGeral);
+  if (refsTotal.barra) {
+    refsTotal.barra.textContent = formatarMoeda(atual.totais.totalGeral);
+  }
+}
+function mostrarErroEnvio(mensagem) {
+  var caixa = document.getElementById("erro-envio");
+  if (!caixa) return;
+  while (caixa.firstChild) caixa.removeChild(caixa.firstChild);
+  caixa.appendChild(el("p", null, mensagem));
+  caixa.classList.remove("oculto");
+  caixa.scrollIntoView({ block: "center" });
+}
+function esconderErroEnvio() {
+  var caixa = document.getElementById("erro-envio");
+  if (caixa) caixa.classList.add("oculto");
+}
+
+function validarResposta(atual) {
+  var primeiroInvalido = null;
+  controles.forEach(function (c, i) {
+    limparErroItem(c);
+    if (!c.tem) return;
+    var preco = parseValor(c.preco.value);
+    if (preco === null) {
+      mostrarErroItem(c, "Informe o preço deste item ou marque “Não tem”.");
+      if (!primeiroInvalido) primeiroInvalido = c.preco;
+    } else if (!isFinite(preco) || preco <= 0) {
+      mostrarErroItem(c, "Preço inválido. Digite como 14,50 ou 1.000,00.");
+      if (!primeiroInvalido) primeiroInvalido = c.preco;
+    }
+  });
+  if (primeiroInvalido) return primeiroInvalido;
+  if (atual.freteLido !== null &&
+      (!isFinite(atual.freteLido) || atual.freteLido < 0)) {
+    mostrarErroEnvio("Frete inválido. Digite como 30,00 ou deixe em branco.");
+    return campoFrete;
+  }
+  if (atual.totais.totalGeral > 10000000) {
+    mostrarErroEnvio("O total ficou acima do limite aceito. " +
+      "Confira os preços ou responda pelo WhatsApp.");
+    return campoFrete;
+  }
+  return null;
+}
+
+/* ---------- envio (1 escrita REST) ---------- */
+function campoRest(valor) {
+  if (typeof valor === "string") return { stringValue: valor };
+  if (typeof valor === "boolean") return { booleanValue: valor };
+  if (typeof valor === "number") return { doubleValue: valor };
+  if (Array.isArray(valor)) {
+    return { arrayValue: { values: valor.map(campoRest) } };
+  }
+  var campos = {};
+  Object.keys(valor).forEach(function (k) { campos[k] = campoRest(valor[k]); });
+  return { mapValue: { fields: campos } };
+}
+function enviarResposta() {
+  if (enviando) return;
+  esconderErroEnvio();
+  var atual = lerRespostaAtual();
+  var invalido = validarResposta(atual);
+  if (invalido) {
+    if (!document.getElementById("erro-envio").classList.contains("oculto")) {
+      /* mensagem de frete/total já visível */
+    } else {
+      mostrarErroEnvio("Falta preencher o preço de algum item. " +
+        "Confira os itens marcados em vermelho.");
+    }
+    invalido.focus();
+    invalido.scrollIntoView({ block: "center" });
+    return;
+  }
+  var agora = new Date().toISOString();
+  var resposta = {
+    id: token,
+    cotacaoId: token,
+    respondente: refsTotal.respondente.value.trim().slice(0, 120),
+    itens: atual.itens,
+    prazoEntrega: refsTotal.prazo.value.trim().slice(0, 80),
+    frete: atual.totais.frete,
+    validade: refsTotal.validade.value.trim().slice(0, 80),
+    observacao: refsTotal.observacao.value.trim().slice(0, 1000),
+    totalItens: atual.totais.totalItens,
+    totalGeral: atual.totais.totalGeral,
+    criadoEm: agora,
+    atualizadoEm: agora
+  };
+  var fields = {};
+  Object.keys(resposta).forEach(function (k) {
+    fields[k] = campoRest(resposta[k]);
+  });
+  var url = "https://firestore.googleapis.com/v1/projects/" +
+    encodeURIComponent(PROJECT_ID) +
+    "/databases/(default)/documents/cotacaoRespostas?documentId=" +
+    encodeURIComponent(token);
+  var botao = document.getElementById("botao-enviar");
+  enviando = true;
+  if (botao) { botao.disabled = true; botao.textContent = "Enviando…"; }
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+  fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: fields }),
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function (resp) {
+    if (timer) clearTimeout(timer);
+    enviando = false;
+    if (resp.ok) {
+      mostrarAviso("Cotação enviada, obrigado!",
+        "A ProTech recebeu sua resposta" +
+        (textoSeguro(cotacao.lojaNome, 120)
+          ? " da loja " + textoSeguro(cotacao.lojaNome, 120) : "") +
+        ". Total geral: " + formatarMoeda(atual.totais.totalGeral) +
+        ". Se precisar corrigir algo, fale pelo WhatsApp.",
+        "ok", true, false);
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (botao) { botao.disabled = false; botao.textContent = "Enviar cotação"; }
+    if (resp.status === 409) {
+      mostrarAviso("Esta cotação já foi respondida",
+        "Já existe uma resposta registrada para este pedido. " +
+        "Se foi você e precisa corrigir, fale com a ProTech pelo WhatsApp.",
+        null, true, false);
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (resp.status === 403) {
+      mostrarAviso("Cotação encerrada ou expirada",
+        "Este pedido não aceita mais respostas. " +
+        "Fale com a ProTech pelo WhatsApp se precisar.",
+        null, true, false);
+      window.scrollTo(0, 0);
+      return;
+    }
+    mostrarErroEnvio("Não foi possível enviar agora (erro " + resp.status +
+      "). Suas respostas continuam preenchidas — toque em Enviar cotação " +
+      "para tentar de novo.");
+  }).catch(function () {
+    if (timer) clearTimeout(timer);
+    enviando = false;
+    if (botao) { botao.disabled = false; botao.textContent = "Enviar cotação"; }
+    mostrarErroEnvio("Sem conexão ou tempo esgotado. Suas respostas " +
+      "continuam preenchidas — confira a internet e toque em " +
+      "Enviar cotação para tentar de novo.");
+  });
+}
+
+/* ---------- carga (1 leitura REST) ---------- */
+function carregar() {
+  limparArea();
+  var carregando = el("p", "carregando", "Carregando o pedido de cotação…");
+  carregando.setAttribute("role", "status");
+  area.appendChild(carregando);
+  var url = "https://firestore.googleapis.com/v1/projects/" +
+    encodeURIComponent(PROJECT_ID) +
+    "/databases/(default)/documents/cotacoes/" +
+    encodeURIComponent(token);
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+  fetch(url, { signal: ctrl ? ctrl.signal : undefined })
+    .then(function (resp) {
+      if (timer) clearTimeout(timer);
+      if (resp.status === 404 || resp.status === 403) {
+        mostrarAviso("Link inválido ou expirado",
+          "Não encontramos este pedido de cotação. Confira se o link " +
+          "está completo ou peça um novo à ProTech pelo WhatsApp.",
+          "erro", true, false);
+        return null;
+      }
+      if (!resp.ok) {
+        mostrarAviso("Não foi possível carregar",
+          "Algo falhou ao abrir o pedido (erro " + resp.status + "). " +
+          "Tente de novo ou responda pelo WhatsApp.",
+          "erro", true, true);
+        return null;
+      }
+      return resp.json();
+    })
+    .then(function (json) {
+      if (!json) return;
+      cotacao = documentoRest(json);
+      if (!Array.isArray(cotacao.itens) || cotacao.itens.length === 0) {
+        mostrarAviso("Link inválido ou expirado",
+          "Este pedido de cotação não tem itens. " +
+          "Peça um novo link à ProTech pelo WhatsApp.",
+          "erro", true, false);
+        return;
+      }
+      cotacao.itens = cotacao.itens.filter(function (item) {
+        return item && typeof item === "object";
+      }).slice(0, 100);
+      if (cotacao.status === "encerrada") {
+        mostrarAviso("Cotação encerrada",
+          "Este pedido já foi encerrado pela ProTech e não aceita " +
+          "mais respostas. Obrigado!",
+          null, true, false);
+        return;
+      }
+      if (cotacao.status !== "aberta") {
+        mostrarAviso("Link inválido ou expirado",
+          "Este pedido de cotação não está aberto para respostas. " +
+          "Fale com a ProTech pelo WhatsApp se precisar.",
+          "erro", true, false);
+        return;
+      }
+      var expira = new Date(textoSeguro(cotacao.expiraEm, 40));
+      if (!isNaN(expira.getTime()) && expira.getTime() <= Date.now()) {
+        mostrarAviso("Cotação expirada",
+          "O prazo para responder era " + formatarDataBR(expira) +
+          ". Fale com a ProTech pelo WhatsApp se ainda quiser cotar.",
+          null, true, false);
+        return;
+      }
+      montarFormulario();
+    })
+    .catch(function () {
+      if (timer) clearTimeout(timer);
+      mostrarAviso("Sem conexão",
+        "Não conseguimos carregar o pedido. Confira a internet e " +
+        "tente de novo, ou responda pelo WhatsApp.",
+        "erro", true, true);
+    });
+}
+
+(function iniciar() {
+  var params = new URLSearchParams(window.location.search);
+  token = params.get("t") || "";
+  if (!TOKEN_RE.test(token)) {
+    mostrarAviso("Link inválido ou expirado",
+      "Este link de cotação está incompleto ou inválido. " +
+      "Confira se copiou o endereço inteiro ou peça um novo à ProTech " +
+      "pelo WhatsApp.",
+      "erro", true, false);
+    return;
+  }
+  carregar();
+})();
+</script>
+</body>
+</html>

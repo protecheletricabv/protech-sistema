@@ -203,13 +203,15 @@ service cloud.firestore {
         boolOpcional(d, 'disponivel');
     }
     function moduloDaColecao(colecao) {
-      return colecao == 'agendamentos' ? 'visitas' : colecao;
+      return colecao == 'agendamentos' ? 'visitas'
+        : colecao == 'contasCliente' ? 'orcamentos' : colecao;
     }
     function tombstoneValido(d) {
       return d.keys().hasOnly(['id', 'colecao', 'refId', 'em']) &&
         d.get('colecao', '') in ['clientes', 'produtos', 'servicos',
           'categorias', 'orcamentos', 'materiais', 'ordens', 'recibos',
-          'agendamentos', 'pedidos', 'usuarios', 'perfisPendentes'] &&
+          'agendamentos', 'pedidos', 'contasCliente', 'usuarios',
+          'perfisPendentes'] &&
         d.get('refId', '') is string &&
         d.get('refId', '').size() >= 1 && d.get('refId', '').size() <= 160 &&
         textoOpcional(d, 'em', 40);
@@ -224,11 +226,13 @@ service cloud.firestore {
       return v is number && v >= 1 && v <= 10000000;
     }
     function contadoresValidos(d) {
-      return d.keys().hasOnly(['id', 'orc', 'mat', 'os', 'rec', 'atualizadoEm']) &&
+      return d.keys().hasOnly(['id', 'orc', 'mat', 'os', 'rec', 'conta',
+          'atualizadoEm']) &&
         (!('orc' in d) || contadorOk(d.orc)) &&
         (!('mat' in d) || contadorOk(d.mat)) &&
         (!('os' in d) || contadorOk(d.os)) &&
         (!('rec' in d) || contadorOk(d.rec)) &&
+        (!('conta' in d) || contadorOk(d.conta)) &&
         textoOpcional(d, 'atualizadoEm', 40);
     }
     // Contador nunca volta (número de orçamento/recibo não repete) e
@@ -325,6 +329,106 @@ service cloud.firestore {
         (!('itens' in d) || (d.itens is list && d.itens.size() <= 500));
     }
 
+    // Conta do Cliente (ficha corrida, 2.22): registro interno da
+    // equipe, permissão de orçamentos. Lançamentos são lista
+    // limitada; desconto em R$ ou %; campos novos entram sem quebrar.
+    function contaValida(d) {
+      return registroValido(d) &&
+        textoOpcional(d, 'descontoTipo', 20) &&
+        textoOpcional(d, 'observacao', 5000) &&
+        textoOpcional(d, 'fechadoEm', 40) &&
+        numeroOpcional(d, 'subtotal') &&
+        numeroOpcional(d, 'descontoValor') &&
+        (!('lancamentos' in d) ||
+          (d.lancamentos is list && d.lancamentos.size() <= 1000));
+    }
+    // Cotação com loja (2026-12-30): a equipe cria um pedido por loja
+    // com token forte de 48 hex como id do documento e manda o link
+    // cotacao.html?t=TOKEN. Quem tem o link lê só aquela cotação
+    // (get de um documento; listar continua só da equipe) e grava uma
+    // única resposta em cotacaoRespostas com o mesmo token como id —
+    // a segunda tentativa bate no documento existente e é recusada.
+    // Limite da linguagem de regras: não há laço para validar nome/
+    // quantidade/preço dentro de cada item da lista; aqui só o
+    // tamanho da lista é conferido e o aplicativo recalcula os
+    // totais defensivamente ao ler a resposta, sem confiar no total
+    // que veio da loja.
+    function cotacaoCamposOk(d) {
+      return d.keys().hasOnly(['id', 'listaId', 'listaNumero', 'titulo',
+          'lojaNome', 'lojaTelefone', 'status', 'itens', 'validadeDias',
+          'expiraEm', 'criadoEm', 'atualizadoEm', 'encerradoEm']) &&
+        d.keys().hasAll(['id', 'listaId', 'listaNumero', 'titulo',
+          'lojaNome', 'status', 'itens', 'validadeDias', 'expiraEm',
+          'criadoEm', 'atualizadoEm']) &&
+        d.listaId is string && d.listaId.size() >= 1 &&
+        d.listaId.size() <= 160 &&
+        ((d.listaNumero is string && d.listaNumero.size() <= 40) ||
+         d.listaNumero is number) &&
+        d.titulo is string && d.titulo.size() <= 300 &&
+        d.lojaNome is string && d.lojaNome.size() >= 1 &&
+        d.lojaNome.size() <= 200 &&
+        textoOpcional(d, 'lojaTelefone', 40) &&
+        d.itens is list && d.itens.size() >= 1 && d.itens.size() <= 100 &&
+        d.validadeDias is number && d.validadeDias >= 1 &&
+        d.validadeDias <= 30 &&
+        d.expiraEm is timestamp &&
+        d.criadoEm is string && d.criadoEm.size() <= 40 &&
+        d.atualizadoEm is string && d.atualizadoEm.size() <= 40 &&
+        textoOpcional(d, 'encerradoEm', 40);
+    }
+    function cotacaoNovaValida(docId) {
+      let d = request.resource.data;
+      return cotacaoCamposOk(d) &&
+        d.id is string && d.id == docId &&
+        docId.matches('^[0-9a-f]{48}$') &&
+        d.status == 'aberta' &&
+        d.expiraEm > request.time &&
+        d.expiraEm <= request.time + duration.value(31, 'd');
+    }
+    // Editar/encerrar: itens, id, loja e expiração não mudam depois
+    // que o link foi enviado; encerrar depois de expirar continua
+    // permitido (por isso expiraEm não é reconferido contra agora).
+    function cotacaoEdicaoValida(docId) {
+      let d = request.resource.data;
+      return cotacaoCamposOk(d) &&
+        d.id == docId && d.id == resource.data.id &&
+        d.itens == resource.data.itens &&
+        d.lojaNome == resource.data.lojaNome &&
+        d.expiraEm == resource.data.expiraEm &&
+        d.status in ['aberta', 'encerrada'];
+    }
+    // Resposta da loja, sem login: só nasce se a cotação daquele
+    // token existe, está aberta e não expirou, com a mesma
+    // quantidade de itens do pedido e tetos de texto/valor. Um
+    // único get da cotação (orçamento de avaliação). Preço dentro
+    // de cada item não é validável sem laço — o aplicativo
+    // recalcula defensivamente (ver comentário acima).
+    function respostaCotacaoValida(docId) {
+      let d = request.resource.data;
+      let cot = get(/databases/$(database)/documents/cotacoes/$(docId)).data;
+      return request.auth == null &&
+        docId.matches('^[0-9a-f]{48}$') &&
+        d.keys().hasOnly(['id', 'cotacaoId', 'respondente', 'itens',
+          'prazoEntrega', 'frete', 'validade', 'observacao',
+          'totalItens', 'totalGeral', 'criadoEm', 'atualizadoEm']) &&
+        d.keys().hasAll(['id', 'cotacaoId', 'respondente', 'itens',
+          'prazoEntrega', 'frete', 'validade', 'observacao',
+          'totalItens', 'totalGeral', 'criadoEm', 'atualizadoEm']) &&
+        d.id == docId && d.cotacaoId == docId &&
+        cot.status == 'aberta' && request.time < cot.expiraEm &&
+        d.itens is list && d.itens.size() == cot.itens.size() &&
+        d.respondente is string && d.respondente.size() <= 120 &&
+        d.prazoEntrega is string && d.prazoEntrega.size() <= 80 &&
+        d.validade is string && d.validade.size() <= 80 &&
+        d.observacao is string && d.observacao.size() <= 1000 &&
+        d.frete is number && d.frete >= 0 && d.frete <= 10000000 &&
+        d.totalItens is number && d.totalItens >= 0 &&
+        d.totalItens <= 10000000 &&
+        d.totalGeral is number && d.totalGeral >= 0 &&
+        d.totalGeral <= 10000000 &&
+        d.criadoEm is string && d.criadoEm.size() <= 40 &&
+        d.atualizadoEm is string && d.atualizadoEm.size() <= 40;
+    }
     match /sistema/bootstrap {
       // Sem expor o UID do administrador: de fora, só dá para saber se
       // o primeiro acesso ainda está aberto (documento não existe).
@@ -348,7 +452,8 @@ service cloud.firestore {
       allow update: if emissor() && contadoresValidos(request.resource.data) &&
         request.resource.data.keys().hasAll(resource.data.keys()) &&
         contadorSoSobe('orc') && contadorSoSobe('mat') &&
-        contadorSoSobe('os') && contadorSoSobe('rec');
+        contadorSoSobe('os') && contadorSoSobe('rec') &&
+        contadorSoSobe('conta');
       allow delete: if admin();
     }
     match /sistema/{doc} {
@@ -421,6 +526,26 @@ service cloud.firestore {
         registroValido(request.resource.data);
       allow delete: if pode('materiais', 'excluir');
     }
+    match /cotacoes/{id} {
+      // Get público de UM documento: quem tem o token do link lê
+      // aquela cotação, sem login. Listar cotações é só da equipe
+      // (list público negado — sem allow público de list).
+      allow get: if true;
+      allow list: if pode('materiais', 'ver');
+      allow create: if pode('materiais', 'criar') &&
+        cotacaoNovaValida(id);
+      allow update: if pode('materiais', 'editar') &&
+        cotacaoEdicaoValida(id);
+      allow delete: if pode('materiais', 'excluir');
+    }
+    match /cotacaoRespostas/{id} {
+      // Resposta só nasce pela loja, sem login, pelo link com token
+      // (create público validado acima; create/update autenticado
+      // negado). Ler é só da equipe; público nunca lê resposta.
+      allow read: if pode('materiais', 'ver');
+      allow create: if respostaCotacaoValida(id);
+      allow delete: if pode('materiais', 'excluir');
+    }
     match /ordens/{id} {
       allow read: if pode('ordens', 'ver');
       allow create: if pode('ordens', 'criar') &&
@@ -459,6 +584,16 @@ service cloud.firestore {
         pedidoValido(request.resource.data);
       allow delete: if pode('pedidos', 'excluir') ||
         pode('orcamentos', 'excluir');
+    }
+    match /contasCliente/{id} {
+      // Ficha corrida do cliente: só a equipe com permissão de
+      // orçamentos (admin sempre). Público nunca lê conta.
+      allow read: if pode('orcamentos', 'ver');
+      allow create: if pode('orcamentos', 'criar') &&
+        contaValida(request.resource.data);
+      allow update: if pode('orcamentos', 'editar') &&
+        contaValida(request.resource.data);
+      allow delete: if pode('orcamentos', 'excluir');
     }
     match /configuracoes/{id} {
       allow read: if pode('configuracoes', 'ver');
