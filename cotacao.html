@@ -1,14 +1,14 @@
 <!doctype html>
-<!-- cotacao-2026-12-30-v4-logo-enviada -->
+<!-- cotacao-2026-12-30-v5-logo-catalogo-desconto -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="protech-versao" content="cotacao-2026-12-30-v4-logo-enviada" />
+<meta name="protech-versao" content="cotacao-2026-12-30-v5-logo-catalogo-desconto" />
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
-<link rel="icon" id="favicon" href="protech-simbolo.svg?v=20261230-logo" type="image/svg+xml" />
+<link rel="icon" id="favicon" href="protech-logo-catalogo.svg?v=20261230" type="image/svg+xml" />
 <title>Pedido de cotação — ProTech</title>
 <meta name="description" content="Responda ao pedido de cotação da ProTech: preços, marcas, prazo e frete, direto pelo celular." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -68,13 +68,15 @@
   }
   .marca{display:flex; align-items:center; gap:9px; min-width:0; flex:1}
   .marca>div{min-width:0}
-  /* Símbolo real da logo enviada pelo Jackson (lâmpada/raio/Wi-Fi),
-     recorte otimizado em protech-simbolo.svg sobre o grafite. */
-  .marca-icone{flex:none; width:auto; height:50px; display:block;
-    border-radius:10px; border:1px solid #363c46; background:#1e2126}
-  /* Logo enviada em Configuracoes: caixa quadrada fixa, imagem
-     inteira (contain), sem empurrar o nome nem estourar a tela. */
-  .marca-icone.logo-enviada{width:50px; object-fit:contain;
+  /* Mesma logo e mesmo enquadramento do catálogo (.brand img):
+     imagem quadrada do catálogo em círculo de 44px, cover.
+     protech-logo-catalogo.svg guarda os mesmos bytes da logo
+     embutida no catalogo.html. */
+  .marca-icone{flex:none; width:44px; height:44px; display:block;
+    border-radius:50%; object-fit:cover; background:#e8e8e8}
+  /* Logo enviada em Configurações: inteira, sem corte (contain),
+     igual ao catálogo (.brand img.logo-enviada). */
+  .marca-icone.logo-enviada{object-fit:contain; border-radius:10px;
     background:#fff}
   .marca-nome{
     font-family:"Barlow Condensed",sans-serif;
@@ -102,15 +104,14 @@
     position:relative}
   .hero-linha{display:flex; align-items:center; gap:14px}
   .hero-texto{min-width:0; flex:1}
-  /* Logo completa de verdade (símbolo + PROTECH), arquivo separado
-     protech-logo.svg; fundo grafite da própria logo, legível nos
-     temas claro e escuro. */
-  .hero-logo{flex:none; width:clamp(92px,27vw,148px); height:auto;
+  /* Hero: a MESMA imagem de logo do catálogo (quadrada), sem
+     distorcer — cover na proporção 1:1, como no cabeçalho. */
+  .hero-logo{flex:none; width:clamp(92px,27vw,148px);
+    aspect-ratio:1; height:auto; object-fit:cover;
     display:block; border-radius:16px;
     border:1px solid rgba(255,255,255,.14);
     box-shadow:0 12px 28px rgba(0,0,0,.35)}
-  .hero-logo.logo-enviada{height:clamp(92px,27vw,148px);
-    object-fit:contain; background:#fff}
+  .hero-logo.logo-enviada{object-fit:contain; background:#fff}
   .hero h1{font-size:clamp(1.72rem,7vw,3.2rem); font-weight:700;
     line-height:1.02; text-transform:uppercase; max-width:16ch; margin:0}
   .hero h1 .o{color:#ffa25e}
@@ -172,15 +173,17 @@
   .item-titulos{min-width:0; flex:1}
   .item-nome{font-size:1.08rem; font-weight:600; line-height:1.2;
     overflow-wrap:anywhere}
-  .item-qtd{color:var(--ink-2); font-weight:600; font-size:.92rem;
-    margin-top:2px}
-  .item-qtd .selo{
-    display:inline-block; font-size:.75rem; line-height:1.25;
-    font-weight:700; padding:2px 8px; border-radius:999px;
-    background:var(--orange-soft); color:var(--orange-strong);
-    margin-left:6px; vertical-align:1px;
+  /* Quantidade pedida em destaque: selo sólido grande e legível
+     ao lado da miniatura/nome, sem espremer em 320px. */
+  .item-qtd{margin-top:6px}
+  .item-qtd .selo-qtd{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:1.02rem; line-height:1.2; font-weight:700;
+    padding:5px 12px; border-radius:999px;
+    background:var(--orange); color:#fff;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
   }
-  html[data-theme="dark"] .item-qtd .selo{color:#ffa25e}
+  html[data-theme="dark"] .item-qtd .selo-qtd{color:#1e2126}
   .item-desc{color:var(--ink-2); font-size:.875rem; line-height:1.34;
     margin:8px 0 0; overflow-wrap:anywhere}
   .tem-grupo{
@@ -295,6 +298,25 @@
     .barra-total-valor{font-size:19px}
     .item-foto{width:56px; height:56px}
   }
+  .passo{font-family:"Barlow Condensed","Barlow",sans-serif;
+    font-size:22px; font-weight:700; margin:18px 2px 10px;
+    display:flex; align-items:center; gap:9px}
+  .passo .num{flex:none; width:30px; height:30px; border-radius:50%;
+    background:var(--orange); color:#fff; display:grid;
+    place-items:center; font-size:17px}
+  html[data-theme="dark"] .passo .num{color:#1e2126}
+  .progresso{margin-top:12px}
+  .progresso-texto{font-weight:600; font-size:.95rem}
+  .progresso-trilho{height:10px; border-radius:999px; margin-top:6px;
+    background:var(--surface-2); overflow:hidden}
+  .progresso-barra{height:100%; width:0; border-radius:999px;
+    background:var(--orange); transition:width .2s ease}
+  .desconto-grupo{display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px;
+    margin:0 0 10px}
+  .desconto-equivalente{font-weight:600; color:var(--ok);
+    margin:6px 0 0}
+  .resumo-linha.desconto .valor{color:var(--ok); font-weight:700}
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important; animation:none !important}
   }
@@ -304,8 +326,8 @@
 <header class="topo">
   <div class="topo-interno">
     <div class="marca">
-      <img class="marca-icone" id="logoCabecalho" src="protech-simbolo.svg?v=20261230-logo"
-        alt="" width="160" height="204" />
+      <img class="marca-icone" id="logoCabecalho" src="protech-logo-catalogo.svg?v=20261230"
+        alt="" width="44" height="44" />
       <div>
         <div class="marca-nome">Pro<span class="destaque">Tech</span></div>
         <div class="marca-sub">Soluções Elétricas e Segurança Eletrônica</div>
@@ -325,9 +347,9 @@
         <p>Preencha o preço de cada item que você tem. Se não tiver algum,
           marque “Não tem”. No fim, toque em Enviar cotação.</p>
       </div>
-      <img class="hero-logo" id="logoHero" src="protech-logo.svg?v=20261230-logo"
-        alt="Logo da ProTech: lâmpada laranja com raio e sinal de Wi-Fi sobre fundo grafite, com o nome PROTECH"
-        width="420" height="458" fetchpriority="high" />
+      <img class="hero-logo" id="logoHero" src="protech-logo-catalogo.svg?v=20261230"
+        alt="Logo da ProTech"
+        width="148" height="148" fetchpriority="high" />
     </div>
     <div class="hero-chips" id="hero-chips"></div>
   </div>
@@ -426,8 +448,27 @@ function formatarDataBR(data) {
   var m = String(data.getMonth() + 1).padStart(2, "0");
   return d + "/" + m + "/" + data.getFullYear();
 }
-/* Totais ao vivo: só itens com tem=true e preço > 0 entram. */
-function calcularTotais(itensResposta, quantidades, frete) {
+/* Desconto da loja: um campo só, em % ou em R$ (alternância).
+   Valor efetivo nunca passa do subtotal dos itens nem fica
+   negativo. Resposta antiga sem desconto = 0. */
+function descontoEfetivo(totalItens, tipo, percentual, valor) {
+  var sub = isFinite(Number(totalItens)) && Number(totalItens) > 0
+    ? Number(totalItens) : 0;
+  var desc = 0;
+  if (tipo === "percentual") {
+    var pct = Number(percentual);
+    if (isFinite(pct) && pct > 0)
+      desc = sub * Math.min(pct, 100) / 100;
+  } else if (tipo === "valor") {
+    var v = Number(valor);
+    if (isFinite(v) && v > 0) desc = v;
+  }
+  return arredondar2(Math.min(desc, sub));
+}
+/* Totais ao vivo: só itens com tem=true e preço > 0 entram.
+   Conta mostrada sem esconder nada:
+   subtotal dos itens − desconto + frete = total geral. */
+function calcularTotais(itensResposta, quantidades, frete, desconto) {
   var totalItens = 0;
   var subtotais = itensResposta.map(function (item, i) {
     var q = Number(quantidades[i]);
@@ -438,11 +479,16 @@ function calcularTotais(itensResposta, quantidades, frete) {
     return sub;
   });
   var f = isFinite(Number(frete)) && Number(frete) > 0 ? arredondar2(Number(frete)) : 0;
+  var desc = desconto && typeof desconto === "object"
+    ? descontoEfetivo(totalItens, desconto.tipo,
+        desconto.percentual, desconto.valor)
+    : descontoEfetivo(totalItens, "valor", 0, desconto);
   return {
     subtotais: subtotais,
     totalItens: totalItens,
+    desconto: desc,
     frete: f,
-    totalGeral: arredondar2(totalItens + f)
+    totalGeral: arredondar2(totalItens - desc + f)
   };
 }
 /* Referência segura de produto/foto (id do Firestore). */
@@ -523,6 +569,9 @@ var token = "";
 var cotacao = null;
 var controles = []; /* por item: {tem, preco, marca, similar, subtotalEl, erroEl, botoes} */
 var campoFrete = null;
+var campoDesconto = null;
+var descontoTipo = "percentual";
+var refsProgresso = null;
 var refsTotal = null;
 var enviando = false;
 
@@ -626,7 +675,29 @@ function montarFormulario() {
     meta2.appendChild(el("strong", null, validadeTxt));
     cabeca.appendChild(meta2);
   }
+  var progresso = el("div", "progresso");
+  var progressoTexto = el("div", "progresso-texto",
+    "0 de " + cotacao.itens.length + " itens respondidos");
+  progressoTexto.setAttribute("aria-live", "polite");
+  var trilho = el("div", "progresso-trilho");
+  trilho.setAttribute("role", "progressbar");
+  trilho.setAttribute("aria-label", "Itens respondidos");
+  trilho.setAttribute("aria-valuemin", "0");
+  trilho.setAttribute("aria-valuemax", String(cotacao.itens.length));
+  trilho.setAttribute("aria-valuenow", "0");
+  var barraProgresso = el("div", "progresso-barra");
+  trilho.appendChild(barraProgresso);
+  progresso.appendChild(progressoTexto);
+  progresso.appendChild(trilho);
+  cabeca.appendChild(progresso);
+  refsProgresso = { texto: progressoTexto, barra: barraProgresso,
+    trilho: trilho };
   area.appendChild(cabeca);
+  var passo1 = el("h2", "passo");
+  passo1.appendChild(el("span", "num", "1"));
+  passo1.appendChild(document.createTextNode(
+    "Preencha o preço de cada item"));
+  area.appendChild(passo1);
 
   cotacao.itens.forEach(function (item, i) {
     var cartao = el("section", "cartao");
@@ -644,9 +715,10 @@ function montarFormulario() {
     titulos.appendChild(el("div", "item-nome", nomeItem));
     var qtd = Number(item.quantidade);
     var unidade = textoSeguro(item.unidade, 40);
-    var linhaQtd = el("div", "item-qtd",
-      formatarQuantidade(qtd) + (unidade ? " " + unidade : ""));
-    linhaQtd.appendChild(el("span", "selo", "Quantidade pedida"));
+    var linhaQtd = el("div", "item-qtd");
+    linhaQtd.appendChild(el("span", "selo-qtd",
+      "Qtd: " + formatarQuantidade(qtd) +
+      (unidade ? " " + unidade : "")));
     titulos.appendChild(linhaQtd);
     cab.appendChild(titulos);
     cartao.appendChild(cab);
@@ -736,6 +808,65 @@ function montarFormulario() {
   gradeRodape.appendChild(prazo.wrap);
   gradeRodape.appendChild(frete.wrap);
   rodape.appendChild(gradeRodape);
+  var descontoWrap = el("div", "campo campo-inteiro");
+  var descontoLab = el("label", null, "Desconto");
+  descontoLab.appendChild(el("span", "opcional", " (opcional)"));
+  descontoWrap.appendChild(descontoLab);
+  var descontoGrupo = el("div", "desconto-grupo");
+  descontoGrupo.setAttribute("role", "group");
+  descontoGrupo.setAttribute("aria-label", "Tipo de desconto");
+  var botaoPct = el("button", "tem-botao", "Desconto em %");
+  botaoPct.type = "button";
+  var botaoValor = el("button", "tem-botao", "Desconto em R$");
+  botaoValor.type = "button";
+  descontoGrupo.appendChild(botaoPct);
+  descontoGrupo.appendChild(botaoValor);
+  descontoWrap.appendChild(descontoGrupo);
+  var descontoInput = el("input");
+  descontoInput.id = "campo-desconto";
+  descontoInput.type = "text";
+  descontoInput.inputMode = "decimal";
+  descontoInput.maxLength = 20;
+  descontoInput.autocomplete = "off";
+  descontoInput.placeholder = "Ex.: 10";
+  descontoInput.setAttribute("aria-label", "Desconto em porcentagem");
+  descontoLab.htmlFor = "campo-desconto";
+  descontoWrap.appendChild(descontoInput);
+  var descontoAjuda = el("p", "ajuda",
+    "Um campo só: escolha % ou R$. Deixe em branco se não der desconto.");
+  descontoWrap.appendChild(descontoAjuda);
+  var descontoEquivalente = el("p", "desconto-equivalente oculto");
+  descontoEquivalente.setAttribute("aria-live", "polite");
+  descontoWrap.appendChild(descontoEquivalente);
+  var descontoErro = el("p", "erro-item oculto");
+  descontoErro.setAttribute("role", "alert");
+  descontoWrap.appendChild(descontoErro);
+  rodape.appendChild(descontoWrap);
+  campoDesconto = descontoInput;
+  function aplicarTipoDesconto(tipo) {
+    descontoTipo = tipo;
+    botaoPct.setAttribute("aria-pressed",
+      tipo === "percentual" ? "true" : "false");
+    botaoValor.setAttribute("aria-pressed",
+      tipo === "valor" ? "true" : "false");
+    descontoInput.placeholder = tipo === "percentual" ? "Ex.: 10" : "Ex.: 50,00";
+    descontoInput.setAttribute("aria-label", tipo === "percentual"
+      ? "Desconto em porcentagem" : "Desconto em reais");
+    descontoErro.classList.add("oculto");
+    descontoInput.removeAttribute("aria-invalid");
+    atualizarTotais();
+  }
+  botaoPct.addEventListener("click", function () {
+    aplicarTipoDesconto("percentual");
+  });
+  botaoValor.addEventListener("click", function () {
+    aplicarTipoDesconto("valor");
+  });
+  descontoInput.addEventListener("input", function () {
+    descontoErro.classList.add("oculto");
+    descontoInput.removeAttribute("aria-invalid");
+    atualizarTotais();
+  });
   var validade = campoTexto("Validade da cotação", true, 80, "Ex.: 7 dias");
   validade.wrap.classList.add("campo-inteiro");
   rodape.appendChild(validade.wrap);
@@ -754,6 +885,11 @@ function montarFormulario() {
   obsWrap.appendChild(obsLab);
   obsWrap.appendChild(obs);
   rodape.appendChild(obsWrap);
+  var passo2 = el("h2", "passo");
+  passo2.appendChild(el("span", "num", "2"));
+  passo2.appendChild(document.createTextNode(
+    "Entrega, desconto e condições"));
+  area.appendChild(passo2);
   area.appendChild(rodape);
 
   var resumo = el("section", "cartao");
@@ -766,12 +902,16 @@ function montarFormulario() {
     resumo.appendChild(linha);
     return valor;
   }
-  var totalItensEl = linhaResumo("Total dos itens");
+  var totalItensEl = linhaResumo("Subtotal dos itens");
+  var descontoEl = linhaResumo("Desconto", "desconto");
   var freteEl = linhaResumo("Frete");
   var totalGeralEl = linhaResumo("Total geral", "resumo-total");
   totalGeralEl.setAttribute("aria-live", "polite");
   refsTotal = {
-    itens: totalItensEl, frete: freteEl, geral: totalGeralEl,
+    itens: totalItensEl, desconto: descontoEl,
+    descontoEquivalente: descontoEquivalente,
+    descontoErro: descontoErro,
+    frete: freteEl, geral: totalGeralEl,
     prazo: prazo.input, validade: validade.input,
     respondente: respondente.input, observacao: obs
   };
@@ -807,7 +947,7 @@ function montarFormulario() {
   document.body.appendChild(barra);
 
   campoFrete.addEventListener("input", atualizarTotais);
-  atualizarTotais();
+  aplicarTipoDesconto("percentual");
   carregarMiniaturas();
 }
 
@@ -834,7 +974,7 @@ function buscarDocPublico(colecao, id) {
    Economia: cache local de 6h (logoId + imagem ja validada) dispensa
    qualquer leitura; sem cache valido sao no maximo 2 leituras
    publicas (empresa -> imagens/{logoId}). Qualquer falha, ausencia
-   ou imagem invalida mantem protech-logo.svg/protech-simbolo.svg.
+   ou imagem invalida mantem protech-logo-catalogo.svg (a mesma do catálogo).
    A imagem so entra depois de carregar de verdade (Image onload);
    se quebrar depois, volta o padrao e o cache e apagado. */
 var LOGO_CACHE_KEY = "protech-logo-cache-v1";
@@ -875,7 +1015,7 @@ function aplicarLogoEnviada(dados) {
       img.onerror = null;
       img.classList.remove("logo-enviada");
       img.src = img.getAttribute("data-src-padrao");
-      if (fav) { fav.href = "protech-simbolo.svg?v=20261230-logo";
+      if (fav) { fav.href = "protech-logo-catalogo.svg?v=20261230";
                  fav.type = "image/svg+xml"; }
       limparCacheLogo();
     };
@@ -990,12 +1130,22 @@ function lerRespostaAtual() {
     };
   });
   var freteLido = campoFrete ? parseValor(campoFrete.value) : null;
+  var descontoLido = campoDesconto
+    ? parseValor(campoDesconto.value) : null;
+  var desconto = {
+    tipo: descontoLido === null ? "" : descontoTipo,
+    percentual: descontoTipo === "percentual" &&
+      isFinite(descontoLido) && descontoLido > 0 ? descontoLido : 0,
+    valor: descontoTipo === "valor" &&
+      isFinite(descontoLido) && descontoLido > 0 ? descontoLido : 0
+  };
   var quantidades = cotacao.itens.map(function (item) {
     return Number(item.quantidade);
   });
   var totais = calcularTotais(itens, quantidades,
-    isFinite(freteLido) && freteLido > 0 ? freteLido : 0);
-  return { itens: itens, freteLido: freteLido, totais: totais };
+    isFinite(freteLido) && freteLido > 0 ? freteLido : 0, desconto);
+  return { itens: itens, freteLido: freteLido,
+    descontoLido: descontoLido, desconto: desconto, totais: totais };
 }
 function atualizarTotais() {
   if (!cotacao || !refsTotal) return;
@@ -1005,6 +1155,45 @@ function atualizarTotais() {
       ? formatarMoeda(atual.totais.subtotais[i]) : "Não tem";
   });
   refsTotal.itens.textContent = formatarMoeda(atual.totais.totalItens);
+  if (refsTotal.desconto) {
+    refsTotal.desconto.textContent = atual.totais.desconto > 0
+      ? "− " + formatarMoeda(atual.totais.desconto)
+      : formatarMoeda(0);
+  }
+  if (refsTotal.descontoEquivalente) {
+    var eq = refsTotal.descontoEquivalente;
+    if (atual.totais.desconto > 0) {
+      eq.textContent = atual.desconto.tipo === "percentual"
+        ? "Desconto de " +
+          String(atual.desconto.percentual).replace(".", ",") +
+          "% = − " + formatarMoeda(atual.totais.desconto)
+        : "Desconto de − " + formatarMoeda(atual.totais.desconto) +
+          (atual.totais.totalItens > 0
+            ? " (" + String(Math.round(atual.totais.desconto /
+                atual.totais.totalItens * 1000) / 10)
+                .replace(".", ",") + "% dos itens)" : "");
+      eq.classList.remove("oculto");
+    } else {
+      eq.classList.add("oculto");
+      eq.textContent = "";
+    }
+  }
+  if (refsProgresso) {
+    var respondidos = controles.filter(function (c) {
+      if (!c.tem) return true;
+      var preco = parseValor(c.preco.value);
+      return isFinite(preco) && preco > 0;
+    }).length;
+    var totalItensQtd = controles.length;
+    refsProgresso.texto.textContent = respondidos + " de " +
+      totalItensQtd + (totalItensQtd === 1
+        ? " item respondido" : " itens respondidos") +
+      (respondidos === totalItensQtd ? " — tudo preenchido" : "");
+    refsProgresso.barra.style.width = (totalItensQtd
+      ? Math.round(respondidos / totalItensQtd * 100) : 0) + "%";
+    refsProgresso.trilho.setAttribute("aria-valuenow",
+      String(respondidos));
+  }
   refsTotal.frete.textContent = formatarMoeda(atual.totais.frete);
   refsTotal.geral.textContent = formatarMoeda(atual.totais.totalGeral);
   if (refsTotal.barra) {
@@ -1024,6 +1213,14 @@ function esconderErroEnvio() {
   if (caixa) caixa.classList.add("oculto");
 }
 
+function mostrarErroDesconto(mensagem) {
+  if (refsTotal && refsTotal.descontoErro) {
+    refsTotal.descontoErro.textContent = mensagem;
+    refsTotal.descontoErro.classList.remove("oculto");
+  }
+  if (campoDesconto) campoDesconto.setAttribute("aria-invalid", "true");
+  mostrarErroEnvio(mensagem);
+}
 function validarResposta(atual) {
   var primeiroInvalido = null;
   controles.forEach(function (c, i) {
@@ -1039,6 +1236,24 @@ function validarResposta(atual) {
     }
   });
   if (primeiroInvalido) return primeiroInvalido;
+  if (atual.descontoLido !== null &&
+      (!isFinite(atual.descontoLido) || atual.descontoLido < 0)) {
+    mostrarErroDesconto("Desconto inválido. Digite como 10 ou 50,00, " +
+      "ou deixe em branco.");
+    return campoDesconto;
+  }
+  if (descontoTipo === "percentual" &&
+      atual.descontoLido !== null && atual.descontoLido > 100) {
+    mostrarErroDesconto("Desconto em % não pode passar de 100%.");
+    return campoDesconto;
+  }
+  if (descontoTipo === "valor" && atual.descontoLido !== null &&
+      atual.descontoLido > atual.totais.totalItens) {
+    mostrarErroDesconto("O desconto não pode ser maior que o " +
+      "subtotal dos itens (" +
+      formatarMoeda(atual.totais.totalItens) + ").");
+    return campoDesconto;
+  }
   if (atual.freteLido !== null &&
       (!isFinite(atual.freteLido) || atual.freteLido < 0)) {
     mostrarErroEnvio("Frete inválido. Digite como 30,00 ou deixe em branco.");
@@ -1087,6 +1302,10 @@ function enviarResposta() {
     respondente: refsTotal.respondente.value.trim().slice(0, 120),
     itens: atual.itens,
     prazoEntrega: refsTotal.prazo.value.trim().slice(0, 80),
+    descontoTipo: atual.totais.desconto > 0 ? atual.desconto.tipo : "",
+    descontoPercentual: atual.totais.desconto > 0
+      ? atual.desconto.percentual : 0,
+    descontoValor: atual.totais.desconto,
     frete: atual.totais.frete,
     validade: refsTotal.validade.value.trim().slice(0, 80),
     observacao: refsTotal.observacao.value.trim().slice(0, 1000),

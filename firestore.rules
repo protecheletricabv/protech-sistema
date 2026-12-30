@@ -423,8 +423,13 @@ service cloud.firestore {
       let cot = get(/databases/$(database)/documents/cotacoes/$(docId)).data;
       return request.auth == null &&
         docId.matches('^[0-9a-f]{48}$') &&
+        // desconto* são opcionais (resposta antiga sem desconto
+        // continua válida): tipo só percentual/valor/vazio,
+        // % até 100 e valor até o teto geral; o app recalcula o
+        // desconto efetivo sem passar do subtotal dos itens.
         d.keys().hasOnly(['id', 'cotacaoId', 'respondente', 'itens',
-          'prazoEntrega', 'frete', 'validade', 'observacao',
+          'prazoEntrega', 'descontoTipo', 'descontoPercentual',
+          'descontoValor', 'frete', 'validade', 'observacao',
           'totalItens', 'totalGeral', 'criadoEm', 'atualizadoEm']) &&
         d.keys().hasAll(['id', 'cotacaoId', 'respondente', 'itens',
           'prazoEntrega', 'frete', 'validade', 'observacao',
@@ -436,6 +441,13 @@ service cloud.firestore {
         d.prazoEntrega is string && d.prazoEntrega.size() <= 80 &&
         d.validade is string && d.validade.size() <= 80 &&
         d.observacao is string && d.observacao.size() <= 1000 &&
+        d.get('descontoTipo', '') in ['', 'percentual', 'valor'] &&
+        d.get('descontoPercentual', 0) is number &&
+        d.get('descontoPercentual', 0) >= 0 &&
+        d.get('descontoPercentual', 0) <= 100 &&
+        d.get('descontoValor', 0) is number &&
+        d.get('descontoValor', 0) >= 0 &&
+        d.get('descontoValor', 0) <= 10000000 &&
         d.frete is number && d.frete >= 0 && d.frete <= 10000000 &&
         d.totalItens is number && d.totalItens >= 0 &&
         d.totalItens <= 10000000 &&
