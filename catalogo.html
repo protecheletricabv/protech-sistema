@@ -13,6 +13,7 @@
 <meta name="protech-versao-ux-ui" content="catalogo-ux-ui-2026-12-27" />
 <meta name="protech-versao-logo" content="catalogo-logo-enviada-2026-12-30" />
 <meta name="protech-versao-cores" content="catalogo-cores-mais-leve-2027-01-01" />
+<meta name="protech-versao-carrinho" content="catalogo-carrinho-lixeira-2027-01-01" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" id="favicon" href="protech-simbolo.svg?v=20261230-logo" type="image/svg+xml" />
@@ -613,6 +614,18 @@
   footer{color:#dde3ea}
   .state .s-ico,.cart-empty .s-ico{color:var(--orange-strong)}
   html[data-theme="dark"] .state .s-ico,html[data-theme="dark"] .cart-empty .s-ico{color:#f0b285}
+
+  /* catalogo-carrinho-lixeira-2027-01-01: texto Remover vira icone
+     de lixeira SVG, mesmo lugar e mesma acao; toque de 44px. */
+  .ci-remove{
+    width:44px;height:44px;min-height:44px;padding:0;margin:2px 0 -4px -10px;
+    display:inline-grid;place-items:center;border-radius:10px;
+    background:var(--err-soft);color:var(--err);text-decoration:none;
+  }
+  .ci-remove svg{width:22px;height:22px;display:block}
+  .ci-remove:hover,.ci-remove:active{background:var(--err);color:#fff}
+  html[data-theme="dark"] .ci-remove:hover,
+  html[data-theme="dark"] .ci-remove:active{color:#2b3038}
   </style>
 </head>
 <body>
@@ -2746,7 +2759,12 @@
             esc(i.unidade || "un") + "</div>"
           : "") +
         '<button class="ci-remove" type="button" data-cart-remove="' + esc(i.id) +
-          '" aria-label="Remover ' + esc(i.nome) + ' do carrinho">Remover</button></div>' +
+          '" title="Remover" aria-label="Remover ' + esc(i.nome) + ' do carrinho">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+          '<path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>' +
+          '<path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/>' +
+          '<path d="M10 11v6M14 11v6"/></svg></button></div>' +
         '<div class="ci-controls">' +
           '<div class="mini-stepper" role="group" aria-label="Quantidade de ' + esc(i.nome) + '">' +
             '<button type="button" data-cart-dec="' + esc(i.id) + '" aria-label="Diminuir quantidade">−</button>' +
