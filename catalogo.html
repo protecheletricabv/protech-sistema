@@ -13,7 +13,7 @@
 <meta name="protech-versao-ux-ui" content="catalogo-ux-ui-2026-12-27" />
 <meta name="protech-versao-logo" content="catalogo-logo-enviada-2026-12-30" />
 <meta name="protech-versao-cores" content="catalogo-cores-mais-leve-2027-01-01" />
-<meta name="protech-versao-carrinho" content="catalogo-carrinho-ordem-2027-01-01" />
+<meta name="protech-versao-carrinho" content="catalogo-carrinho-duas-colunas-2027-01-01" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" id="favicon" href="protech-simbolo.svg?v=20261230-logo" type="image/svg+xml" />
@@ -650,6 +650,24 @@
     .cart-item .ci-remove{width:40px;height:40px;min-height:40px}
     .cart-item .mini-stepper button{width:40px;height:40px;min-height:40px}
     .cart-item .mini-stepper .qty{min-width:1.8ch}
+  }
+
+  /* catalogo-carrinho-duas-colunas-2027-01-01: imagem com o dobro do
+     tamanho (56px -> 112px) numa coluna; na outra, nome, preco,
+     estoque e lixeira + quantidade + valor. So layout. */
+  .cart-item{flex-direction:row;align-items:stretch;gap:12px}
+  .cart-item .thumb{
+    width:112px;height:112px;border-radius:12px;align-self:flex-start;
+  }
+  .cart-item .thumb .noimg{width:72px;height:72px}
+  .cart-item .ci-main{
+    flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;
+  }
+  .cart-item .ci-controls{flex-wrap:wrap;margin-top:auto}
+  .cart-item .mini-stepper button{width:40px;height:40px;min-height:40px}
+  .cart-item .ci-sub{margin-left:auto;text-align:right}
+  @media(max-width:400px){
+    .cart-item{gap:10px}
   }
   </style>
 </head>
@@ -2774,8 +2792,8 @@
       var foto = noImgSVG() + (i.foto
         ? '<img src="' + esc(i.foto) + '" alt="" loading="lazy" onerror="this.remove()" />' : "");
       return '<div class="cart-item">' +
-        '<div class="ci-top">' +
           '<div class="thumb">' + foto + "</div>" +
+          '<div class="ci-main">' +
           '<div class="ci-info"><div class="ci-name">' + esc(i.nome) + "</div>" +
           '<div class="ci-unit">' + moeda(i.preco) +
             (i.unidade ? " / " + esc(i.unidade) : "") + "</div>" +
@@ -2784,7 +2802,7 @@
               esc(formatarEstoque(i.estoqueDisponivel)) + " " +
               esc(i.unidade || "un") + "</div>"
             : "") +
-          "</div></div>" +
+          "</div>" +
         '<div class="ci-controls">' +
           '<button class="ci-remove" type="button" data-cart-remove="' + esc(i.id) +
             '" title="Remover" aria-label="Remover ' + esc(i.nome) + ' do carrinho">' +
@@ -2799,7 +2817,7 @@
             '<button type="button" data-cart-inc="' + esc(i.id) + '" aria-label="Aumentar quantidade">+</button>' +
           "</div>" +
           '<div class="ci-sub">' + moeda(i.preco * i.qty) + "</div>" +
-        "</div></div>";
+        "</div></div></div>";
     }).join("");
     var total = moeda(totalCarrinho());
     $("cartSubtotal").textContent = total;
