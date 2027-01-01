@@ -12,6 +12,7 @@
 <meta name="protech-versao-espaco" content="catalogo-espaco-otimizado-2026-12-17" />
 <meta name="protech-versao-ux-ui" content="catalogo-ux-ui-2026-12-27" />
 <meta name="protech-versao-logo" content="catalogo-logo-enviada-2026-12-30" />
+<meta name="protech-versao-cores" content="catalogo-cores-mais-leve-2027-01-01" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me" />
 <link rel="icon" id="favicon" href="protech-simbolo.svg?v=20261230-logo" type="image/svg+xml" />
@@ -564,6 +565,54 @@
     html{scroll-behavior:auto}
     *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   }
+
+  /* catalogo-cores-mais-leve-2027-01-01: opcao 2 aprovada por Jackson
+     apos previa. Somente cores; funcao, layout e texto intactos. */
+  :root{
+    --orange:#d97742; --orange-strong:#a34e26;
+    --orange-soft:rgba(217,119,66,.14);
+    --charcoal:#454d57; --charcoal-2:#525b66;
+    --bg:#faf6f1; --surface:#fffdfb; --surface-2:#f3ece4;
+    --ink:#3d444e; --ink-2:#5f6873; --line:#e7ddd2; --line-strong:#8a7f72;
+    --ok:#2e7d4f; --ok-soft:rgba(46,125,79,.12);
+    --warn:#8f5c05; --warn-soft:rgba(217,164,65,.18);
+    --err:#b23a3a; --err-soft:rgba(178,58,58,.10);
+    --wa:#147a3d;
+    --shadow:0 10px 30px rgba(90,64,40,.10);
+  }
+  html[data-theme="dark"]{
+    --orange:#e8a06c; --orange-strong:#f0b285;
+    --orange-soft:rgba(232,160,108,.16);
+    --charcoal:#333a43; --charcoal-2:#3d454f;
+    --bg:#262a30; --surface:#30363f; --surface-2:#3a414b;
+    --ink:#eef0f3; --ink-2:#bcc3cd; --line:#454d57; --line-strong:#8b95a1;
+    --ok:#7fc79b; --ok-soft:rgba(127,199,155,.14);
+    --warn:#e3b96a; --warn-soft:rgba(227,185,106,.15);
+    --err:#eda0a0; --err-soft:rgba(237,160,160,.13);
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .btn-primary{background:#b45a2e;color:#fff}
+  .btn-primary:hover{background:#9c4a22}
+  html[data-theme="dark"] .btn-primary{background:#e8a06c;color:#2b3038}
+  html[data-theme="dark"] .btn-primary:hover{background:#f0b285}
+  .btn-soft:hover{background:#b45a2e;color:#fff}
+  html[data-theme="dark"] .btn-soft{color:#f0b285}
+  html[data-theme="dark"] .btn-soft:hover{background:#e8a06c;color:#2b3038}
+  .btn-ghost{border-color:#7c8590}
+  .btn-ghost:hover{border-color:var(--orange);color:#f4c39a}
+  .hero{background:radial-gradient(560px 300px at 88% -10%,rgba(217,119,66,.30),transparent 60%),linear-gradient(135deg,#4a525d 0%,#39414b 70%)}
+  html[data-theme="dark"] .hero{background:radial-gradient(560px 300px at 88% -10%,rgba(232,160,108,.22),transparent 60%),linear-gradient(135deg,#333a43 0%,#272c33 70%)}
+  .hero h1 .o{color:#f0b285}
+  .hero p{color:#e3e7ec}
+  .hero-chips span{color:#f2ece5;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+  .price,.detail-price{color:var(--orange-strong)}
+  .cart-bar{background:#b45a2e;color:#fff}
+  html[data-theme="dark"] .cart-bar{background:#e8a06c;color:#2b3038}
+  .cart-count{background:#b45a2e;color:#fff}
+  html[data-theme="dark"] .cart-count{background:#e8a06c;color:#2b3038}
+  footer{color:#dde3ea}
+  .state .s-ico,.cart-empty .s-ico{color:var(--orange-strong)}
+  html[data-theme="dark"] .state .s-ico,html[data-theme="dark"] .cart-empty .s-ico{color:#f0b285}
   </style>
 </head>
 <body>
