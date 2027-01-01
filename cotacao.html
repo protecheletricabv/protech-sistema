@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="protech-versao" content="cotacao-2026-12-30-v6-campos-alinhados" />
+<meta name="protech-versao-cores" content="cotacao-cores-mais-leve-2027-01-01" />
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <link rel="icon" id="favicon" href="protech-logo-catalogo.svg?v=20261230" type="image/svg+xml" />
@@ -335,6 +336,52 @@
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important; animation:none !important}
   }
+
+  /* cotacao-cores-mais-leve-2027-01-01: mesma paleta opcao 2 do
+     catalogo, aprovada por Jackson. Somente cores; funcao, layout,
+     texto, campos, desconto, logo e miniaturas intactos. */
+  :root{
+    --orange:#d97742; --orange-strong:#a34e26;
+    --orange-soft:rgba(217,119,66,.14);
+    --charcoal:#454d57; --charcoal-2:#525b66;
+    --bg:#faf6f1; --surface:#fffdfb; --surface-2:#f3ece4;
+    --ink:#3d444e; --ink-2:#5f6873; --line:#e7ddd2; --line-strong:#8a7f72;
+    --ok:#2e7d4f; --ok-soft:rgba(46,125,79,.12);
+    --warn:#8f5c05; --warn-soft:rgba(217,164,65,.18);
+    --err:#b23a3a; --err-soft:rgba(178,58,58,.10);
+    --wa:#147a3d;
+    --shadow:0 10px 30px rgba(90,64,40,.10);
+  }
+  html[data-theme="dark"]{
+    --orange:#e8a06c; --orange-strong:#f0b285;
+    --orange-soft:rgba(232,160,108,.16);
+    --charcoal:#333a43; --charcoal-2:#3d454f;
+    --bg:#262a30; --surface:#30363f; --surface-2:#3a414b;
+    --ink:#eef0f3; --ink-2:#bcc3cd; --line:#454d57; --line-strong:#8b95a1;
+    --ok:#7fc79b; --ok-soft:rgba(127,199,155,.14);
+    --warn:#e3b96a; --warn-soft:rgba(227,185,106,.15);
+    --err:#eda0a0; --err-soft:rgba(237,160,160,.13);
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .marca-sub{color:#dde3ea}
+  .icon-btn{border-color:#7c8590}
+  .icon-btn:hover{border-color:var(--orange);color:#f4c39a}
+  .hero{background:radial-gradient(560px 300px at 88% -10%,rgba(217,119,66,.30),transparent 60%),linear-gradient(135deg,#4a525d 0%,#39414b 70%)}
+  html[data-theme="dark"] .hero{background:radial-gradient(560px 300px at 88% -10%,rgba(232,160,108,.22),transparent 60%),linear-gradient(135deg,#333a43 0%,#272c33 70%)}
+  .hero h1 .o{color:#f0b285}
+  .hero p{color:#e3e7ec}
+  .hero-chips span{color:#f2ece5;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+  .cartao{box-shadow:0 2px 10px rgba(90,64,40,.06)}
+  html[data-theme="dark"] .item-foto .sem-foto .inicial{color:#f0b285}
+  .item-num,.item-qtd .selo-qtd,.passo .num{background:#b45a2e;color:#fff}
+  html[data-theme="dark"] .item-num,
+  html[data-theme="dark"] .item-qtd .selo-qtd,
+  html[data-theme="dark"] .passo .num{background:#e8a06c;color:#2b3038}
+  .botao-primario{background:#b45a2e;color:#fff}
+  .botao-primario:hover{background:#9c4a22}
+  html[data-theme="dark"] .botao-primario{background:#e8a06c;color:#2b3038}
+  html[data-theme="dark"] .botao-primario:hover{background:#f0b285}
+  html[data-theme="dark"] .botao-secundario:hover{color:#f0b285}
 </style>
 </head>
 <body>
